@@ -285,9 +285,15 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Flamboyán Cross");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
 
-  // Picking a row there doesn't change the search. An address that isn't a car changes nothing.
+  // Picking a car in the comparison changes the search and the address too.
+  await expect(page.getByText("(no 2020)")).toBeVisible();
   await page.getByRole("radio", { name: /^Ceiba/ }).check({ force: true });
-  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Flamboyán Cross");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Ceiba");
+  await expect(page).toHaveURL(/\?carro=ceiba-2022$/);
+  await expect(page.getByText("(no 2020)")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("#finding")).toContainText("Ceiba");
+  // An address that isn't a car changes nothing.
   await page.goto("/?carro=corolla-2021");
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
 });
@@ -388,7 +394,7 @@ test("the chart works with only a keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   const second = page.getByRole("radio", { name: /^Guaraguao/ });
   await expect(second).toBeChecked();
-  await expect(page.locator("#finding")).toHaveText("A used Guaraguao asks 21% more here.");
+  await expect(page.locator("#finding")).toHaveText("A used Guaraguao runs 21% more here.");
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
 });

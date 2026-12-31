@@ -15,15 +15,14 @@
     "after": "de verdad?",
     "model": "Modelo",
     "year": "Año",
-    "about": "{ads} anuncios en línea de Puerto Rico, al {date}.",
+    "about": "{ads} anuncios en línea, al {date}.",
     "usual": "Precio usual",
     "range": "{low} a {high}",
-    "lot": "Cada carro es un anuncio.",
-    "dealers": "Dealers",
-    "owners": "Dueños",
+    "lot": "Cada carro es un anuncio, con cualquier millaje.",
+    "dealers": "Dealers piden",
+    "owners": "Dueños piden",
     "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
-    "fewWhy": "Damos precio desde 8. Al {date}.",
-    "from": "{ads} anuncios, al {date}",
+    "fewWhy": "Hacen falta 8 para dar un precio. Al {date}.",
     "missing": "Sin precio",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "notUsual": "Sin precio usual",
@@ -31,7 +30,9 @@
     "below": "Más baratos",
     "middle": "Precio usual",
     "above": "Más caros",
-    "typical": "Precio típico, según quién vende"
+    "typical": "Según quién vende",
+    "half": "La mitad de los {ads} anuncios pide esto. Al {date}.",
+    "next": "Compáralo con Estados Unidos"
   },
   "Top": {
     "title": "{body, select, suv {La} other {El}} {model} es {body, select, suv {la más anunciada} other {el más anunciado}}.",
@@ -40,7 +41,7 @@
   },
   "Gap": {
     "finding": "{body, select, suv {Una} other {Un}} {model}<narrow></narrow> {body, select, suv {usada} other {usado}}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
-    "compared": "Precios de anuncio de dealers en Puerto Rico y en Estados Unidos. Misma versión, mismo año, mismas millas. Sin barco ni arbitrios.",
+    "compared": "Precios de anuncio de dealers en Puerto Rico y en Estados Unidos, sin barco ni arbitrios. Un año por modelo, con la misma versión y las mismas millas.",
     "length": "El largo muestra el precio. La línea de puntos marca el de Estados Unidos.",
     "example": "{model} {year} con {miles} millas",
     "here": "Dealers de aquí",
@@ -55,7 +56,8 @@
     "ads": "{here} aquí, {us} allá",
     "adsLong": "{here} anuncios aquí y {us} en Estados Unidos",
     "chartFrom": "Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
-    "more": "La lista completa viene en camino."
+    "more": "La lista completa viene en camino.",
+    "notYear": "no"
   },
   "Towns": {
     "title": "El {share}% de los carros está en {first} y {second}.",
@@ -84,12 +86,15 @@
     "trend": "Subidas y bajadas",
     "trendAbout": "Precios mes a mes, con 3 meses de datos.",
     "note": "Así se verán las próximas páginas.",
-    "checkCar": "{model} {year}",
     "checkGood": "Buen precio",
-    "budgetCar": "Carro: {amount}",
-    "budgetPay": "Sueldo: {amount} al mes",
+    "budgetCar": "{amount} al mes",
+    "budgetPay": "para el carro, con un sueldo de {amount}",
     "helperAsk": "¿Una guagua para cinco, sin gastar mucho?",
-    "helperAnswer": "Mira la {model} {year}. Hay {ads} anuncios."
+    "helperAnswer": "Mira la {model} {year}. Hay {ads} anuncios.",
+    "oneCar": "{model} {year}",
+    "carByYear": "{model}, según su año",
+    "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
+    "usual": "Precio usual"
   },
   "Missing": {
     "title": "Esta página no existe",

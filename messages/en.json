@@ -15,15 +15,14 @@
     "after": "really worth?",
     "model": "Model",
     "year": "Year",
-    "about": "{ads} online listings in Puerto Rico, as of {date}.",
+    "about": "{ads} online ads, as of {date}.",
     "usual": "Usual price",
     "range": "{low} to {high}",
-    "lot": "Each car is one ad.",
-    "dealers": "Dealers",
-    "owners": "Private sellers",
+    "lot": "Each car is one ad, with any mileage.",
+    "dealers": "Dealers ask",
+    "owners": "Private sellers ask",
     "few": "{ads, plural, one {Only # ad} other {Only # ads}}",
-    "fewWhy": "We need 8. As of {date}.",
-    "from": "{ads} ads, as of {date}",
+    "fewWhy": "It takes 8 to give a price. As of {date}.",
     "missing": "No price",
     "ads": "{ads, plural, one {# ad} other {# ads}}",
     "notUsual": "No usual price",
@@ -31,16 +30,18 @@
     "below": "Cheaper",
     "middle": "Usual price",
     "above": "Pricier",
-    "typical": "Typical price, by seller"
+    "typical": "By seller",
+    "half": "Half of the {ads} ads ask this. As of {date}.",
+    "next": "Compare it with the US"
   },
   "Top": {
     "title": "The {model} {body, select, other {is the most listed}}.",
-    "note": "Listings, not sales. Each car is {unit} ads. As of {date}.",
+    "note": "Ads, not sales. Each car is {unit} ads. As of {date}.",
     "ads": "{ads} ads"
   },
   "Gap": {
-    "finding": "{body, select, other {A used}} {model}<narrow></narrow><wide></wide> {direction, select, more {asks <more>{percent}%<narrow></narrow> more</more> here} less {asks <less>{percent}%<narrow></narrow> less</less> here} other {asks the<narrow></narrow> same here}}.",
-    "compared": "Dealer asking prices in Puerto Rico and the United States. Same version, same year, same miles. Without shipping or import tax.",
+    "finding": "{body, select, other {A used}} {model}<narrow></narrow><wide></wide> {direction, select, more {runs <more>{percent}%<narrow></narrow> more</more> here} less {runs <less>{percent}%<narrow></narrow> less</less> here} other {runs the<narrow></narrow> same here}}.",
+    "compared": "Dealer asking prices in Puerto Rico and the United States, without shipping or import tax. One year per model, with the same version and miles.",
     "length": "Length shows the price. The dotted line marks the US price.",
     "example": "{year} {model} with {miles} miles",
     "here": "Dealers in Puerto Rico",
@@ -55,7 +56,8 @@
     "ads": "{here} here, {us} there",
     "adsLong": "{here} ads here and {us} in the United States",
     "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}.",
-    "more": "The full list is on the way."
+    "more": "The full list is on the way.",
+    "notYear": "not"
   },
   "Towns": {
     "title": "{share}% of the cars are in {first} and {second}.",
@@ -84,12 +86,15 @@
     "trend": "Ups and downs",
     "trendAbout": "Prices month by month, after 3 months of data.",
     "note": "A first look at the next pages.",
-    "checkCar": "{year} {model}",
     "checkGood": "Good price",
-    "budgetCar": "Car: {amount}",
-    "budgetPay": "Pay: {amount} a month",
+    "budgetCar": "{amount} a month",
+    "budgetPay": "for the car, on {amount} of pay",
     "helperAsk": "An SUV for five, without spending much?",
-    "helperAnswer": "Try the {year} {model}. There are {ads} ads."
+    "helperAnswer": "Try the {year} {model}. There are {ads} ads.",
+    "oneCar": "{year} {model}",
+    "carByYear": "{model}, by its year",
+    "ads": "{ads, plural, one {# ad} other {# ads}}",
+    "usual": "Usual price"
   },
   "Missing": {
     "title": "This page doesn't exist",

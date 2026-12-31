@@ -20,7 +20,7 @@ import {
 import { useFormats } from "@/lib/formats";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
-const LETTERS = { narrow: 12.7, wide: 17.5 };
+const LETTERS = { narrow: 12.5, wide: 17.5 };
 
 /** The search starts with the most listed model, and with its third year: 2021. */
 const START_YEAR = 2;
@@ -57,6 +57,8 @@ function TheFinding() {
     };
     return {
       model,
+      slug: slugOf(model),
+      year: example.year,
       body,
       gap,
       headlineSize: { "--narrow": size("narrow"), "--wide": size("wide") } as CSSProperties,
@@ -96,6 +98,7 @@ function TheFinding() {
         cheaper: t("cheaper"),
         pricier: t("pricier"),
         more: t("more"),
+        notYear: t("notYear"),
         chartFrom: t("chartFrom", { here: day(updated.here, "long"), us: day(updated.us, "long") }),
       }}
     />
@@ -134,7 +137,7 @@ function TheSearch() {
       answer: price
         ? t("range", { low: dollars(price.low), high: dollars(price.high) })
         : t("few", { ads }),
-      from: price ? t("from", { ads: number(ads), date }) : t("fewWhy", { date }),
+      from: price ? t("half", { ads: number(ads), date }) : t("fewWhy", { date }),
       price: price && {
         low: dollars(price.low),
         high: dollars(price.high),
@@ -163,6 +166,7 @@ function TheSearch() {
         typical: t("typical"),
         dealers: t("dealers"),
         owners: t("owners"),
+        next: t("next"),
         about: t("about", { ads: number(allAds), date }),
       }}
     />

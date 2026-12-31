@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
 import { useShownCar } from "./shown-car";
@@ -46,7 +46,8 @@ type Texts = Record<
   | "typical"
   | "dealers"
   | "owners"
-  | "about",
+  | "about"
+  | "next",
   string
 >;
 
@@ -100,6 +101,17 @@ function Lot({
       </svg>
       <div className="relative border-ink border-t-4 pt-1.5 text-center leading-tight max-sm:text-sm">
         <div className={`grid grid-cols-3 ${year.price ? "" : "invisible"}`}>
+          {/* Each price sits under its edge of the white part. */}
+          <b className="col-span-3 mb-1 flex justify-center font-bold tabular-nums">
+            <span className="flex w-2/3 justify-between">
+              {[year.price?.low, year.price?.high].map((amount, edge) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: the two edges
+                <span key={edge} className="w-1/2">
+                  {amount ?? "\u00a0"}
+                </span>
+              ))}
+            </span>
+          </b>
           <span>{texts.below}</span>
           <b className="font-bold">{texts.usual}</b>
           <span>{texts.above}</span>
@@ -109,14 +121,12 @@ function Lot({
   );
 }
 
-/** The car in the address: "?carro=reinita-2021". It survives a language change and can be sent. */
-function carInAddress(models: Model[]) {
-  const asked = new URLSearchParams(window.location.search).get("carro") ?? "";
-  const model = models.findIndex(({ slug }) => asked.startsWith(`${slug}-`));
-  const year = models[model]?.years.findIndex(
-    (other) => asked === `${models[model].slug}-${other.year}`,
-  );
-  return year === undefined || year < 0 ? undefined : { model, year };
+/** Finds "reinita-2021" among the cars. */
+function find(models: Model[], car: string | null | undefined) {
+  for (const [model, { slug, years }] of models.entries()) {
+    const year = years.findIndex((other) => `${slug}-${other.year}` === car);
+    if (year >= 0) return { model, year };
+  }
 }
 
 /** The headline is the search. Under it, or beside it on a computer, the price it finds. */
@@ -132,20 +142,15 @@ export function Search({
   yearFirst: boolean;
   texts: Texts;
 }) {
-  const [picked, setPicked] = useState(start);
-  const { show } = useShownCar();
+  const { car, from, show, speak } = useShownCar();
+  const picked = find(models, car) ?? start;
   const model = models[picked.model];
   const year = model.years[picked.year];
   const tallest = Math.max(...models.flatMap(({ years }) => years.flatMap(({ lot }) => lot ?? [])));
 
   const pick = (next: { model: number; year: number }) => {
-    const { slug, model, years } = models[next.model];
-    setPicked(next);
-    show(model, true);
-    const address = new URL(window.location.href);
-    address.searchParams.set("carro", `${slug}-${years[next.year].year}`);
-    // It takes the place of the one before, so "Back" still leaves the page.
-    window.history.replaceState(null, "", address);
+    const { slug, years } = models[next.model];
+    show(`${slug}-${years[next.year].year}`, "search");
   };
   /** Keeps the year when the model has it. */
   const pickModel = (index: number, wanted = year.year) => {
@@ -170,7 +175,7 @@ export function Search({
       return;
     }
     arrived.current = true;
-    const asked = carInAddress(models);
+    const asked = find(models, new URLSearchParams(window.location.search).get("carro"));
     if (asked) pick(asked);
   }, []);
 
@@ -189,9 +194,9 @@ export function Search({
   );
 
   return (
-    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-7 pt-7 pb-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:pt-10">
+    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-6 pt-5 pb-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
       <div>
-        <h1 className="headline search">
+        <h1 className="headline search" onFocus={() => speak("search")}>
           <span className="block">{model.before}</span>{" "}
           <span className="my-[0.14em] flex gap-[0.14em]">
             {yearFirst && yearField}
@@ -208,20 +213,22 @@ export function Search({
           </span>{" "}
           <span className="block">{texts.after}</span>
         </h1>
-        <p className="mt-5 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
+        <p className="mt-4 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
           {texts.about}
         </p>
       </div>
 
       <div data-testid="answer">
-        <div aria-live="polite" aria-atomic="true">
+        <div aria-live={from === "search" ? "polite" : "off"} aria-atomic="true">
           <p className="font-bold">{year.title}</p>
           <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">
             {year.answer}
           </p>
-          <p className="mt-1.5">{year.from}</p>
+          <p className="mt-2 leading-snug text-pretty max-[25.7rem]:min-h-[2lh] lg:max-xl:min-h-[2lh]">
+            {year.from}
+          </p>
         </div>
-        <div className="mt-5">
+        <div className="mt-4">
           <Lot
             key={`${model.model} ${year.year}`}
             body={model.body}
@@ -231,7 +238,7 @@ export function Search({
           />
         </div>
         <p className="mt-2 text-center text-muted text-sm">{texts.lot}</p>
-        <div className="mt-5 min-h-[6.5rem]">
+        <div className="mt-4 min-h-[6.5rem]">
           {year.instead && (
             <button
               type="button"
@@ -259,6 +266,15 @@ export function Search({
             </>
           )}
         </div>
+        <a
+          href="#finding"
+          className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 decoration-more underline-offset-4"
+        >
+          {texts.next}
+          <svg viewBox="0 0 20 24" aria-hidden="true" className="h-4 text-more">
+            <path d="M10 2v18M2 13l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
+          </svg>
+        </a>
       </div>
     </section>
   );

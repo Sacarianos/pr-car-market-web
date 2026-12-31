@@ -15,7 +15,7 @@ const SHADES = [
 ];
 const shadeOf = (ads: number) => SHADES.findLast(([least]) => ads >= least)?.[1];
 
-const MAP = { left: 4, top: -22, width: 958, height: 332 };
+const MAP = { left: 4, top: -12, width: 958, height: 322 };
 
 /** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
 export function TownMap() {
@@ -33,12 +33,12 @@ export function TownMap() {
         towns={byName.map(({ name, x, y }) => ({
           name,
           ads: ads(name),
-          x: ((x - MAP.left) / MAP.width) * 100,
-          y: ((y - MAP.top) / MAP.height) * 100,
+          x,
+          y,
         }))}
         start={byName.findIndex(({ name }) => name === top[0].name)}
         label={t("pick")}
-        viewBox={`${MAP.left} ${MAP.top} ${MAP.width} ${MAP.height}`}
+        frame={MAP}
         map={byName.map(({ name, d }, index) => (
           <g key={name} className="fill-ink stroke-paper" strokeWidth="1.5">
             {/* The outline of the picked town is a copy of its shape, so the shape has no color. */}
@@ -51,19 +51,22 @@ export function TownMap() {
         scale={
           <div className="mt-4 text-sm" aria-hidden="true">
             <p>{t("scale")}</p>
-            <ol className="mt-1.5 flex max-w-md tabular-nums">
-              {SHADES.map(([least, ink]) => (
-                <li key={least} className="flex-1">
-                  <span
-                    className="mb-1 block h-3 border border-ink/25"
-                    style={{
-                      background: `color-mix(in srgb, var(--color-ink) ${ink * 100}%, transparent)`,
-                    }}
-                  />
-                  {number(least)}
-                  {least === SHADES.at(-1)?.[0] && "+"}
-                </li>
-              ))}
+            <ol className="mt-1.5 grid max-w-lg grid-cols-3 gap-y-2 text-xs tabular-nums min-[24rem]:grid-cols-[1fr_1fr_1.3fr_1.3fr_1.6fr_1fr]">
+              {SHADES.map(([least, ink], at) => {
+                const next = SHADES[at + 1]?.[0];
+                return (
+                  <li key={least}>
+                    <span
+                      className="mb-1 block h-3 border border-ink/25"
+                      style={{
+                        background: `color-mix(in srgb, var(--color-ink) ${ink * 100}%, transparent)`,
+                      }}
+                    />
+                    {number(least)}
+                    {next === undefined ? "+" : next > least + 1 && `–${number(next - 1)}`}
+                  </li>
+                );
+              })}
             </ol>
           </div>
         }

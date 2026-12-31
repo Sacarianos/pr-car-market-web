@@ -81,5 +81,7 @@ test("the previews of the next pages agree with the rest", () => {
     yearOf(previews.check)?.price?.low ?? 0,
   );
   expect(yearOf(previews.helper)?.ads).toBe(previews.helper.ads);
+  expect(previews.deal.price, "a deal").toBeLessThan(yearOf(previews.deal)?.price?.low ?? 0);
+  for (const car of previews.budget.cars) expect(yearOf(car)?.price, car.model).toBeDefined();
   expect(previews.budget.car, "a tenth of the pay").toBe(previews.budget.pay / 10);
 });

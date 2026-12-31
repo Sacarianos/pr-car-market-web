@@ -35,3 +35,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   the same number, a test compares its ads too. (#23)
 - After a language change, a tap on a car did nothing. Next.js keeps the page you left alive, and both
   pages had buttons with the same `name`. Names that group things come from `useId`. (#23)
+- Picking a car in one part of the page left another part on a different car. One page has one picked
+  car, and the address has it too. (#23)

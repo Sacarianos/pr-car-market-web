@@ -623,9 +623,17 @@ export const mostAds = { towns: ["San Juan", "Caguas"], share: 31 };
 
 /** For the small pictures of the pages to come. */
 export const previews = {
-  deal: 15_900,
+  deal: { model: "Coquí", year: 2021, price: 15_900 },
   check: { model: "Coquí", year: 2021, price: 18_500 },
-  budget: { pay: 2_800, car: 280 },
+  budget: {
+    pay: 2_800,
+    car: 280,
+    cars: [
+      { model: "Reinita", year: 2021 },
+      { model: "Pitirre", year: 2019 },
+      { model: "Múcaro", year: 2019 },
+    ],
+  },
   helper: { model: "Yagrumo", year: 2019, ads: 42 },
 };
 

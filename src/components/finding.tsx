@@ -7,6 +7,10 @@ import { type Body, StretchCar } from "./stretch-car";
 /** One car with every text already written, so the browser gets no translations. */
 type Car = {
   model: string;
+  /** Its name in the address: "flamboyan-cross" */
+  slug: string;
+  /** The year it's compared in. */
+  year: number;
   body: Body;
   gap: number;
   headline: ReactNode;
@@ -29,7 +33,16 @@ type Car = {
 };
 
 type Texts = Record<
-  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "more",
+  | "here"
+  | "us"
+  | "length"
+  | "chart"
+  | "chartHelp"
+  | "cheaper"
+  | "pricier"
+  | "chartFrom"
+  | "more"
+  | "notYear",
   string
 >;
 
@@ -59,25 +72,27 @@ export function Finding({
   compared: string;
   badge: ReactNode;
 }) {
-  const { model, quiet, show } = useShownCar();
+  const { car: shown, from, show, speak } = useShownCar();
   // A searched car without a comparison leaves the first one.
   const picked = Math.max(
-    cars.findIndex((car) => car.model === model),
+    cars.findIndex(({ slug }) => shown?.replace(/-\d+$/, "") === slug),
     0,
   );
+  const pick = ({ slug, year }: Car) => show(`${slug}-${year}`, "chart");
   // Next.js keeps the page in the other language alive, so each one needs its own group of buttons.
   const group = useId();
-  const live = quiet ? "off" : "polite";
+  const live = from === "chart" ? "polite" : "off";
   const chart = useRef<HTMLFieldSetElement>(null);
   // The chart can be tapped before this code arrives. Then show the car that is already picked.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only once, right after it arrives
   useEffect(() => {
-    if (model) return;
+    if (shown) return;
     const radios = chart.current?.querySelectorAll<HTMLInputElement>("input[type=radio]");
     const already = [...(radios ?? [])].findIndex(({ checked }) => checked);
-    if (already > 0) show(cars[already].model);
+    if (already > 0) pick(cars[already]);
   }, []);
   const car = cars[picked];
+  const searched = shown?.match(/\d+$/)?.[0];
   const gaps = cars.map(({ gap }) => gap);
   const [lowest, highest] = [Math.min(0, ...gaps), Math.max(0, ...gaps)];
   const span = highest - lowest || 1;
@@ -96,7 +111,14 @@ export function Finding({
         {/* On a phone this car stays in sight while you go down the chart. */}
         <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
           {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
-          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
+          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">
+            {car.example}
+            {searched && searched !== String(car.year) && (
+              <span className="ml-1.5 text-sm font-normal">
+                ({texts.notYear} {searched})
+              </span>
+            )}
+          </p>
           <div data-testid="here-price" aria-live={live} aria-atomic="true">
             <Price amount={car.here} who={texts.here} from={car.hereFrom} />
             <span className="sr-only">{car.apart}</span>
@@ -126,7 +148,7 @@ export function Finding({
           ref={chart}
           aria-describedby="chart-help"
           // From here on, the comparison is the one that says the new prices out loud.
-          onFocus={() => quiet && model && show(model)}
+          onFocus={() => speak("chart")}
           className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
           style={{ "--us": `${place(0)}%` } as CSSProperties}
         >
@@ -146,7 +168,7 @@ export function Finding({
                 type="radio"
                 name={group}
                 checked={index === picked}
-                onChange={() => show(model)}
+                onChange={() => pick(cars[index])}
                 aria-label={`${model}: ${gapLong}, ${adsLong}`}
               />
               <span className="py-1.5 leading-tight">

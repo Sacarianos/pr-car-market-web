@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { Field } from "./field";
 
-/** A town by its place in the list. "x" and "y" are percents of the map. */
+/** A town by its place in the list, and its middle on the map. */
 type Town = { name: string; ads: string; x: number; y: number };
 
 /** Any town, by its name or on the map. The map itself is drawn on the server. */
@@ -13,7 +13,7 @@ export function TownPicker({
   label,
   map,
   scale,
-  viewBox,
+  frame,
   children,
 }: {
   towns: Town[];
@@ -22,23 +22,26 @@ export function TownPicker({
   map: ReactNode;
   /** What each shade means. It goes under the map. */
   scale: ReactNode;
-  viewBox: string;
+  /** The part of the drawing that shows. */
+  frame: { left: number; top: number; width: number; height: number };
   children: ReactNode;
 }) {
   const [picked, pick] = useState(start);
   const [pointed, point] = useState<number>();
   const shown = pointed ?? picked;
-  const { name, ads, x, y } = towns[shown];
+  const { name, ads, ...at } = towns[shown];
+  const left = ((at.x - frame.left) / frame.width) * 100;
+  const pin = `M${at.x} ${frame.top}V${at.y}`;
   const townAt = (target: EventTarget) => {
-    const at = (target as Element).getAttribute("data-town");
-    return at === null ? undefined : Number(at);
+    const place = (target as Element).getAttribute("data-town");
+    return place === null ? undefined : Number(place);
   };
   return (
     <div className="mt-8 grid items-center gap-x-16 gap-y-8 lg:grid-cols-[2.4fr_1fr]">
       <div>
-        <div className="relative" aria-hidden="true">
+        <div className="relative mt-7" aria-hidden="true">
           <svg
-            viewBox={viewBox}
+            viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
             className="block w-full cursor-pointer"
             aria-hidden="true"
             onClick={({ target }) => pick(townAt(target) ?? picked)}
@@ -48,15 +51,24 @@ export function TownPicker({
             onPointerLeave={() => point(undefined)}
           >
             {map}
-            <use
-              href={`#town-${shown}`}
-              className="pointer-events-none fill-none stroke-ink"
-              strokeWidth="5"
+            {/* A dark line with a pale one inside shows on any shade. */}
+            <g className="pointer-events-none fill-none">
+              <use href={`#town-${shown}`} className="stroke-ink" strokeWidth="7" />
+              <use href={`#town-${shown}`} className="stroke-paper" strokeWidth="2.5" />
+              <path d={pin} className="stroke-paper" strokeWidth="6" />
+              <path d={pin} className="stroke-ink" strokeWidth="3" />
+            </g>
+            <circle
+              cx={at.x}
+              cy={at.y}
+              r="6"
+              className="pointer-events-none fill-ink stroke-paper"
             />
           </svg>
+          {/* It stays over the sea, so it never covers a town. */}
           <p
-            className="pointer-events-none absolute bg-ink px-2.5 py-1 text-sm leading-tight whitespace-nowrap text-paper"
-            style={{ left: `${x}%`, top: `${y}%`, translate: `-${x}% -190%` }}
+            className="pointer-events-none absolute top-0 bg-ink px-2.5 py-1 text-sm leading-tight whitespace-nowrap text-paper"
+            style={{ left: `${left}%`, translate: `-${left}% -100%` }}
           >
             <b className="font-bold">{name}</b> {ads}
           </p>

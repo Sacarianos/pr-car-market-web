@@ -141,7 +141,7 @@ export function StretchCar({
     <svg
       viewBox={`0 ${top} ${US_LENGTH * (1 + longest / 100) + 4} ${132 - top}`}
       // On a tablet it can't grow so tall that it covers the chart below it.
-      className="car-scene block w-full max-lg:max-w-[28rem] sm:max-lg:taller:max-w-[36rem]"
+      className="car-scene block w-full max-lg:max-w-[28rem] max-lg:shorter:max-w-[12rem] sm:max-lg:taller:max-w-[36rem]"
       fill="currentColor"
       aria-hidden="true"
       style={sizes as CSSProperties}
