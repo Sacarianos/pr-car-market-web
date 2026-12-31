@@ -1,0 +1,15 @@
+# Past bugs
+
+One line for each real bug: what went wrong, the rule that prevents it, and the PR.
+
+- The language button left `/es` in the address bar after going back to Spanish. Test the address
+  as well as the page. (#1)
+- The speed tool took Linux on Windows for Windows and left browser folders in the project, which
+  broke the next build. After adding a tool, run `git status`. (#1)
+- The "skip to content" link showed up on top of the site's name, with no background. The
+  accessibility tool can't see that, so look at the page after pressing Tab. (#1)
+- Wrong addresses with a dot, such as `/toyota-3.5`, got a bare English error page. Test odd
+  addresses too. (#1)
+- Text in the same color as its background passed the accessibility check: axe calls it "not sure",
+  and we only read "wrong". Break a new check on purpose before trusting it. (#1)
+- An untouched PR template passed as a complete page. Test a check with an empty input. (#1)

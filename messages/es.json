@@ -1,0 +1,18 @@
+{
+  "Site": {
+    "name": "Puerto Rico Car Market",
+    "description": "Precios de carros usados en Puerto Rico, sacados de miles de anuncios.",
+    "otherLanguage": "English",
+    "skip": "Ir al contenido"
+  },
+  "Home": {
+    "title": "¿Cuánto vale de verdad?",
+    "intro": "Comparamos miles de anuncios de carros usados en Puerto Rico para que sepas si un precio es justo antes de llamar.",
+    "soon": "Estamos construyendo la página. Los primeros precios salen pronto."
+  },
+  "Missing": {
+    "title": "Esta página no existe",
+    "help": "Puede que el enlace esté mal escrito o que el anuncio ya no esté.",
+    "home": "Volver al inicio"
+  }
+}
