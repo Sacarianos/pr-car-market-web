@@ -9,6 +9,9 @@
   --font-sans: var(--font-archivo), sans-serif;
 }
 
+/* Tall enough to keep a car on screen above the chart. */
+@custom-variant tall (@media (min-height: 40rem));
+
 @layer base {
   body {
     background: var(--color-paper);
@@ -22,10 +25,195 @@
 }
 
 @utility headline {
-  font-size: clamp(3.5rem, 13vw, 9rem);
+  font-size: clamp(3.5rem, min(13vw, 18vh), 9rem);
   font-stretch: 78%;
   font-weight: 850;
   letter-spacing: -0.015em;
   line-height: 0.93;
   text-wrap: balance;
+}
+
+/* The headline of Home. Its lines are fixed: three on a phone, two on a computer. */
+@utility finding {
+  --size: min((100vw - 2.5rem) * 0.158, max(20vh, 4.5rem), 9rem);
+  --lines: 3;
+  display: grid;
+  align-items: end;
+  height: calc(var(--size) * 0.93 * var(--lines));
+  & h1 {
+    font-size: calc(var(--size) * var(--narrow));
+    white-space: nowrap;
+  }
+  @media (width >= 64rem) {
+    --size: min(11vw, max(15vh, 6rem), 9rem);
+    --lines: 2;
+    & h1 {
+      font-size: calc(var(--size) * var(--wide));
+    }
+  }
+}
+
+@utility title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-stretch: 78%;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+@utility figure {
+  font-stretch: 78%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+/* The empty space at the sides. Past 88rem the page stops growing. */
+@utility gutter {
+  --gutter: max(clamp(1.25rem, 4vw, 4rem), calc(50% - 44rem));
+  padding-inline: var(--gutter);
+}
+
+/* On a phone, covers what passes behind it all the way to both edges of the screen. */
+@utility full-bleed {
+  @media (width < 64rem) {
+    margin-inline: calc(-1 * clamp(1.25rem, 4vw, 4rem));
+    padding-inline: clamp(1.25rem, 4vw, 4rem);
+  }
+}
+
+@layer components {
+  /* The car that stretches. Its sizes come from stretch-car.tsx, in the drawing's own units. */
+  .car {
+    transform: scaleX(var(--squeeze));
+  }
+  .car-extra {
+    transform: translateX(calc(var(--from-doors) * -0.5px)) scaleX(var(--extra));
+    transform-origin: 197px 0;
+  }
+  .car-back-door {
+    transform: scaleX(var(--doors));
+    transform-origin: 149px 0;
+  }
+  .car-front-door {
+    transform: translateX(calc((var(--extra) - var(--from-doors) / 2) * 1px)) scaleX(var(--doors));
+    transform-origin: 197px 0;
+  }
+  .car-front {
+    transform: translateX(calc((var(--extra) - var(--from-doors)) * 1px));
+  }
+  .car-front .car-spokes {
+    transform: rotate(calc((var(--extra) - var(--from-doors)) / 27 * 1rad));
+  }
+  .car-missing {
+    transform: scaleX(var(--missing));
+    transform-origin: 400px 0;
+  }
+  .car-label {
+    font-size: 34px;
+    font-stretch: 78%;
+    font-weight: 800;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: min(8rem, 30vw) 1fr;
+    column-gap: 0.5rem;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+  .chart-car {
+    position: relative;
+    align-items: stretch;
+    min-height: 3.25rem;
+    cursor: pointer;
+  }
+  .chart-car input {
+    position: absolute;
+    inset: 0;
+    appearance: none;
+    cursor: pointer;
+    scroll-margin-top: 20rem;
+  }
+  .chart-car:hover {
+    background: color-mix(in srgb, white 55%, transparent);
+  }
+  .chart-car:has(:checked) {
+    background: white;
+    box-shadow: inset 4px 0 var(--color-ink);
+  }
+  /* The room at both ends is for the numbers. */
+  .chart-plot {
+    position: relative;
+    margin-inline: 3.25rem 3.75rem;
+  }
+  .chart-us {
+    position: absolute;
+    inset-block: 0;
+    left: calc(var(--us) - 1px);
+    width: 2px;
+    background: var(--color-ink);
+  }
+  .chart-stem {
+    position: absolute;
+    top: calc(50% - 2px);
+    height: 4px;
+  }
+  .chart-dot {
+    position: absolute;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    translate: -50% -50%;
+  }
+  .chart-car:has(:checked) .chart-dot {
+    scale: 1.4;
+  }
+  .chart-value {
+    position: absolute;
+    top: 50%;
+    padding-left: 1rem;
+    font-size: 1.25rem;
+    font-stretch: 78%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    translate: 0 -50%;
+  }
+  .chart-value-left {
+    padding: 0 1rem 0 0;
+    translate: -100% -50%;
+  }
+  .chart-cheaper,
+  .chart-pricier {
+    position: absolute;
+    bottom: 0.25rem;
+    left: var(--us);
+    padding-inline: 0.5rem;
+    white-space: nowrap;
+  }
+  .chart-cheaper {
+    translate: -100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The one thing that moves by itself: on arrival, the car stretches to its price here. */
+    .car,
+    .car-missing,
+    .car [class^="car-"] {
+      animation: from-the-us-price 0.9s cubic-bezier(0.3, 1.25, 0.5, 1) 0.4s backwards;
+      transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+    }
+    .chart-dot {
+      transition: scale 0.2s;
+    }
+  }
+}
+
+@keyframes from-the-us-price {
+  from {
+    transform: none;
+  }
 }

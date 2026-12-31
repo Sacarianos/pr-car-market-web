@@ -36,17 +36,20 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
         <NextIntlClientProvider messages={null}>
           <a
             href="#content"
-            className="sr-only focus:not-sr-only focus:absolute focus:bg-ink focus:p-4 focus:text-paper"
+            className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-ink focus:p-4 focus:text-paper"
           >
             {t("skip")}
           </a>
-          <header className="flex items-center justify-between gap-4 px-5 py-4 sm:px-10">
-            <Link href="/" className="py-3 font-bold">
+          <header className="gutter flex items-center justify-between gap-4 py-3">
+            <Link
+              href="/"
+              className="py-2 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
+            >
               {t("name")}
             </Link>
             <LanguageLink label={t("otherLanguage")} />
           </header>
-          <main id="content" className="flex flex-1 flex-col px-5 pb-16 sm:px-10">
+          <main id="content" className="flex flex-1 flex-col">
             {children}
           </main>
         </NextIntlClientProvider>

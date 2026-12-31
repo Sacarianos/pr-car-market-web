@@ -1,0 +1,159 @@
+"use client";
+
+import { type CSSProperties, type ReactNode, useState } from "react";
+import { type Body, StretchCar } from "./stretch-car";
+
+/** One car with every text already written, so the browser gets no translations. */
+type Car = {
+  model: string;
+  body: Body;
+  gap: number;
+  headline: ReactNode;
+  headlineSize: CSSProperties;
+  example: string;
+  here: string;
+  hereFrom: string;
+  us: string;
+  usFrom: string;
+  /** "$4,700 más que allá" */
+  apart: string;
+  /** "+$4,700", or nothing when both prices are the same */
+  apartShort?: string;
+  /** "+28%" */
+  gapShort: string;
+  /** "28% más caro aquí" */
+  gapLong: string;
+  ads: string;
+  adsLong: string;
+};
+
+type Texts = Record<
+  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom",
+  string
+>;
+
+const colorOf = (gap: number) => (gap > 0 ? "bg-more" : gap < 0 ? "bg-less" : "bg-ink");
+
+function Price({ amount, who, from }: { amount: string; who: string; from: string }) {
+  return (
+    <div className="flex items-center gap-3">
+      <p className="figure text-[2.5rem] sm:text-5xl">{amount}</p>
+      <p className="text-sm leading-tight">
+        <b className="block font-bold">{who}</b>
+        {from}
+      </p>
+    </div>
+  );
+}
+
+/** The headline, the two cars, and the chart. Picking a car in the chart changes the other two. */
+export function Finding({
+  cars,
+  texts,
+  compared,
+  badge,
+}: {
+  cars: [Car, ...Car[]];
+  texts: Texts;
+  compared: string;
+  badge: ReactNode;
+}) {
+  const [picked, pick] = useState(0);
+  const car = cars[picked];
+  const gaps = cars.map(({ gap }) => gap);
+  const [lowest, highest] = [Math.min(0, ...gaps), Math.max(0, ...gaps)];
+  const span = highest - lowest || 1;
+  const place = (gap: number) => ((gap - lowest) / span) * 100;
+
+  return (
+    <section aria-labelledby="finding" className="gutter pt-6 pb-20">
+      <div className="finding">
+        <h1 id="finding" className="headline" style={car.headlineSize}>
+          {car.headline}
+        </h1>
+      </div>
+      <p className="mt-6 max-w-[44em] text-lg leading-snug text-pretty">{compared}</p>
+
+      <div className="mt-8 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+        {/* On a phone this car stays in sight while you go down the chart. */}
+        <div className="full-bleed top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
+          {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
+          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
+          <div data-testid="here-price" aria-live="polite" aria-atomic="true">
+            <Price amount={car.here} who={texts.here} from={car.hereFrom} />
+            <span className="sr-only">{car.apart}</span>
+          </div>
+          <StretchCar
+            body={car.body}
+            gap={car.gap}
+            longest={highest}
+            apart={car.apartShort ?? ""}
+          />
+        </div>
+
+        <div className="pt-5">
+          <div className="flex flex-wrap items-center gap-x-4">
+            <div data-testid="us-price" aria-live="polite" aria-atomic="true">
+              <Price amount={car.us} who={texts.us} from={car.usFrom} />
+            </div>
+            <div className="max-sm:-ml-[10px]">{badge}</div>
+          </div>
+          <div className="border-current border-b-4 text-[#8d99ae]">
+            <StretchCar body={car.body} gap={0} longest={highest} />
+          </div>
+          <p className="mt-3 text-sm text-muted">{texts.length}</p>
+        </div>
+
+        <fieldset
+          aria-describedby="chart-help"
+          className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          style={{ "--us": `${place(0)}%` } as CSSProperties}
+        >
+          <legend className="text-3xl font-extrabold font-stretch-[78%]">{texts.chart}</legend>
+          <p id="chart-help" className="mt-1 leading-snug">
+            {texts.chartHelp}
+          </p>
+          <div className="chart-row mt-5 text-sm font-bold" aria-hidden="true">
+            <div className="chart-plot col-start-2 h-6">
+              <span className="chart-cheaper">{texts.cheaper}</span>
+              <span className="chart-pricier">{texts.pricier}</span>
+            </div>
+          </div>
+          {cars.map(({ model, gap, gapShort, gapLong, ads, adsLong }, index) => (
+            <label key={model} className="chart-row chart-car">
+              <input
+                type="radio"
+                name="car"
+                checked={index === picked}
+                onChange={() => pick(index)}
+                aria-label={`${model}: ${gapLong}, ${adsLong}`}
+              />
+              <span className="py-1.5 leading-tight">
+                <b className="block font-bold">{model}</b>
+                <span className="text-[0.8125rem] text-muted">{ads}</span>
+              </span>
+              <span className="chart-plot">
+                <span className="chart-us" />
+                <span
+                  className={`chart-stem ${colorOf(gap)}`}
+                  style={{
+                    left: `${place(Math.min(gap, 0))}%`,
+                    width: `${(Math.abs(gap) / span) * 100}%`,
+                  }}
+                />
+                <span className={`chart-dot ${colorOf(gap)}`} style={{ left: `${place(gap)}%` }} />
+                <span
+                  className={`chart-value ${gap < 0 ? "chart-value-left" : ""}`}
+                  style={{ left: `${place(gap)}%` }}
+                >
+                  {gapShort}
+                </span>
+              </span>
+            </label>
+          ))}
+          <p className="mt-4 text-sm leading-snug text-muted">{texts.chartFrom}</p>
+        </fieldset>
+      </div>
+    </section>
+  );
+}
