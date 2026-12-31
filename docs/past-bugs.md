@@ -49,3 +49,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   spoken text beside the button. (#23)
 - A long headline made its column wider, so the text beside it took another line and the page moved.
   In a grid, a column of `1fr` grows with its content: write `minmax(0, 1fr)`. (#23)
+- With letters at twice the size, as a phone can write them, words ran past the screen. Check that
+  size too, and let side-by-side parts wrap. (#23)

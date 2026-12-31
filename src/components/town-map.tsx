@@ -45,6 +45,7 @@ export function TownMap() {
           title: t("top"),
           towns: top.map(({ name }) => byName.findIndex((town) => town.name === name)),
         }}
+        second={byName.findIndex(({ name }) => name === second)}
         frame={MAP}
         map={byName.map(({ name, d }, index) => (
           <g

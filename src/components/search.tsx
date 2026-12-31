@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { remembered } from "@/lib/address";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
@@ -52,6 +52,7 @@ type Texts = Record<
   | "dealers"
   | "owners"
   | "about"
+  | "unknown"
   | "copy"
   | "copied"
   | "copyHere",
@@ -96,7 +97,13 @@ function Lot({
               // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
               key={column}
               className={`lot-column ${year.lot ? COLORS[Math.floor(column / THIRD)] : "text-[#8d99ae]"}`}
-              style={{ "--column": column } as CSSProperties}
+              style={
+                {
+                  "--column": column,
+                  // From its nearest side, so no cheap car drives through the expensive ones.
+                  "--side": column < columns.length / 2 ? "-110%" : "110%",
+                } as CSSProperties
+              }
             >
               {Array.from({ length: count }, (_, row) => (
                 <MiniCar
@@ -192,6 +199,8 @@ export function Search({
   // If nobody touched them, show the car in the address. The address also wins when a visitor comes
   // back to this page, because Next.js kept it as it was.
   const arrived = useRef(false);
+  // Someone can follow a link to a car that isn't here. Then the page says it shows another one.
+  const [unknown, setUnknown] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useEffect(() => {
     if (!modelList.current || !yearList.current) return;
@@ -203,8 +212,10 @@ export function Search({
       return;
     }
     arrived.current = true;
-    const asked = find(models, remembered("carro"));
+    const inAddress = remembered("carro");
+    const asked = find(models, inAddress);
     if (asked) pick(asked);
+    else setUnknown(inAddress !== null);
   }, []);
 
   const yearField = (
@@ -248,13 +259,19 @@ export function Search({
       </div>
 
       <div data-testid="answer" className="relative">
-        <div className="-top-2.5 absolute right-0">
-          <SendCar car={`${model.slug}-${year.year}`} texts={texts} className="text-right">
+        {unknown && !car && (
+          <p role="status" className="mb-3 leading-snug font-bold">
+            {texts.unknown}
+          </p>
+        )}
+        {/* With large letters, the link goes under the title. */}
+        <div className="-my-2.5 flex flex-wrap items-center justify-between gap-x-4">
+          <p className="font-bold">{year.title}</p>
+          <SendCar car={`${model.slug}-${year.year}`} texts={texts} className="">
             {texts.copy}
           </SendCar>
         </div>
         <div aria-live={from === "search" ? "polite" : "off"} aria-atomic="true">
-          <p className="font-bold">{year.title}</p>
           <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">
             {year.answer}
           </p>

@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LanguageLink } from "@/components/language-link";
+import { MINI, MiniCar, MiniCarDrawings } from "@/components/mini-car";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site-url";
@@ -42,11 +43,21 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
           >
             {t("skip")}
           </a>
+          <MiniCarDrawings />
           <header className="gutter flex items-center justify-between gap-4 py-3">
             <Link
               href="/"
-              className="py-2 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
+              className="flex items-center gap-[10px] py-2 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
             >
+              <svg
+                viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
+                // In pixels: with large letters, the name needs the room.
+                className="h-[16px] shrink-0 max-[22rem]:hidden sm:h-[20px]"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <MiniCar body="car" x={0} y={0} />
+              </svg>
               {t("name")}
             </Link>
             <LanguageLink label={t("otherLanguage")} />

@@ -58,10 +58,12 @@
 @utility finding {
   --size: min((100vw - 2.5rem) * 0.158, max(20vh, 4.5rem), 9rem);
   --lines: 3;
+  --leading: 0.97;
   display: grid;
   align-items: end;
-  height: calc(var(--size) * 0.93 * var(--lines));
+  height: calc(var(--size) * var(--leading) * var(--lines));
   & h2 {
+    line-height: var(--leading);
     font-size: calc(var(--size) * var(--narrow));
     white-space: nowrap;
   }
@@ -69,6 +71,7 @@
     /* It shares the row with the chart, and leaves room for both cars on a laptop. */
     --size: min(5.7vw, 10.5vh, 5.5rem);
     --lines: 2;
+    --leading: 0.93;
     & h2 {
       font-size: calc(var(--size) * var(--wide));
     }
@@ -219,7 +222,7 @@
   @media (width >= 64rem) {
     .lane {
       display: grid;
-      grid-template-columns: 12rem 1fr;
+      grid-template-columns: 14rem 1fr;
       align-items: center;
     }
   }
@@ -273,6 +276,20 @@
     font-stretch: 78%;
     font-weight: 800;
   }
+  .car-us {
+    font-size: 21px;
+    font-stretch: 78%;
+    font-weight: 700;
+  }
+  /* On a small phone the car is drawn smaller, so its words are written bigger. */
+  @media (width < 64rem) and (height <= 47rem) {
+    .car-label {
+      font-size: 42px;
+    }
+    .car-us {
+      font-size: 30px;
+    }
+  }
 
   .chart-row {
     display: grid;
@@ -298,6 +315,12 @@
       @media (width >= 40rem) and (height >= 56rem) {
         scroll-margin-top: 22rem;
       }
+    }
+  }
+  /* On a computer the rows are as tall as the two cars beside them. */
+  @media (width >= 64rem) {
+    .chart-car {
+      min-height: clamp(3.25rem, 8.4vh, 5.25rem);
     }
   }
   .chart-car:hover {
@@ -415,7 +438,7 @@
 
 @keyframes park {
   from {
-    transform: translateX(110%);
+    transform: translateX(var(--side));
   }
 }
 

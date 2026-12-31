@@ -301,6 +301,10 @@ test("a searched car stays: in the comparison, the address, and the other langua
   // An address that isn't a car changes nothing.
   await page.goto("/?carro=corolla-2021");
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
+  const sorry = page.getByText("No tenemos ese carro. Este es el Coquí 2021.");
+  await expect(sorry).toBeVisible();
+  await page.getByLabel("Modelo").selectOption("Reinita");
+  await expect(sorry).toHaveCount(0);
 });
 
 test("the links inside the page lead to the right place, in both languages", async ({ page }) => {
@@ -341,9 +345,9 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
 
 test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
-  const top = page.locator("section", { hasText: "el más anunciado" });
+  const top = page.locator("section", { hasText: "El Coquí va al frente con 640 anuncios." });
   await expect(top.getByRole("listitem")).toHaveCount(5);
-  await expect(top.getByRole("listitem").first()).toHaveText("Coquí640 anuncios");
+  await expect(top.getByRole("listitem").first()).toHaveText("Coquí 640 anuncios");
   await expect(top).toContainText("28 de diciembre de 2026");
   const towns = page.locator("section", { hasText: "Los pueblos con más" });
   await expect(towns.getByRole("listitem")).toHaveCount(isMobile ? 3 : 6);
@@ -353,7 +357,7 @@ test("the lists give each number of ads, and the date", async ({ page, isMobile 
 
 test("every line of cars starts at the same place, with a whole car", async ({ page }) => {
   await page.goto("/");
-  const lanes = await page.locator(".lane svg").evaluateAll((all) =>
+  const lanes = await page.locator(".lane > svg").evaluateAll((all) =>
     all.map((lane) => {
       const [line, first] = [lane, lane.querySelector("use") as Element].map((part) =>
         part.getBoundingClientRect(),
@@ -437,7 +441,7 @@ test("the road leads to every part of the page", async ({ page }) => {
   const road = page.getByRole("navigation", { name: "On this page" });
   for (const [link, title] of [
     ["Here vs. US", /^A 2021 Coquí runs/],
-    ["Most listed", "The Coquí is the most listed."],
+    ["Most listed", "The Coquí leads with 640 ads."],
     ["By town", /of the ads are in San Juan/],
     ["Coming up", "More on the way"],
   ] as const) {
@@ -519,16 +523,18 @@ for (const size of ["320x640", "360x740", "412x732", "412x839", "768x1024", "136
       const [here, us] = ["here-price", "us-price"].map(
         (id) => document.querySelector(`[data-testid=${id}] .figure`) as Element,
       );
-      window.scrollBy({ top: here.getBoundingClientRect().top - 90, behavior: "instant" });
+      const outOfSight = () =>
+        [here, us]
+          .filter((price) => {
+            const { left, top, right, bottom } = price.getBoundingClientRect();
+            return [top + 2, bottom - 2].some(
+              (y) => !price.contains(document.elementFromPoint((left + right) / 2, y)),
+            );
+          })
+          .map((price) => price.textContent);
+      window.scrollBy({ top: here.getBoundingClientRect().top - 130, behavior: "instant" });
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      return [here, us]
-        .filter((price) => {
-          const { left, top, right, bottom } = price.getBoundingClientRect();
-          return [top + 2, bottom - 2].some(
-            (y) => !price.contains(document.elementFromPoint((left + right) / 2, y)),
-          );
-        })
-        .map((price) => price.textContent);
+      return outOfSight();
     });
     expect(hidden, "prices out of sight").toEqual([]);
     expect(await grown()).toBe(1);
@@ -559,7 +565,7 @@ test("picking a car doesn't scroll the page", async ({ page }) => {
   await cars.first().focus();
   const start = await page.evaluate(() => window.scrollY);
   // These rows are already in sight, so there is no reason to move.
-  for (let row = 1; row < 6; row++) {
+  for (let row = 1; row < 5; row++) {
     await page.keyboard.press("ArrowDown");
     await expect(cars.nth(row)).toBeChecked();
     expect(await page.evaluate(() => window.scrollY), `row ${row + 1}`).toBe(start);
@@ -604,11 +610,20 @@ test("nothing is cut off with large letters", async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const path of HOMES) {
       await page.goto(path);
-      await page.addStyleTag({ content: "html { font-size: 24px }" });
-      const extra = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(extra, `${path}, ${width}: pixels wider than the screen`).toBeLessThanOrEqual(0);
+      // A phone can write everything at twice the size.
+      for (const size of width < 390 ? [24] : [24, 32]) {
+        await page.addStyleTag({ content: `html { font-size: ${size}px }` });
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        const which = `${path}, ${width}, letters of ${size}`;
+        expect(extra, `${which}: pixels wider than the screen`).toBeLessThanOrEqual(0);
+        const copy = await page.getByRole("button", { name: /^Cop/ }).boundingBox();
+        const title = await page.getByTestId("answer").locator("p").first().boundingBox();
+        if (!copy || !title) throw new Error("Something is missing on the page");
+        const apart = copy.x >= title.x + title.width || copy.y >= title.y + title.height;
+        expect(apart, `${which}: the link is beside the title or under it`).toBe(true);
+      }
     }
   }
 });

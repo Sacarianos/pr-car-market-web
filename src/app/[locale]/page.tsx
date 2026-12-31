@@ -5,7 +5,6 @@ import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Coming } from "@/components/coming";
 import { Finding } from "@/components/finding";
-import { MiniCarDrawings } from "@/components/mini-car";
 import { Search } from "@/components/search";
 import { ShownCar } from "@/components/shown-car";
 import { TopModels } from "@/components/top-models";
@@ -75,7 +74,7 @@ function TheFinding() {
       }),
       example: t("example", { model, year: String(example.year), miles: number(example.miles) }),
       here: dollars(example.here),
-      hereFrom: t("from", { ads: number(ads.here), date: day(updated.here, "medium") }),
+      hereFrom: t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") }),
       us: dollars(example.us),
       usFrom: t("from", { ads: number(ads.us), date: day(updated.us, "medium") }),
       apart: t("apart", { direction, amount: dollars(example.apart) }),
@@ -115,7 +114,7 @@ function TheSearch() {
   const date = day(updated.here, "medium");
   const seller = ({ price, ads }: { price?: number; ads: number }) => ({
     price: price ? dollars(price) : t("missing"),
-    ads: t("ads", { ads }),
+    ads: price ? t("ads", { ads }) : t("missingAds", { ads }),
   });
   /** The way down to the comparison. It says which year is there, when it isn't the searched one. */
   const next = (model: string, body: Model["body"], year: number) => {
@@ -174,6 +173,11 @@ function TheSearch() {
         lot: t("lot"),
         dealers: t("dealers"),
         owners: t("owners"),
+        unknown: t("unknown", {
+          model: models[0].model,
+          body: models[0].body,
+          year: String(models[0].years[startYear].year),
+        }),
         copy: t("copy"),
         copied: t("copied"),
         copyHere: t("copyHere"),
@@ -189,7 +193,7 @@ function Road() {
   const locale = useLocale();
   return (
     <nav aria-label={t("label")} className="gutter road on-ink text-paper">
-      <ul className="grid grid-cols-2 gap-x-6 sm:flex">
+      <ul className="grid grid-cols-[auto_auto] gap-x-6 sm:flex">
         {(["finding", "top", "towns", "next"] as const).map((part) => (
           <li key={part}>
             <a href={`#${part}-${locale}`}>{t(part)}</a>
@@ -214,7 +218,6 @@ export default function Home() {
         <b className="font-bold">{sample("notice")}</b>
         <span className="max-sm:hidden">{sample("more")}</span>
       </p>
-      <MiniCarDrawings />
       <ShownCar>
         <TheSearch />
         <Road />

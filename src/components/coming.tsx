@@ -74,17 +74,9 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
   );
 }
 
-/** "Pronto" */
-const Soon = ({ children }: { children: ReactNode }) => (
-  <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs leading-none font-bold font-stretch-[100%]">
-    {children}
-  </span>
-);
-
 /** A picture and two lines. The first one takes a whole row on a computer. */
 function Preview({
   title,
-  soon,
   about,
   car,
   usual,
@@ -93,8 +85,6 @@ function Preview({
   children,
 }: {
   title: string;
-  /** "Pronto" */
-  soon: string;
   about: string;
   /** The car in the picture: "Coquí 2021" */
   car?: string;
@@ -107,10 +97,10 @@ function Preview({
 }) {
   return (
     <li
-      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[6.5rem_minmax(0,1fr)] max-[22rem]:grid-cols-1 items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12" : ""}`}
+      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "flex flex-wrap items-center gap-5 sm:flex-col sm:flex-nowrap sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12" : ""}`}
     >
       {short && (
-        <div className="sm:hidden" aria-hidden="true">
+        <div className="w-26 sm:hidden" aria-hidden="true">
           {short}
         </div>
       )}
@@ -123,11 +113,12 @@ function Preview({
         {car && <div className="h-3 lg:h-5" />}
         {children}
       </div>
-      <div>
+      {/* With no room beside the picture, it goes under it. */}
+      <div className={short ? "max-sm:flex-[1_1_10rem]" : ""}>
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title} <Soon>{soon}</Soon>
+          {title}
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
       </div>
@@ -163,7 +154,7 @@ export function Coming() {
       </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
-        <Preview title={t("car")} soon={t("soon")} about={t("carAbout")} wide>
+        <Preview title={t("car")} about={t("carAbout")} wide>
           <PriceByYear
             models={models.map(({ model, body, years }) => ({
               slug: slugOf(model),
@@ -182,10 +173,18 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("check")}
-          soon={t("soon")}
           about={t("checkAbout")}
-          car={carOf(check)}
+          car={t("example", { car: carOf(check) })}
           usual={usualOf(check)}
+          short={
+            <>
+              <p className="text-xs font-bold">{carOf(check)}</p>
+              <p className="figure mt-1 text-[1.75rem]">{dollars(check.price)}</p>
+              <p className="-rotate-4 mt-1 w-fit bg-less px-1.5 py-0.5 text-base leading-tight font-extrabold text-white font-stretch-[78%]">
+                {t("checkGood")}
+              </p>
+            </>
+          }
         >
           <div className="@container">
             <p className="figure w-fit bg-white px-[5cqi] pt-[4cqi] pb-[7cqi] text-[21cqi]">
@@ -198,9 +197,8 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("deals")}
-          soon={t("soon")}
           about={t("dealsAbout")}
-          car={carOf(deal)}
+          car={t("example", { car: carOf(deal) })}
           usual={usualOf(deal)}
           short={
             <div>
@@ -214,7 +212,6 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("budget")}
-          soon={t("soon")}
           about={t("budgetAbout")}
           short={
             <>
@@ -249,7 +246,6 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("helper")}
-          soon={t("soon")}
           about={t("helperAbout")}
           short={
             <div className="grid gap-1.5 text-[0.8125rem] leading-tight">
@@ -279,9 +275,7 @@ export function Coming() {
       <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {OTHERS.map((page) => (
           <li key={page}>
-            <h3 className="font-bold">
-              {t(page)} <Soon>{t("soon")}</Soon>
-            </h3>
+            <h3 className="font-bold">{t(page)}</h3>
             <p className="mt-0.5 leading-snug text-pretty text-paper/80">{t(`${page}About`)}</p>
           </li>
         ))}

@@ -29,7 +29,7 @@ export function TopModels() {
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
       <h2 id={`top-${useLocale()}`} className="title">
-        {t("title", { model: first, body })}
+        {t("title", { model: first, body, ads: number(most) })}
       </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, date: day(updated.here, "long") })}
@@ -40,8 +40,18 @@ export function TopModels() {
           return (
             <li key={model}>
               <LookUp car={`${slugOf(model)}-${mainYear(years)}`} className="lane">
-                <p className="flex items-baseline justify-between gap-3 lg:block">
-                  <b className="text-xl leading-tight font-bold">{model}</b>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block">
+                  <b className="text-xl leading-tight font-bold">
+                    {model}{" "}
+                    <svg viewBox="0 0 20 24" aria-hidden="true" className="inline-block h-[0.65em]">
+                      <path
+                        d="M10 22V4M2 11l8-8 8 8"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                      />
+                    </svg>
+                  </b>
                   <span className="text-sm lg:block">{t("ads", { ads: number(ads) })}</span>
                 </p>
                 <svg

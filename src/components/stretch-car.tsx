@@ -146,7 +146,7 @@ export function StretchCar({
     <svg
       viewBox={`0 ${top} ${width} ${132 - top}`}
       // On a tablet it can't grow so tall that it covers the chart below it.
-      className="car-scene block w-full lg:max-w-[max(24rem,(100vh-29rem)*1.4)] max-lg:max-w-[28rem] max-lg:shorter:max-w-[12rem] sm:max-lg:taller:max-w-[36rem]"
+      className="car-scene block w-full lg:max-w-[max(24rem,(100vh-29rem)*1.4)] max-lg:max-w-[28rem] max-lg:shorter:max-w-[14rem] sm:max-lg:taller:max-w-[36rem]"
       fill="currentColor"
       aria-hidden="true"
       style={sizes as CSSProperties}
@@ -206,11 +206,11 @@ export function StretchCar({
       <path d={`M400 ${top}V132`} className="stroke-paper" strokeWidth="2" />
       <path d={`M400 ${top}V132`} className="stroke-ink" strokeWidth="2" strokeDasharray="6 5" />
       {us && (
-        <text className="text-[21px] font-bold max-lg:shorter:hidden" fontStretch="78%">
-          <tspan x="409" y={top + 18}>
+        <text className="car-us">
+          <tspan x="409" y={top + 24}>
             {us.name}
           </tspan>
-          <tspan x="409" y={top + 41}>
+          <tspan x="409" y={top + 47} className="max-lg:shorter:hidden">
             {us.price}
           </tspan>
         </text>

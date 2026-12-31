@@ -24,6 +24,7 @@ export function TownPicker({
   scale,
   frame,
   most,
+  second,
 }: {
   towns: Town[];
   start: number;
@@ -35,6 +36,8 @@ export function TownPicker({
   frame: { left: number; top: number; width: number; height: number };
   /** The ones with the most ads, by their place in the list. */
   most: { title: string; towns: number[] };
+  /** The other town in the headline. It keeps its name on the map, under the island. */
+  second: number;
 }) {
   const [picked, setPicked] = useState(start);
   const pick = (town: number) => {
@@ -58,7 +61,10 @@ export function TownPicker({
     <div className="mt-8 grid items-center gap-x-16 gap-y-8 lg:grid-cols-[2.4fr_1fr]">
       <div>
         {/* On a phone it takes almost the whole screen: the towns are small. */}
-        <div className="relative mt-7 max-sm:mx-[calc(0.5rem-var(--gutter))]" aria-hidden="true">
+        <div
+          className="relative mt-7 mb-8 max-sm:mx-[calc(0.5rem-var(--gutter))]"
+          aria-hidden="true"
+        >
           <svg
             viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
             className="block w-full cursor-pointer"
@@ -73,6 +79,13 @@ export function TownPicker({
             onPointerLeave={() => point(undefined)}
           >
             {map}
+            {shown !== second && (
+              <path
+                d={`M${towns[second].x} ${towns[second].y}V${frame.top + frame.height}`}
+                className="pointer-events-none stroke-ink"
+                strokeWidth="2"
+              />
+            )}
             {/* A dark line with a pale one inside shows on any shade. */}
             <g className="pointer-events-none fill-none">
               <use href={`#town-${shown}`} className="stroke-ink" strokeWidth="7" />
@@ -87,6 +100,17 @@ export function TownPicker({
               className="pointer-events-none fill-ink stroke-paper"
             />
           </svg>
+          {shown !== second && (
+            <p
+              className="pointer-events-none absolute top-full text-sm leading-tight whitespace-nowrap"
+              style={{
+                left: `${((towns[second].x - frame.left) / frame.width) * 100}%`,
+                translate: "-50%",
+              }}
+            >
+              <b className="font-bold">{towns[second].name}</b> {towns[second].ads}
+            </p>
+          )}
           {/* It stays over the sea, so it never covers a town. */}
           <p
             className="pointer-events-none absolute top-0 bg-ink px-2.5 py-1 text-sm leading-tight whitespace-nowrap text-paper"

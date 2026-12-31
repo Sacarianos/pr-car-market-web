@@ -203,7 +203,7 @@ export function Finding({
             </label>
           ))}
           <p className="mt-4 text-sm leading-snug text-muted">{texts.chartFrom}</p>
-          <p className="mt-2 text-sm leading-snug font-bold">{texts.more}</p>
+          <p className="mt-2 text-sm leading-snug text-muted">{texts.more}</p>
         </fieldset>
       </div>
     </section>
