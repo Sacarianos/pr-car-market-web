@@ -35,12 +35,12 @@ test("no price comes from fewer than 8 ads, and every ad is counted once", () =>
   expect(ads, "most listed first").toEqual([...ads].sort((a, b) => b - a));
 });
 
-test("a car asks the same price in the search and in the comparison", () => {
-  for (const { model, body, example } of comparisons) {
+test("a car has the same price and ads in the search and in the comparison", () => {
+  for (const { model, body, example, ads } of comparisons) {
     const same = models.find((other) => other.model === model);
     expect(same?.body, model).toBe(body);
     const year = same?.years.find((other) => other.year === example.year);
-    expect(year?.price?.dealers.price, model).toBe(example.here);
+    expect(year?.price?.dealers, model).toEqual({ price: example.here, ads: ads.here });
   }
 });
 

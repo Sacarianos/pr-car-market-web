@@ -174,10 +174,14 @@ test("a search made before the page finishes loading is the one it shows", async
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
 });
 
-test("every search fits, and searching moves nothing", async ({ page }) => {
-  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of HOMES) {
+// The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
+for (const width of [320, 390, 768, 1024, 1280, 1920])
+  for (const path of HOMES)
+    test(`every search fits, and searching moves nothing: ${path}, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       const model = page.locator("h1 select[aria-label^=Model]");
       const year = page.locator("h1 select:not([aria-label^=Model])");
@@ -215,9 +219,7 @@ test("every search fits, and searching moves nothing", async ({ page }) => {
         start ??= bottom;
         expect(Math.abs(bottom - start), `the page moved: ${which}`).toBeLessThan(1);
       }
-    }
-  }
-});
+    });
 
 test("the lists give each number of ads, and the date", async ({ page }) => {
   await page.goto("/");
@@ -279,10 +281,13 @@ test("the chart works with only a keyboard", async ({ page }) => {
   expect(outline, "shows where the keyboard is").toBe("solid");
 });
 
-test("the car that stays on top never covers the row a keyboard is on", async ({ page }) => {
-  const sizes = [page.viewportSize(), [768, 1024], [900, 700], [1023, 700], [320, 640]];
-  for (const size of sizes) {
-    if (Array.isArray(size)) await page.setViewportSize({ width: size[0], height: size[1] });
+// A phone, a small one, and tablets, where the car stays on top. On a computer, it doesn't.
+for (const size of ["412x839", "320x640", "768x1024", "900x700", "1023x700", "1280x720"])
+  test(`the car that stays on top never covers the row a keyboard is on, ${size}`, async ({
+    page,
+  }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     const cars = page.getByRole("radio");
     const count = await cars.count();
@@ -295,7 +300,7 @@ test("the car that stays on top never covers the row a keyboard is on", async ({
         const row = document.activeElement?.closest("label");
         return !row?.contains(document.elementFromPoint(left + 20, top + 4));
       });
-      expect(covered, `${JSON.stringify(size)}, step ${step}`).toBe(false);
+      expect(covered, `${size}, step ${step}`).toBe(false);
     }
     // One more step back is the badge. It must not be under the car either.
     await cars.first().focus();
@@ -308,18 +313,17 @@ test("the car that stays on top never covers the row a keyboard is on", async ({
       const seen = document.elementFromPoint(left + width / 2, top + height / 2);
       return !document.activeElement?.contains(seen);
     });
-    expect(hidden, `${JSON.stringify(size)}, the badge`).toBe(false);
-  }
-});
+    expect(hidden, `${size}, the badge`).toBe(false);
+  });
 
 test("a screen reader gets every number, how many ads, and the date", async ({ page }) => {
   await page.goto("/");
   const chart = page.getByRole("group", { name: "Escoge otro carro" });
   await expect(chart.getByRole("radio")).toHaveCount(8);
   for (const name of [
-    "Coquí: 28% más caro aquí, 142 anuncios aquí y 96 en Estados Unidos",
-    "Ceiba: mismo precio aquí, 35 anuncios aquí y 72 en Estados Unidos",
-    "Múcaro: 5% más barato aquí, 41 anuncios aquí y 85 en Estados Unidos",
+    "Coquí: 28% más caro aquí, 40 anuncios aquí y 96 en Estados Unidos",
+    "Ceiba: mismo precio aquí, 14 anuncios aquí y 72 en Estados Unidos",
+    "Múcaro: 5% más barato aquí, 16 anuncios aquí y 85 en Estados Unidos",
   ])
     await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
   await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");
@@ -335,11 +339,14 @@ test("a screen reader gets every number, how many ads, and the date", async ({ p
   await expect(us).toContainText("$18,000");
 });
 
-test("every headline fits, and picking a car moves nothing", async ({ page }) => {
-  // The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
-  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
-    await page.setViewportSize({ width, height: 800 });
-    for (const path of HOMES) {
+// The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
+for (const width of [320, 390, 768, 1024, 1280, 1920])
+  for (const path of HOMES)
+    test(`every headline fits, and picking a car moves nothing: ${path}, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
       const cars = page.getByRole("radio");
       let start: number | undefined;
@@ -365,6 +372,4 @@ test("every headline fits, and picking a car moves nothing", async ({ page }) =>
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(extra, `${path}, ${width}: pixels wider than the screen`).toBeLessThanOrEqual(0);
-    }
-  }
-});
+    });

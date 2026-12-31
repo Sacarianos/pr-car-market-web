@@ -31,3 +31,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   Test the keyboard in both directions. (#23)
 - The car's first movement started with a red bar on both cars, even the US one. Look at the first
   moment of a movement, not only its end. (#23)
+- The same made-up price said 40 ads in one place and 142 in another. When two parts of a page show
+  the same number, a test compares its ads too. (#23)

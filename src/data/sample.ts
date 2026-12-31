@@ -35,6 +35,7 @@ export type Comparison = {
   gap: number;
   /** One typical car of this model, to show the gap in dollars. */
   example: { year: number; miles: number; here: number; us: number; apart: number };
+  /** Of the example's year. The ones here are the dealers' ads in the search. */
   ads: { here: number; us: number };
 };
 
@@ -45,56 +46,56 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     body: "car",
     gap: 28,
     example: { year: 2021, miles: 45_000, here: 21_500, us: 16_800, apart: 4_700 },
-    ads: { here: 142, us: 96 },
+    ads: { here: 40, us: 96 },
   },
   {
     model: "Guaraguao",
     body: "suv",
     gap: 21,
     example: { year: 2022, miles: 38_000, here: 33_900, us: 28_000, apart: 5_900 },
-    ads: { here: 87, us: 80 },
+    ads: { here: 32, us: 80 },
   },
   {
     model: "Pitirre",
     body: "car",
     gap: 14,
     example: { year: 2020, miles: 52_000, here: 17_100, us: 15_000, apart: 2_100 },
-    ads: { here: 118, us: 91 },
+    ads: { here: 31, us: 91 },
   },
   {
     model: "Flamboyán Cross",
     body: "suv",
     gap: 9,
     example: { year: 2021, miles: 47_000, here: 25_600, us: 23_500, apart: 2_100 },
-    ads: { here: 203, us: 100 },
+    ads: { here: 35, us: 100 },
   },
   {
     model: "Yagrumo",
     body: "suv",
     gap: 4,
     example: { year: 2019, miles: 61_000, here: 20_800, us: 20_000, apart: 800 },
-    ads: { here: 64, us: 78 },
+    ads: { here: 25, us: 78 },
   },
   {
     model: "Ceiba",
     body: "suv",
     gap: 0,
     example: { year: 2022, miles: 33_000, here: 28_900, us: 28_900, apart: 0 },
-    ads: { here: 35, us: 72 },
+    ads: { here: 14, us: 72 },
   },
   {
     model: "Múcaro",
     body: "car",
     gap: -5,
     example: { year: 2020, miles: 49_000, here: 17_100, us: 18_000, apart: 900 },
-    ads: { here: 41, us: 85 },
+    ads: { here: 16, us: 85 },
   },
   {
     model: "Reinita",
     body: "car",
     gap: -12,
     example: { year: 2021, miles: 40_000, here: 13_200, us: 15_000, apart: 1_800 },
-    ads: { here: 76, us: 88 },
+    ads: { here: 20, us: 88 },
   },
 ];
 

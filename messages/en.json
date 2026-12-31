@@ -17,14 +17,14 @@
     "about": "Puerto Rico's used car market, from {ads} online listings. As of {date}.",
     "usual": "Usual price",
     "range": "{low} to {high}",
-    "lot": "Each car is one ad. In white, the middle half.",
+    "lot": "Each car is one ad. In white, the usual price.",
     "dealers": "Dealers",
     "owners": "Private sellers",
-    "few": "Only {ads} ads",
+    "few": "{ads, plural, one {Only # ad} other {Only # ads}}",
     "fewWhy": "We give a price from 8 up.",
     "from": "{ads} ads, as of {date}",
     "missing": "No price",
-    "ads": "{ads} ads"
+    "ads": "{ads, plural, one {# ad} other {# ads}}"
   },
   "Top": {
     "title": "Most listed",

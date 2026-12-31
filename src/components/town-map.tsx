@@ -35,9 +35,13 @@ export function TownMap() {
             />
           ))}
           {top.map(({ name, x, y }, place) => (
-            <g key={name} transform={`translate(${x} ${y})`} className="max-sm:hidden">
-              <circle r="15" className="fill-white" />
-              <text y="7" textAnchor="middle" className="fill-ink text-[20px] font-extrabold">
+            <g key={name} transform={`translate(${x} ${y})`}>
+              <circle r="15" className="fill-white max-sm:[r:22px]" />
+              <text
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="fill-ink text-[20px] font-extrabold max-sm:text-[32px]"
+              >
                 {place + 1}
               </text>
             </g>
