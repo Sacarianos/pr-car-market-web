@@ -48,7 +48,7 @@ GitHub runs these checks and pictures, and nothing else. Never add a step there 
 - Finish the work without asking. Make the ordinary decisions and say them at the end. Ask only
   when a mistake can't be undone or the goal isn't clear.
 - Ship with the `ship-pr` skill. After any change a visitor could notice, use `look-at-it`.
-- `.agents/hooks/guard.py` blocks some commands. Follow its message. Don't look for a way around it.
+- `scripts/guard.ts` blocks some commands. Follow its message. Don't look for a way around it.
 - Usage is tight. Start with the cheapest model that can do the job, step up once, then stop and
   ask. No parallel subagents unless the owner says so.
 
