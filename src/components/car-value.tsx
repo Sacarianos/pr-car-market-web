@@ -113,6 +113,7 @@ export function CarValue({
   // address that changes while another page loads makes Next.js forget that page.
   useEffect(() => {
     const letGo = () => {
+      setUnknown(false);
       remember("anio", inYear);
       remember("millas", slider.current?.value ?? inMiles);
     };
@@ -120,11 +121,11 @@ export function CarValue({
     input?.addEventListener("change", letGo);
     return () => input?.removeEventListener("change", letGo);
   }, [inYear, inMiles]);
-  // Where the slider was when a finger landed on it.
-  const landed = useRef(at);
+  // What was picked when a finger landed on the slider.
+  const landed = useRef(picked);
   // Both can be used before this code arrives. Then show what is already picked. If nobody touched
-  // them, show the car in the address. It also wins when a visitor comes back to this page, because
-  // Next.js kept it as it was.
+  // them, show the car in the address. It also wins when a visitor comes back to this page, even
+  // with nothing in it, because Next.js kept the page as it was.
   const arrived = useRef(false);
   const [unknown, setUnknown] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
@@ -150,15 +151,14 @@ export function CarValue({
           year: place < 0 ? start.year : place,
           at: Number.isNaN(closest) ? start.at : closest,
         });
+      else setPicked(undefined);
     }
     arrived.current = true;
   }, []);
 
-  const slide = (next: Partial<Pick>) => {
-    setUnknown(false);
-    setPicked({ year: yearAt, at, ...next });
-  };
+  const slide = (next: Partial<Pick>) => setPicked({ year: yearAt, at, ...next });
   const pick = (next: Partial<Pick>) => {
+    setUnknown(false);
     slide(next);
     save({ year: yearAt, at, ...next });
   };
@@ -264,10 +264,10 @@ export function CarValue({
                   step={step}
                   value={miles[at].amount}
                   onPointerDown={() => {
-                    landed.current = at;
+                    landed.current = picked;
                   }}
                   // The finger was only scrolling the page.
-                  onPointerCancel={() => pick({ at: landed.current })}
+                  onPointerCancel={() => setPicked(landed.current)}
                   onChange={({ target }) =>
                     slide({ at: (Number(target.value) - fewest.amount) / step })
                   }

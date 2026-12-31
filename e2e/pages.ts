@@ -8,13 +8,14 @@ export async function everyPage(siteUrl: string): Promise<string[]> {
 }
 
 /**
- * One address of each page and language, such as only the first of all the cars. For the checks that
- * take long: every car has the same page.
+ * Two addresses of each page and language: of all the cars, only the first and the last, a sedan and
+ * an SUV. For the checks that take long: every car has the same page.
  */
 export async function eachKind(siteUrl: string): Promise<string[]> {
-  const kinds = new Set<string>();
-  return (await everyPage(siteUrl)).filter((path) => {
+  const kinds = new Map<string, string[]>();
+  for (const path of await everyPage(siteUrl)) {
     const kind = path.replace(/\/(carro|car)\/[^/]+$/, "/$1/");
-    return !kinds.has(kind) && kinds.add(kind);
-  });
+    kinds.set(kind, [...(kinds.get(kind) ?? []), path]);
+  }
+  return [...kinds.values()].flatMap((all) => [...new Set([all[0], all[all.length - 1]])]);
 }

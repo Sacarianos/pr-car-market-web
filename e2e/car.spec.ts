@@ -165,6 +165,31 @@ test("scrolling a phone over the slider doesn't change the miles", async ({ page
   await expect(page).toHaveURL(/millas=150000$/);
 });
 
+test("a scroll over the slider picks nothing", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "only a finger scrolls this way");
+  const asked = `${COQUI[0]}?anio=1998`;
+  await page.goto(asked);
+  await page.waitForLoadState("networkidle");
+  const notice = page.getByText("Este es el del 2021").filter({ visible: true });
+  await expect(notice).toBeVisible();
+  const box = await miles(page).boundingBox();
+  if (!box) throw new Error("No slider");
+  const finger = await page.context().newCDPSession(page);
+  const [x, start] = [box.x + box.width * 0.9, box.y + box.height / 2];
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+    finger.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: y === undefined ? [] : [{ x, y }],
+    });
+  await touch("touchStart", start);
+  for (let y = start; y > start - 300; y -= 10) await touch("touchMove", y);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expect(miles(page)).toHaveValue("50000");
+  await expect(notice).toBeVisible();
+  await expect(page).toHaveURL(asked);
+});
+
 test("the price can be read while the miles change", async ({ page }) => {
   await page.goto(COQUI[0]);
   await page.waitForLoadState("networkidle");
@@ -312,6 +337,22 @@ test("the chosen miles stay for the other cars", async ({ page }) => {
   await ceiba.click();
   await expect(page).toHaveURL(/cordillera-ceiba\?millas=60000/);
   await expect(painted(page)).toHaveText(price);
+});
+
+test("coming back by a link shows the price that a reload shows", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  await page.waitForLoadState("networkidle");
+  await year(page).selectOption("2023");
+  await expect(page).toHaveURL(/anio=2023/);
+  const others = (car: string) => page.locator(`main a[href$="${car}"]`).filter({ visible: true });
+  await others("cordillera-ceiba").first().click();
+  await expect(page).toHaveURL(/cordillera-ceiba$/);
+  await others("yunque-coqui").first().click();
+  await expect(page).toHaveURL(/yunque-coqui$/);
+  await expect(year(page).locator("option:checked")).toHaveText("2021");
+  await expect(painted(page)).toHaveText("$20,900");
+  await page.reload();
+  await expect(painted(page)).toHaveText("$20,900");
 });
 
 test("a quick tap on another car doesn't take the year along", async ({ page }) => {
