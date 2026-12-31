@@ -68,6 +68,11 @@ function TheFinding() {
         narrow: () => <br className="lg:hidden" />,
         wide: () => <br className="max-lg:hidden" />,
       }),
+      name: t.rich("car", {
+        model,
+        year: String(example.year),
+        light: (text) => <span className="font-normal">{text}</span>,
+      }),
       example: t("example", { model, year: String(example.year), miles: number(example.miles) }),
       here: dollars(example.here),
       hereFrom: t("from", { ads: number(ads.here), date: day(updated.here, "medium") }),
@@ -91,6 +96,7 @@ function TheFinding() {
       texts={{
         here: t("here"),
         us: t("us"),
+        usShort: t("usShort"),
         length: t("length"),
         chart: t("chart"),
         chartHelp: t("chartHelp"),

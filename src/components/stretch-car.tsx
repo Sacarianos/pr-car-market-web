@@ -116,6 +116,7 @@ export function StretchCar({
   gap,
   longest,
   apart,
+  us,
 }: {
   body: Body;
   gap: number;
@@ -123,6 +124,8 @@ export function StretchCar({
   longest: number;
   /** "+$4,700", written over the red or blue piece. */
   apart?: string;
+  /** "EE. UU." and "$16,800", beside the line where the US car ends. */
+  us?: { name: string; price: string };
 }) {
   const shape = shapes[body];
   const { roof, sill, glass, doorBottom, wheels, handle } = shape;
@@ -135,13 +138,15 @@ export function StretchCar({
     "--straight": (2 * STRAIGHT - lost) / (2 * STRAIGHT),
     "--squeeze": (US_LENGTH - missing) / (US_LENGTH - lost),
   };
-  const top = apart === undefined ? -26 : -72;
+  const top = apart === undefined ? -24 : -66;
+  // Past the line there is always room for the US price.
+  const width = US_LENGTH * (1 + Math.max(longest, 26) / 100) + 4;
   const lines = { className: "stroke-paper", fill: "none", strokeWidth: 1.4 };
   return (
     <svg
-      viewBox={`0 ${top} ${US_LENGTH * (1 + longest / 100) + 4} ${132 - top}`}
+      viewBox={`0 ${top} ${width} ${132 - top}`}
       // On a tablet it can't grow so tall that it covers the chart below it.
-      className="car-scene block w-full max-lg:max-w-[28rem] max-lg:shorter:max-w-[12rem] sm:max-lg:taller:max-w-[36rem]"
+      className="car-scene block w-full lg:max-w-[max(24rem,(100vh-29rem)*1.4)] max-lg:max-w-[28rem] max-lg:shorter:max-w-[12rem] sm:max-lg:taller:max-w-[36rem]"
       fill="currentColor"
       aria-hidden="true"
       style={sizes as CSSProperties}
@@ -200,6 +205,16 @@ export function StretchCar({
       {/* The pale line underneath keeps the dashes visible where the car covers them. */}
       <path d={`M400 ${top}V132`} className="stroke-paper" strokeWidth="2" />
       <path d={`M400 ${top}V132`} className="stroke-ink" strokeWidth="2" strokeDasharray="6 5" />
+      {us && (
+        <text className="text-[21px] font-bold max-lg:shorter:hidden" fontStretch="78%">
+          <tspan x="409" y={top + 18}>
+            {us.name}
+          </tspan>
+          <tspan x="409" y={top + 41}>
+            {us.price}
+          </tspan>
+        </text>
+      )}
       {apart && (
         <text
           x={gap > 0 ? CUT + extra / 2 : 396}

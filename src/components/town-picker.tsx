@@ -9,8 +9,8 @@ import { Field } from "./field";
 type Town = {
   name: string;
   ads: string;
-  /** "Número 10 de 78 pueblos" */
-  place: string;
+  /** "Número 10 de 78 pueblos", for a town with ads. */
+  place: string | false;
   x: number;
   y: number;
 };
@@ -23,7 +23,7 @@ export function TownPicker({
   map,
   scale,
   frame,
-  children,
+  most,
 }: {
   towns: Town[];
   start: number;
@@ -33,7 +33,8 @@ export function TownPicker({
   scale: ReactNode;
   /** The part of the drawing that shows. */
   frame: { left: number; top: number; width: number; height: number };
-  children: ReactNode;
+  /** The ones with the most ads, by their place in the list. */
+  most: { title: string; towns: number[] };
 }) {
   const [picked, setPicked] = useState(start);
   const pick = (town: number) => {
@@ -111,9 +112,25 @@ export function TownPicker({
           <p className="figure text-3xl" data-testid="town-ads">
             {towns[picked].ads}
           </p>
-          <p className="mt-1.5">{towns[picked].place}</p>
+          <p className="mt-1.5 min-h-[1lh]">{towns[picked].place}</p>
         </div>
-        {children}
+        <h3 className="mt-8 font-bold">{most.title}</h3>
+        <ol className="mt-1">
+          {most.towns.map((town) => (
+            <li key={town} className="border-ink/20 border-t max-sm:nth-[n+4]:hidden">
+              <button
+                type="button"
+                className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 lg:min-h-10"
+                onClick={() => pick(town)}
+              >
+                <span className="underline underline-offset-4 group-hover:decoration-2">
+                  {towns[town].name}
+                </span>
+                <span className="tabular-nums">{towns[town].ads}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );

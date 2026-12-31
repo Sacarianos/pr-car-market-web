@@ -379,7 +379,10 @@ test("a most listed car leads to its price", async ({ page }) => {
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
   await expect(page.getByLabel("Modelo")).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
-  await expect(page).toHaveURL(/\?carro=yagrumo-2019/);
+  await expect(page).toHaveURL(/\?carro=yagrumo-2019(#model-es)?$/);
+  // From here on, the address leads to the search, not to the last place a link led to.
+  await page.getByLabel("Año").selectOption("2020");
+  await expect(page).toHaveURL(/\?carro=yagrumo-2020$/);
 });
 
 test("the copied link opens the same car", async ({ page, context }) => {
@@ -433,7 +436,7 @@ test("the road leads to every part of the page", async ({ page }) => {
   await page.goto("/en");
   const road = page.getByRole("navigation", { name: "On this page" });
   for (const [link, title] of [
-    ["Here and there", /^A 2021 Coquí runs/],
+    ["Here vs. US", /^A 2021 Coquí runs/],
     ["Most listed", "The Coquí is the most listed."],
     ["By town", /of the ads are in San Juan/],
     ["Coming up", "More on the way"],
@@ -442,6 +445,59 @@ test("the road leads to every part of the page", async ({ page }) => {
     await expect(page.getByRole("heading", { name: title })).toBeInViewport({ ratio: 1 });
   }
 });
+
+test("a model without the picked year shows the closest one with a price", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Año").selectOption("2019");
+  await page.getByLabel("Modelo").selectOption("Ceiba");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+});
+
+test("the prices by year are of the picked car, and a missing one says so", async ({ page }) => {
+  await page.goto("/");
+  const picture = page.getByTestId("by-year");
+  await expect(picture).toContainText("Coquí por año");
+  await page.getByLabel("Modelo").selectOption("Ceiba");
+  await expect(picture).toContainText("Ceiba por año");
+  await expect(picture).toContainText("Sin precio");
+  await expect(picture).toContainText("5 anuncios");
+});
+
+// Laptops: the point is one car longer than the other, so they must be seen together.
+for (const size of ["1280x720", "1366x768", "1440x900", "1920x1080"])
+  test(`both cars, both prices, and the badge fit on one screen, ${size}`, async ({ page }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    for (const path of HOMES) {
+      await page.goto(`${path}?carro=flamboyan-cross-2021`);
+      await page.locator("a[href^='#finding']").last().click();
+      const section = page.locator("section", { has: page.getByTestId("finding") });
+      for (const car of await section.getByRole("radio").all()) {
+        await car.check({ force: true });
+        for (const part of [
+          page.getByTestId("finding"),
+          page.getByTestId("here-price"),
+          section.locator(".car-scene").first(),
+          page.getByTestId("us-price"),
+          section.locator(".car-scene").last(),
+          section.getByRole("link", { name: "Auto.dev" }),
+        ])
+          await expect(part).toBeInViewport({ ratio: 0.98 });
+        const room = await section.evaluate((all) => {
+          const letters = document.createRange();
+          letters.selectNodeContents(all.querySelector("h2") as Element);
+          const chart = all.querySelector("fieldset") as Element;
+          const notice = document.querySelector("main > .sticky") as Element;
+          return {
+            beside: chart.getBoundingClientRect().left - letters.getBoundingClientRect().right,
+            above: chart.getBoundingClientRect().top - notice.getBoundingClientRect().bottom,
+          };
+        });
+        expect(room.above, "pixels between the notice and the chart").toBeGreaterThan(0);
+        expect(room.beside, "pixels between the headline and the chart").toBeGreaterThan(24);
+      }
+    }
+  });
 
 // The sizes of real phones, a tablet, and two computers.
 for (const size of ["320x640", "360x740", "412x732", "412x839", "768x1024", "1366x768", "1440x900"])
@@ -613,9 +669,9 @@ test("a screen reader gets every number, how many ads, and the date", async ({ p
   const chart = page.getByRole("group", { name: "Escoge otro carro" });
   await expect(chart.getByRole("radio")).toHaveCount(8);
   for (const name of [
-    "Coquí: 28% más caro aquí, 33 anuncios aquí y 96 en Estados Unidos",
-    "Ceiba: mismo precio aquí, 11 anuncios aquí y 72 en Estados Unidos",
-    "Múcaro: 5% más barato aquí, 13 anuncios aquí y 85 en Estados Unidos",
+    "Coquí 2021: 28% más caro aquí, 33 anuncios aquí y 96 en Estados Unidos",
+    "Ceiba 2022: mismo precio aquí, 11 anuncios aquí y 72 en Estados Unidos",
+    "Múcaro 2020: 5% más barato aquí, 13 anuncios aquí y 85 en Estados Unidos",
   ])
     await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
   await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");

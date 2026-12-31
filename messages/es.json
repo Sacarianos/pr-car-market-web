@@ -1,7 +1,7 @@
 {
   "Site": {
     "name": "Puerto Rico Car Market",
-    "home": "¿Cuánto vale ese carro de verdad?",
+    "home": "¿Cuánto vale ese carro de verdad? | Puerto Rico Car Market",
     "description": "Precios de carros usados en Puerto Rico, sacados de miles de anuncios en línea. Son precios que piden, no de venta.",
     "otherLanguage": "English",
     "skip": "Ir al contenido",
@@ -31,15 +31,15 @@
     "copy": "Copiar enlace",
     "copied": "Copiado",
     "copyHere": "Cópialo de aquí",
-    "below": "Más baratos",
+    "below": "o menos",
     "middle": "Precio usual",
-    "above": "Más caros",
+    "above": "o más",
     "half": "La mitad de los {ads} anuncios pide esto. Al {date}.",
     "next": "{same, select, true {{body, select, suv {Compárala} other {Compáralo}} con Estados Unidos} other {Compara {body, select, suv {la} other {el}} del {year} con Estados Unidos}}"
   },
   "Road": {
     "label": "En esta página",
-    "finding": "Aquí y allá",
+    "finding": "Aquí y en EE. UU.",
     "top": "Más anunciados",
     "towns": "Por pueblo",
     "next": "En camino"
@@ -51,9 +51,11 @@
   },
   "Gap": {
     "finding": "{body, select, suv {Una} other {Un}} {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
-    "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. Cuentan solo los anuncios que dicen sus millas. El precio de allá no incluye flete ni arbitrios.",
+    "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. El precio de allá no incluye flete ni arbitrios.",
     "length": "El largo muestra el precio. La línea entrecortada marca el de Estados Unidos.",
     "example": "{model} {year} con {miles} millas",
+    "car": "{model} <light>{year}</light>",
+    "usShort": "EE. UU.",
     "here": "Dealers de aquí",
     "us": "Dealers de Estados Unidos",
     "from": "{ads} anuncios, al {date}",
@@ -65,7 +67,7 @@
     "gap": "{direction, select, more {{percent}% más caro aquí} less {{percent}% más barato aquí} other {mismo precio aquí}}",
     "ads": "{here} aquí, {us} allá",
     "adsLong": "{here} anuncios aquí y {us} en Estados Unidos",
-    "chartFrom": "Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
+    "chartFrom": "Bajo cada nombre, los anuncios comparados: solo los que dicen sus millas. Puerto Rico, al {here}. Estados Unidos, al {us}.",
     "more": "La lista completa viene en camino.",
     "notYet": "Todavía no comparamos {body, select, suv {la} other {el}} del {year}."
   },
@@ -105,6 +107,7 @@
     "helperShort": "¿Para cinco?",
     "helperAnswer": "Mira la {model} {year}: {low} a {high}, {ads} anuncios.",
     "oneCar": "{model} {year}",
+    "noPrice": "Sin precio",
     "carByYear": "{model} por año: precio de dealers",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "usual": "Precio usual",

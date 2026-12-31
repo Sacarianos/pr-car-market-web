@@ -2,6 +2,8 @@
 export function remember(name: "carro" | "pueblo", value: string) {
   const address = new URL(window.location.href);
   address.searchParams.set(name, value);
+  // The part of the page that a link led to isn't where the visitor is anymore.
+  address.hash = "";
   // It takes the place of the one before, so "Back" still leaves the page.
   window.history.replaceState(null, "", address);
 }

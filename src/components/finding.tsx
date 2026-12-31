@@ -8,6 +8,8 @@ import { type Body, StretchCar } from "./stretch-car";
 /** One car with every text already written, so the browser gets no translations. */
 type Car = {
   model: string;
+  /** "Coquí 2021", with the year in light letters. */
+  name: ReactNode;
   /** Its name in the address: "flamboyan-cross" */
   slug: string;
   /** The year it's compared in. */
@@ -36,7 +38,16 @@ type Car = {
 };
 
 type Texts = Record<
-  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "more",
+  | "here"
+  | "us"
+  | "usShort"
+  | "length"
+  | "chart"
+  | "chartHelp"
+  | "cheaper"
+  | "pricier"
+  | "chartFrom"
+  | "more",
   string
 >;
 
@@ -95,22 +106,24 @@ export function Finding({
 
   return (
     <section aria-labelledby={title} className="gutter here-or-there py-16 lg:py-24">
-      <div className="finding">
-        <h2 id={title} data-testid="finding" className="headline" style={car.headlineSize}>
-          {car.headline}
-        </h2>
-      </div>
-      <p className="mt-6 max-w-[44em] text-lg leading-snug text-pretty">{compared}</p>
-      {/* Its line is always there, so nothing moves when it comes and goes. */}
-      <p className="mt-2 min-h-[1lh] text-lg leading-snug font-bold">
-        {searched && car.notYet[searched]}
-      </p>
+      <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-x-16">
+        <div>
+          {/* The link leads here, not to the letters: a long headline starts a bit lower. */}
+          <div id={title} className="finding">
+            <h2 data-testid="finding" className="headline" style={car.headlineSize}>
+              {car.headline}
+            </h2>
+          </div>
+          <p className="mt-5 leading-snug text-pretty sm:max-lg:text-lg lg:mt-4">{compared}</p>
+        </div>
 
-      <div className="mt-3 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
         {/* On a phone this car stays in sight while you go down the chart. */}
-        <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
-          {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
-          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
+        <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky">
+          {/* Its space is always there, so nothing moves when the second text comes and goes. */}
+          <p className="mb-2 flex flex-wrap gap-x-4 font-semibold max-sm:min-h-[2lh] lg:max-xl:min-h-[2lh]">
+            {car.example}
+            <span className="text-muted">{searched && car.notYet[searched]}</span>
+          </p>
           <div data-testid="here-price" aria-live={live} aria-atomic="true">
             <Price amount={car.here} who={texts.here} from={car.hereFrom} />
             <span className="sr-only">{car.apart}</span>
@@ -120,10 +133,11 @@ export function Finding({
             gap={car.gap}
             longest={highest}
             apart={car.apartShort ?? ""}
+            us={{ name: texts.usShort, price: car.us }}
           />
         </div>
 
-        <div className="pt-5">
+        <div className="pt-5 lg:pt-3">
           <div className="flex flex-wrap items-center gap-x-4">
             <div data-testid="us-price" aria-live={live} aria-atomic="true">
               <Price amount={car.us} who={texts.us} from={car.usFrom} />
@@ -143,7 +157,7 @@ export function Finding({
           aria-describedby={`${group}help`}
           // From here on, the comparison is the one that says the new prices out loud.
           onFocus={() => speak("chart")}
-          className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+          className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-3 lg:row-start-1"
           style={{ "--us": `${place(0)}%` } as CSSProperties}
         >
           <legend className="text-3xl font-extrabold font-stretch-[78%]">{texts.chart}</legend>
@@ -156,17 +170,17 @@ export function Finding({
               <span className="chart-pricier">{texts.pricier}</span>
             </div>
           </div>
-          {cars.map(({ model, gap, gapShort, gapLong, ads, adsLong }, index) => (
+          {cars.map(({ model, year, name, gap, gapShort, gapLong, ads, adsLong }, index) => (
             <label key={model} className="chart-row chart-car">
               <input
                 type="radio"
                 name={group}
                 checked={index === picked}
                 onChange={() => pick(cars[index])}
-                aria-label={`${model}: ${gapLong}, ${adsLong}`}
+                aria-label={`${model} ${year}: ${gapLong}, ${adsLong}`}
               />
               <span className="py-1.5 leading-tight">
-                <b className="block font-bold">{model}</b>
+                <b className="block font-bold">{name}</b>
                 <span className="block text-[0.8125rem] text-muted max-[24rem]:w-min">{ads}</span>
               </span>
               <span className="chart-plot">

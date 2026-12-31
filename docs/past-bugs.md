@@ -47,3 +47,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   A drawing that moves with the scroll must be done when all of it is on the screen. (#23)
 - A button had no name for a screen reader: text inside `role="status"` doesn't count as one. Put the
   spoken text beside the button. (#23)
+- A long headline made its column wider, so the text beside it took another line and the page moved.
+  In a grid, a column of `1fr` grows with its content: write `minmax(0, 1fr)`. (#23)

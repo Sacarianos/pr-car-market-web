@@ -66,7 +66,8 @@
     white-space: nowrap;
   }
   @media (width >= 64rem) {
-    --size: min(10vw, 7.5rem);
+    /* It shares the row with the chart, and leaves room for both cars on a laptop. */
+    --size: min(5.7vw, 10.5vh, 5.5rem);
     --lines: 2;
     & h2 {
       font-size: calc(var(--size) * var(--wide));
@@ -275,7 +276,7 @@
 
   .chart-row {
     display: grid;
-    grid-template-columns: min(8rem, 30vw) 1fr;
+    grid-template-columns: min(8.75rem, 30vw) 1fr;
     column-gap: 0.5rem;
     margin-inline: -0.75rem;
     padding-inline: 0.75rem;

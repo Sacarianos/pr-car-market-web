@@ -5,84 +5,11 @@ import { useFormats } from "@/lib/formats";
 import { slugOf } from "@/lib/slug";
 import { startYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
+import { PriceByYear } from "./price-by-year";
 import { SendShown } from "./send-shown";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
 const OTHERS = ["trend", "method", "about"] as const;
-
-/** The middle price of the dealers for one model, by year: a road on pillars that start at $0. */
-function PriceByYear() {
-  const t = useTranslations("Next");
-  const { dollars } = useFormats();
-  const [{ body, years }] = models;
-  const cars = years
-    .flatMap(({ year, price }) =>
-      price?.dealers.price ? [{ year, price: price.dealers.price, ads: price.dealers.ads }] : [],
-    )
-    .sort((a, b) => a.year - b.year);
-  const highest = Math.max(...cars.map(({ price }) => price));
-  const [step, flat, ground, tallest] = [100, 58, 160, 108];
-  const [width, size] = [step * cars.length, 1.8];
-  const spots = cars.map((car, at) => ({
-    ...car,
-    x: step * (at + 0.5),
-    y: ground - (car.price / highest) * tallest,
-  }));
-  // Flat under each car, and a ramp up to the next one.
-  const road = spots.map(({ x, y }) => `${x - flat / 2} ${y}H${x + flat / 2}`).join("L");
-  return (
-    <div data-testid="by-year">
-      <div className="relative">
-        <svg
-          viewBox={`0 0 ${width} ${ground}`}
-          className="block w-full"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          {spots.map(({ year, x, y }) => (
-            <g key={year}>
-              <path
-                d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
-                className="fill-[#7f8ca3]"
-              />
-              <g
-                transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
-              >
-                <MiniCar body={body} x={0} y={0} />
-              </g>
-            </g>
-          ))}
-          <path d={`M${road}`} fill="none" stroke="currentColor" strokeWidth="8" />
-          <path
-            d={`M${road}`}
-            fill="none"
-            className="stroke-paper"
-            strokeWidth="1.2"
-            strokeDasharray="7 6"
-          />
-        </svg>
-        {spots.map(({ year, price, x, y }, at) => (
-          <b
-            key={year}
-            className={`${at % 2 ? "max-[25rem]:hidden" : ""} figure absolute -translate-x-1/2 -translate-y-full text-[0.9375rem] sm:text-xl`}
-            style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
-          >
-            {dollars(price)}
-          </b>
-        ))}
-      </div>
-      <div className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] sm:text-sm sm:font-stretch-[100%]">
-        {/* A narrow phone has room for every other year. */}
-        {spots.map(({ year, ads }, at) => (
-          <p key={year} className={at % 2 ? "max-[25rem]:invisible" : ""}>
-            <b className="block text-sm font-bold sm:text-base">{year}</b>
-            {t("ads", { ads })}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function OneCar({ className }: { className: string }) {
   return (
@@ -147,6 +74,13 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
   );
 }
 
+/** "Pronto" */
+const Soon = ({ children }: { children: ReactNode }) => (
+  <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs leading-none font-bold font-stretch-[100%]">
+    {children}
+  </span>
+);
+
 /** A picture and two lines. The first one takes a whole row on a computer. */
 function Preview({
   title,
@@ -173,7 +107,7 @@ function Preview({
 }) {
   return (
     <li
-      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[6.5rem_minmax(0,1fr)] max-[22rem]:grid-cols-1 items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-12" : ""}`}
+      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[6.5rem_minmax(0,1fr)] max-[22rem]:grid-cols-1 items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12" : ""}`}
     >
       {short && (
         <div className="sm:hidden" aria-hidden="true">
@@ -193,10 +127,7 @@ function Preview({
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title}{" "}
-          <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs font-bold font-stretch-[100%]">
-            {soon}
-          </span>
+          {title} <Soon>{soon}</Soon>
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
       </div>
@@ -232,14 +163,22 @@ export function Coming() {
       </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
-        <Preview
-          title={t("car")}
-          soon={t("soon")}
-          about={t("carAbout")}
-          car={t("carByYear", { model: models[0].model })}
-          wide
-        >
-          <PriceByYear />
+        <Preview title={t("car")} soon={t("soon")} about={t("carAbout")} wide>
+          <PriceByYear
+            models={models.map(({ model, body, years }) => ({
+              slug: slugOf(model),
+              body,
+              title: t("carByYear", { model }),
+              years: years
+                .map(({ year, ads, price }) => ({
+                  year,
+                  amount: price?.dealers.price,
+                  price: price?.dealers.price ? dollars(price.dealers.price) : t("noPrice"),
+                  ads: t("ads", { ads: price?.dealers.ads ?? ads }),
+                }))
+                .reverse(),
+            }))}
+          />
         </Preview>
         <Preview
           title={t("check")}
@@ -340,7 +279,9 @@ export function Coming() {
       <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {OTHERS.map((page) => (
           <li key={page}>
-            <h3 className="font-bold">{t(page)}</h3>
+            <h3 className="font-bold">
+              {t(page)} <Soon>{t("soon")}</Soon>
+            </h3>
             <p className="mt-0.5 leading-snug text-pretty text-paper/80">{t(`${page}About`)}</p>
           </li>
         ))}

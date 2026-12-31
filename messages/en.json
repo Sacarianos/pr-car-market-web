@@ -1,7 +1,7 @@
 {
   "Site": {
     "name": "Puerto Rico Car Market",
-    "home": "How much is that car really worth?",
+    "home": "How much is that car really worth? | Puerto Rico Car Market",
     "description": "Used car prices in Puerto Rico, taken from thousands of online ads. They are asking prices, not sale prices.",
     "otherLanguage": "Español",
     "skip": "Skip to content",
@@ -31,15 +31,15 @@
     "copy": "Copy link",
     "copied": "Copied",
     "copyHere": "Copy it from here",
-    "below": "Cheaper",
+    "below": "or less",
     "middle": "Usual price",
-    "above": "Pricier",
-    "half": "Half of the {ads} ads ask this. As of {date}.",
+    "above": "or more",
+    "half": "Half of the {ads} ads are in this range. As of {date}.",
     "next": "{same, select, true {Compare it with the US} other {{body, select, other {Compare the {year} with the US}}}}"
   },
   "Road": {
     "label": "On this page",
-    "finding": "Here and there",
+    "finding": "Here vs. US",
     "top": "Most listed",
     "towns": "By town",
     "next": "Coming up"
@@ -51,9 +51,11 @@
   },
   "Gap": {
     "finding": "{body, select, other {A {year}}} {model}<narrow></narrow><wide></wide> {direction, select, more {runs <more>{percent}% more</more><narrow></narrow> here} less {runs <less>{percent}% less</less><narrow></narrow> here} other {runs the same<narrow></narrow> here}}.",
-    "compared": "Dealer asking prices for the same version and year, adjusted to the same miles. Only ads that say their miles count. The US price doesn't include shipping or import tax.",
+    "compared": "Dealer asking prices for the same version and year, adjusted to the same miles. The US price doesn't include shipping or import tax.",
     "length": "Length shows the price. The dashed line marks the US price.",
     "example": "{year} {model} with {miles} miles",
+    "car": "<light>{year}</light> {model}",
+    "usShort": "US",
     "here": "Dealers in Puerto Rico",
     "us": "Dealers in the United States",
     "from": "{ads} ads, as of {date}",
@@ -65,7 +67,7 @@
     "gap": "{direction, select, more {{percent}% more expensive here} less {{percent}% cheaper here} other {same price here}}",
     "ads": "{here} here, {us} there",
     "adsLong": "{here} ads here and {us} in the United States",
-    "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}.",
+    "chartFrom": "Under each name, the ads compared: only those that say their miles. Puerto Rico, as of {here}. United States, as of {us}.",
     "more": "The full list is on the way.",
     "notYet": "{body, select, other {We don't compare the {year} yet.}}"
   },
@@ -105,6 +107,7 @@
     "helperShort": "Seats five?",
     "helperAnswer": "Try the {year} {model}: {low} to {high}, {ads} ads.",
     "oneCar": "{year} {model}",
+    "noPrice": "No price",
     "carByYear": "{model} by year: dealer prices",
     "ads": "{ads, plural, one {# ad} other {# ads}}",
     "usual": "Usual price",

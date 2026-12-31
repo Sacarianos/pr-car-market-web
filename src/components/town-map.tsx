@@ -35,12 +35,16 @@ export function TownMap() {
         towns={byName.map(({ name, x, y }) => ({
           name,
           ads: ads(name),
-          place: t("place", { place: placeByTown[name], all: towns.length }),
+          place: adsByTown[name] > 0 && t("place", { place: placeByTown[name], all: towns.length }),
           x,
           y,
         }))}
         start={byName.findIndex(({ name }) => name === top[0].name)}
         label={t("pick")}
+        most={{
+          title: t("top"),
+          towns: top.map(({ name }) => byName.findIndex((town) => town.name === name)),
+        }}
         frame={MAP}
         map={byName.map(({ name, d }, index) => (
           <g
@@ -75,20 +79,7 @@ export function TownMap() {
             </ol>
           </div>
         }
-      >
-        <h3 className="mt-8 font-bold">{t("top")}</h3>
-        <ol className="mt-1">
-          {top.map(({ name }) => (
-            <li
-              key={name}
-              className="flex items-baseline justify-between gap-3 border-ink/20 border-t py-1.5 max-sm:nth-[n+4]:hidden"
-            >
-              <span>{name}</span>
-              <span className="tabular-nums">{ads(name)}</span>
-            </li>
-          ))}
-        </ol>
-      </TownPicker>
+      />
     </section>
   );
 }

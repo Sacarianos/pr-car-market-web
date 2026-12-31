@@ -57,7 +57,7 @@ export function SendCar({
         {now?.copied && texts.copied}
       </span>
       {now && !now.copied && (
-        <label className="absolute top-full right-0 z-10 w-72 max-w-[80vw] bg-ink p-3 text-base leading-snug font-bold font-stretch-[100%] text-paper">
+        <label className="absolute top-full right-0 z-10 w-72 max-w-[80vw] border-2 border-paper bg-ink p-3 text-base leading-snug font-bold font-stretch-[100%] text-paper">
           {texts.copyHere}
           <input
             readOnly
