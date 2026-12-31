@@ -14,6 +14,7 @@
   "Search": {
     "before": "{body, select, other {How much is a}}",
     "after": "really worth?",
+    "make": "Make",
     "model": "Model",
     "year": "Year",
     "about": "{ads} online ads for used cars in Puerto Rico, as of {date}.",
@@ -52,11 +53,11 @@
     "ads": "{ads} ads"
   },
   "Gap": {
-    "finding": "{body, select, other {A {year}}} {model}<narrow></narrow><wide></wide> {direction, select, more {costs <more>{percent}% more</more><narrow></narrow> here} less {costs <less>{percent}% less</less><narrow></narrow> here} other {costs the same<narrow></narrow> here}}.",
+    "finding": "{body, select, other {A {year}}} {make}<narrow></narrow> {model}<narrow></narrow><wide></wide> {direction, select, more {costs <more>{percent}% more</more><narrow></narrow> here} less {costs <less>{percent}% less</less><narrow></narrow> here} other {costs the same<narrow></narrow> here}}.",
     "compared": "Dealer asking prices for the same version and year, adjusted to the same miles. The US price doesn't include shipping or import tax.",
     "length": "Length shows the price. The dashed line marks the US price.",
     "example": "{year} {model}",
-    "car": "<light>{year}</light> {model}",
+    "car": "<light>{year} {make}</light> {model}",
     "usShort": "US",
     "here": "Dealers here, at {miles} miles",
     "us": "Dealers in the United States",

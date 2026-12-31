@@ -19,6 +19,7 @@ import {
   type Year,
 } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { startYear } from "@/lib/start";
 
@@ -29,11 +30,12 @@ function TheFinding() {
   const t = useTranslations("Gap");
   const { number, dollars, day } = useFormats();
 
-  const write = ({ model, body, gap, example, ads }: Comparison) => {
+  const write = ({ make, model, body, gap, example, ads }: Comparison) => {
+    const name = nameOf({ make, model });
     const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
     const sign = { more: "+", less: "−", same: "" }[direction];
     const percent = Math.abs(gap);
-    const values = { model, body, direction, percent, year: String(example.year) };
+    const values = { make, model, body, direction, percent, year: String(example.year) };
     // A headline with a longer line gets smaller letters. That way every headline takes the same
     // space, and nothing moves when a visitor picks another car.
     const size = (breaks: keyof typeof LETTERS) => {
@@ -48,12 +50,11 @@ function TheFinding() {
       return Math.min(1, LETTERS[breaks] / longest);
     };
     return {
-      model,
-      slug: slugOf(model),
+      slug: slugOf(name),
       year: example.year,
       // Someone can search a year that has no comparison. Then the page says so.
       notYet: Object.fromEntries(
-        (models.find((other) => other.model === model)?.years ?? [])
+        (models.find((other) => nameOf(other) === name)?.years ?? [])
           .filter(({ year }) => year !== example.year)
           .map(({ year }) => [year, t("notYet", { body, year: String(year) })]),
       ),
@@ -68,11 +69,12 @@ function TheFinding() {
         wide: () => <br className="max-lg:hidden" />,
       }),
       name: t.rich("car", {
+        make,
         model,
         year: String(example.year),
         light: (text) => <span className="font-normal">{text}</span>,
       }),
-      example: t("example", { model, year: String(example.year) }),
+      example: t("example", { model: name, year: String(example.year) }),
       hereWho: t("here", { miles: number(example.miles) }),
       here: dollars(example.here),
       hereFrom: t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") }),
@@ -117,8 +119,8 @@ function TheSearch() {
     ads: price ? t("ads", { ads }) : t("missingAds", { ads }),
   });
   /** The way down to the comparison. It says which year is there, when it isn't the searched one. */
-  const next = (model: string, body: Model["body"], year: number) => {
-    const compared = comparisons.find((other) => other.model === model)?.example.year ?? year;
+  const next = (name: string, body: Model["body"], year: number) => {
+    const compared = comparisons.find((other) => nameOf(other) === name)?.example.year ?? year;
     return t("next", { same: String(compared === year), body, year: String(compared) });
   };
   /** The closest year that has a price, for a year without one. */
@@ -133,9 +135,11 @@ function TheSearch() {
       }
     );
   };
-  const write = ({ model, body, years }: Model) => ({
+  const write = ({ make, model, ads: all, body, years }: Model) => ({
+    make,
     model,
-    slug: slugOf(model),
+    ads: all,
+    slug: slugOf(nameOf({ make, model })),
     body,
     before: t("before", { body }),
     years: years.map(({ year, ads, price, lot }) => ({
@@ -152,12 +156,12 @@ function TheSearch() {
         owners: seller(price.owners),
       },
       lot,
-      next: next(model, body, year),
+      next: next(nameOf({ make, model }), body, year),
       instead: price ? undefined : instead(years, year),
     })),
   });
-  const [first, ...others] = [...models].sort((a, b) => a.model.localeCompare(b.model, "es"));
-  const start = [first, ...others].findIndex(({ model }) => model === models[0].model);
+  const [first, ...others] = [...models].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es"));
+  const start = [first, ...others].findIndex((one) => nameOf(one) === nameOf(models[0]));
   return (
     <Search
       models={[write(first), ...others.map(write)]}
@@ -165,6 +169,7 @@ function TheSearch() {
       yearFirst={useLocale() === "en"}
       texts={{
         after: t("after"),
+        make: t("make"),
         model: t("model"),
         year: t("year"),
         below: t("below"),
@@ -174,7 +179,7 @@ function TheSearch() {
         dealers: t("dealers"),
         owners: t("owners"),
         unknown: t("unknown", {
-          model: models[0].model,
+          model: nameOf(models[0]),
           body: models[0].body,
           year: String(models[0].years[startYear].year),
         }),

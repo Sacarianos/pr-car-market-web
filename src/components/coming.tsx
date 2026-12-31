@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { models, previews, updated } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { startYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
@@ -138,6 +139,8 @@ function Preview({
   );
 }
 
+type OneOf = { make: string; model: string; year: number };
+
 /** The pages that come next: a small picture of the big ones, and a line for the rest. */
 export function Coming() {
   const t = useTranslations("Next");
@@ -146,14 +149,14 @@ export function Coming() {
   const locale = useLocale();
   const search = useTranslations("Search");
   const sample = useTranslations("Sample");
-  const carOf = ({ model, year }: { model: string; year: number }) =>
-    t("oneCar", { model, year: String(year) });
+  const carOf = (car: OneOf) => t("oneCar", { model: nameOf(car), year: String(car.year) });
   /** The same numbers as in the search. */
-  const foundOf = ({ model, year }: { model: string; year: number }) => {
-    const found = models.find((one) => one.model === model)?.years.find((one) => one.year === year);
-    return { ads: found?.ads ?? 0, price: found?.price };
+  const foundOf = (car: OneOf) => {
+    const model = models.find((one) => nameOf(one) === nameOf(car));
+    const found = model?.years.find(({ year }) => year === car.year);
+    return { body: model?.body ?? "car", ads: found?.ads ?? 0, price: found?.price };
   };
-  const usualOf = (car: { model: string; year: number }) => {
+  const usualOf = (car: OneOf) => {
     const { ads, price } = foundOf(car);
     return price && t("usualPrice", { low: dollars(price.low), high: dollars(price.high), ads });
   };
@@ -169,11 +172,11 @@ export function Coming() {
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <Preview title={t("car")} about={t("carAbout")} wide>
           <PriceByYear
-            models={models.map(({ model, body, years }) => ({
-              slug: slugOf(model),
-              body,
-              title: t("carByYear", { model }),
-              years: years
+            models={models.map((model) => ({
+              slug: slugOf(nameOf(model)),
+              body: model.body,
+              title: t("carByYear", { model: nameOf(model) }),
+              years: model.years
                 .map(({ year, ads, price }) => ({
                   year,
                   amount: price?.dealers.price,
@@ -248,7 +251,7 @@ export function Coming() {
             {budget.cars.map((car) => {
               const dealers = foundOf(car).price?.dealers;
               return (
-                <li key={`${car.model} ${car.year}`}>
+                <li key={carOf(car)}>
                   <OneCar className="w-4/5 max-w-32" />
                   <p className="border-ink border-t-2 pt-1.5">{carOf(car)}</p>
                   {dealers?.price && (
@@ -277,8 +280,8 @@ export function Coming() {
             {suggested.price && (
               <p className="max-w-[90%] self-start bg-white px-4 py-3">
                 {t("helperAnswer", {
-                  body: models.find(({ model }) => model === helper.model)?.body ?? "car",
-                  model: helper.model,
+                  body: suggested.body,
+                  model: nameOf(helper),
                   year: String(helper.year),
                   low: dollars(suggested.price.low),
                   high: dollars(suggested.price.high),
@@ -300,7 +303,7 @@ export function Coming() {
         ))}
       </ul>
       <div className="title mt-14 flex flex-wrap items-baseline gap-x-16 gap-y-6 lg:mt-24">
-        <a href={`#model-${locale}`}>
+        <a href={`#search-${locale}`}>
           <span className="underline decoration-[0.05em] underline-offset-[0.2em]">
             {t("again")}
           </span>{" "}
@@ -309,17 +312,23 @@ export function Coming() {
           </svg>
         </a>
         <SendShown
-          start={`${slugOf(models[0].model)}-${models[0].years[startYear].year}`}
+          start={`${slugOf(nameOf(models[0]))}-${models[0].years[startYear].year}`}
           label={t("send")}
           sent={Object.fromEntries(
-            models.flatMap(({ model, years }) =>
-              years.map(({ year, ads, price }) => {
+            models.flatMap((model) =>
+              model.years.map(({ year, ads, price }) => {
                 const range = price
                   ? search("range", { low: dollars(price.low), high: dollars(price.high) })
                   : t("noPrice");
                 const date = day(updated.here, "medium");
-                const text = t("sent", { model, year: String(year), price: range, ads, date });
-                return [`${slugOf(model)}-${year}`, `${text} ${sample("notice")}`];
+                const text = t("sent", {
+                  model: nameOf(model),
+                  year: String(year),
+                  price: range,
+                  ads,
+                  date,
+                });
+                return [`${slugOf(nameOf(model))}-${year}`, `${text} ${sample("notice")}`];
               }),
             ),
           )}

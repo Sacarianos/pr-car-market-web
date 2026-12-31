@@ -10,13 +10,13 @@ export function LookUp({
   className,
   children,
 }: {
-  /** As in the address: "reinita-2021" */
+  /** As in the address: "toyota-corolla-2021" */
   car: string;
   className: string;
   children: ReactNode;
 }) {
   const { show } = useShownCar();
-  const place = `#model-${useLocale()}`;
+  const place = `#search-${useLocale()}`;
   return (
     <a
       // Also for a new tab, and for a visitor who comes before this code does.

@@ -107,7 +107,7 @@ function Wheel({ x, wheels }: { x: number; wheels: Shape["wheels"] }) {
 }
 
 /**
- * A car whose length is its price. What it asks over the US price is a red piece between the doors.
+ * A car whose length is its price. What it asks over the US price is a red piece in front of it.
  * What it asks under it is the blue nose of the US car, showing in front. The text beside it says
  * the same.
  */
@@ -151,60 +151,82 @@ export function StretchCar({
       aria-hidden="true"
       style={sizes as CSSProperties}
     >
-      <g className={`fill-less ${missing > 0 ? "" : "opacity-0"}`}>
-        <rect x={CUT - STRAIGHT} y={roof} width={2 * STRAIGHT} height={sill - roof} />
-        <path d={shape.front} />
-      </g>
       <g className="car">
-        <Straight shape={shape} x={CUT - STRAIGHT} width={STRAIGHT} name="car-rear-door" />
-        <path d={shape.rear} />
-        <path d={shape.rearGlass} className="fill-paper" />
-        <path d={shape.rearLines} {...lines} />
-        <path d={shape.rearLamp} className="fill-paper" />
-        <rect x={shape.rearHandle} y={handle} width="14" height="4" rx="2" className="fill-paper" />
-        {shape.step && (
-          <>
-            <rect y="24" width="16" height="66" rx="5" />
-            <path d="M14 50H22V66H14ZM128 102H157V106H131Z" />
-          </>
-        )}
-        <circle cx={wheels.rear} cy={wheels.y} r={wheels.arch} className="fill-paper" />
-        <Wheel x={wheels.rear} wheels={wheels} />
-
-        <g className="fill-more">
-          <Straight shape={shape} x={CUT} width={100} name="car-extra" />
-        </g>
-        <Straight shape={shape} x={CUT} width={STRAIGHT} name="car-front-door" />
-
-        <g className="car-front">
-          <path d={shape.front} />
-          <path d={shape.frontGlass} className="fill-paper" />
-          <path d={shape.frontLines} {...lines} />
-          <path d={shape.frontLamp} className="fill-paper" />
-          <path d={shape.mirror} className="stroke-paper" strokeWidth="1.4" />
-          {shape.step && <path d="M223 102H290L287 106H223Z" />}
-          <circle cx={wheels.front} cy={wheels.y} r={wheels.arch} className="fill-paper" />
-          <Wheel x={wheels.front} wheels={wheels} />
-        </g>
-
-        <g className="car-rear-pillar">
-          <rect x={CUT - 5} y={glass.y - 1} width="5" height={glass.height + 2} />
+        {/* Both are the front of the car, behind it: one goes further, and the other one stays. */}
+        <g className={`car-more fill-more ${extra > 0 ? "" : "opacity-0"}`}>
           <rect
-            x={CUT - 0.7}
+            x={CUT + STRAIGHT - 2}
             y={roof}
-            width="1.4"
-            height={doorBottom - roof}
+            width="100"
+            height={sill - roof}
+            className="car-extra"
+          />
+          <path d={shape.front} className="car-extra-front" />
+        </g>
+        <g className={`fill-less ${missing > 0 ? "" : "opacity-0"}`}>
+          <rect x={CUT - STRAIGHT} y={roof} width={2 * STRAIGHT} height={sill - roof} />
+          <path d={shape.front} />
+        </g>
+        <g className="car-body">
+          <Straight shape={shape} x={CUT - STRAIGHT} width={STRAIGHT} name="car-rear-door" />
+          <path d={shape.rear} />
+          <path d={shape.rearGlass} className="fill-paper" />
+          <path d={shape.rearLines} {...lines} />
+          <path d={shape.rearLamp} className="fill-paper" />
+          <rect
+            x={shape.rearHandle}
+            y={handle}
+            width="14"
+            height="4"
+            rx="2"
             className="fill-paper"
           />
-        </g>
-        <g className="car-front-pillar">
-          <rect x={CUT + 0.7} y={glass.y - 1} width="5" height={glass.height + 2} />
-          <rect x={CUT + 7} y={handle} width="14" height="4" rx="2" className="fill-paper" />
+          {shape.step && (
+            <>
+              <rect y="24" width="16" height="66" rx="5" />
+              <path d="M14 50H22V66H14ZM128 102H157V106H131Z" />
+            </>
+          )}
+          <circle cx={wheels.rear} cy={wheels.y} r={wheels.arch} className="fill-paper" />
+          <Wheel x={wheels.rear} wheels={wheels} />
+
+          <Straight shape={shape} x={CUT} width={STRAIGHT} name="car-front-door" />
+
+          <g className="car-front">
+            <path d={shape.front} />
+            <path d={shape.frontGlass} className="fill-paper" />
+            <path d={shape.frontLines} {...lines} />
+            <path d={shape.frontLamp} className="fill-paper" />
+            <path d={shape.mirror} className="stroke-paper" strokeWidth="1.4" />
+            {shape.step && <path d="M223 102H290L287 106H223Z" />}
+            <circle cx={wheels.front} cy={wheels.y} r={wheels.arch} className="fill-paper" />
+            <Wheel x={wheels.front} wheels={wheels} />
+          </g>
+
+          <g className="car-rear-pillar">
+            <rect x={CUT - 5} y={glass.y - 1} width="5" height={glass.height + 2} />
+            <rect
+              x={CUT - 0.7}
+              y={roof}
+              width="1.4"
+              height={doorBottom - roof}
+              className="fill-paper"
+            />
+          </g>
+          <g className="car-front-pillar">
+            <rect x={CUT + 0.7} y={glass.y - 1} width="5" height={glass.height + 2} />
+            <rect x={CUT + 7} y={handle} width="14" height="4" rx="2" className="fill-paper" />
+          </g>
         </g>
       </g>
       {/* The pale line underneath keeps the dashes visible where the car covers them. */}
       <path d={`M400 ${top}V132`} className="stroke-paper" strokeWidth="2" />
-      <path d={`M400 ${top}V132`} className="stroke-ink" strokeWidth="2" strokeDasharray="6 5" />
+      <path
+        d={`M400 ${top}V132`}
+        className="car-line stroke-ink"
+        strokeWidth="2"
+        strokeDasharray="6 5"
+      />
       {us && (
         <text className="car-us">
           <tspan x="409" y={top + 24}>
@@ -217,9 +239,9 @@ export function StretchCar({
       )}
       {apart && (
         <text
-          x={gap > 0 ? CUT + extra / 2 : 396}
+          x="392"
           y={gap > 0 ? roof - 12 : roof + 14}
-          textAnchor={gap > 0 ? "middle" : "end"}
+          textAnchor="end"
           className={`car-label ${gap > 0 ? "fill-more" : "fill-less"}`}
         >
           {apart}

@@ -28,11 +28,13 @@ The owner wants it to look amazing, so design gets the most effort.
   made of small cars where they can be. Red `#e2341d` means more expensive, blue
   `#1467d8` means cheaper. Never use those two for anything else, and never color alone.
   One exception, asked for by the owner: red lines and arrows on the search boxes of Home.
+- **The car that stretches** stays whole. The red part, for more expensive, goes in front of it.
 - **"Windshield"** once per car page: the price painted on dark glass like at a car lot. Knewave
   in yellow `#ffe838` on `#123842`, with sky `#a9dcee` and Figtree for the text around it.
 
 ## How it sounds
 
+- A car always has its make and its model, such as "Toyota Corolla 2021". The search has a list for each.
 - Few words. If a sentence works without a word, take the word out.
 - "What" is only for a question, and only on purpose. The same goes for "lo que" and "qué" in Spanish.
 

@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { allAds, models, mostListed, updated, type Year } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { LookUp } from "./look-up";
 import { MINI, MiniCar } from "./mini-car";
@@ -35,14 +36,16 @@ export function TopModels() {
         {t("note", { unit: UNIT, all: number(allAds), date: day(updated.here, "long") })}
       </p>
       <ol className="mt-10">
-        {top.map(({ model, body, ads, years }) => {
+        {top.map((model) => {
+          const { body, ads, years } = model;
+          const name = nameOf(model);
           const width = lengthOf(ads);
           return (
-            <li key={model}>
-              <LookUp car={`${slugOf(model)}-${mainYear(years)}`} className="lane">
+            <li key={name}>
+              <LookUp car={`${slugOf(name)}-${mainYear(years)}`} className="lane">
                 <p className="flex flex-wrap items-baseline justify-between gap-x-3 lg:block">
                   <b className="text-xl leading-tight font-bold">
-                    {model}{" "}
+                    {name}{" "}
                     <svg viewBox="0 0 20 24" aria-hidden="true" className="inline-block h-[0.65em]">
                       <path
                         d="M10 22V4M2 11l8-8 8 8"

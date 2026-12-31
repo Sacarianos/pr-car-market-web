@@ -11,8 +11,11 @@ import type { Body } from "./stretch-car";
 
 /** One model with every text already written, so the browser gets no translations. */
 type Model = {
+  make: string;
   model: string;
-  /** Its name in the address: "flamboyan-cross" */
+  /** Every used one, of any year. */
+  ads: number;
+  /** Its name in the address: "toyota-corolla" */
   slug: string;
   body: Body;
   /** "¿Cuánto vale un" */
@@ -43,6 +46,7 @@ type Seller = { price: string; ads: string };
 
 type Texts = Record<
   | "after"
+  | "make"
   | "model"
   | "year"
   | "below"
@@ -198,6 +202,14 @@ export function Search({
     pick({ model: index, year: years.indexOf(closest) });
   };
 
+  const makes = [...new Set(models.map(({ make }) => make))];
+  const sameMake = models.filter(({ make }) => make === model.make);
+  const pickMake = (index: number, asked?: number) => {
+    const [most] = models.filter(({ make }) => make === makes[index]).sort((a, b) => b.ads - a.ads);
+    pickModel(models.indexOf(most), asked);
+  };
+
+  const makeList = useRef<HTMLSelectElement>(null);
   const modelList = useRef<HTMLSelectElement>(null);
   const yearList = useRef<HTMLSelectElement>(null);
   // The lists can be used before this code arrives. Then show the car that is already picked.
@@ -208,12 +220,17 @@ export function Search({
   const [unknown, setUnknown] = useState(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useEffect(() => {
-    if (!modelList.current || !yearList.current) return;
-    const [modelNow, yearNow] = [modelList.current.selectedIndex, yearList.current.selectedIndex];
-    const touched = modelNow !== start.model || yearNow !== start.year;
-    if (touched && !arrived.current) {
+    if (!makeList.current || !modelList.current || !yearList.current) return;
+    const [makeNow, modelNow, yearNow] = [makeList, modelList, yearList].map(
+      ({ current }) => current?.selectedIndex ?? 0,
+    );
+    const modelThen = models.indexOf(sameMake[modelNow]);
+    const newMake = makes[makeNow] !== model.make;
+    if (!arrived.current && (newMake || modelThen !== start.model || yearNow !== start.year)) {
       arrived.current = true;
-      pickModel(modelNow, model.years[yearNow].year);
+      const asked = model.years[yearNow].year;
+      if (newMake) pickMake(makeNow, asked);
+      else pickModel(modelThen, asked);
       return;
     }
     arrived.current = true;
@@ -226,7 +243,7 @@ export function Search({
   const yearField = (
     <Field
       // Each model has its own years, so it gets its own list.
-      key={model.model}
+      key={model.slug}
       list={yearList}
       label={texts.year}
       shown={String(year.year)}
@@ -241,27 +258,40 @@ export function Search({
   );
 
   return (
-    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 pt-2 pb-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
+    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-3 pt-1.5 pb-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
       <div>
         <h1 className="headline search" onFocus={() => speak("search")}>
           <span className="block">{model.before}</span>{" "}
-          <span className="my-[0.14em] flex gap-[0.14em]">
+          <span className="mt-[0.14em] flex gap-[0.14em]">
             {yearFirst && yearField}
             <Field
-              id={`model-${locale}`}
+              id={`search-${locale}`}
+              list={makeList}
+              label={texts.make}
+              shown={model.make}
+              options={makes}
+              value={makes.indexOf(model.make)}
+              onPick={pickMake}
+              className="flex-1"
+            />
+          </span>{" "}
+          <span className="my-[0.14em] flex gap-[0.14em]">
+            <Field
+              // Each make has its own models, so it gets its own list.
+              key={model.make}
               list={modelList}
               label={texts.model}
               shown={model.model}
-              options={models.map((other) => other.model)}
-              value={picked.model}
-              onPick={pickModel}
+              options={sameMake.map((other) => other.model)}
+              value={sameMake.indexOf(model)}
+              onPick={(index) => pickModel(models.indexOf(sameMake[index]))}
               className="flex-1"
             />
             {!yearFirst && yearField}
           </span>{" "}
           <span className="block">{texts.after}</span>
         </h1>
-        <p className="mt-3 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
+        <p className="mt-2 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
           {texts.about}
         </p>
       </div>
@@ -287,9 +317,9 @@ export function Search({
             {year.from}
           </p>
         </div>
-        <div className="mt-4">
+        <div className="mt-3 lg:mt-4">
           <Lot
-            key={`${model.model} ${year.year}`}
+            key={`${model.slug} ${year.year}`}
             body={model.body}
             year={year}
             tallest={tallest}
@@ -297,7 +327,7 @@ export function Search({
           />
         </div>
         <p className="mt-1 text-center text-muted text-sm">{texts.lot}</p>
-        <div className="mt-3 min-h-[4.5rem]">
+        <div className="mt-2 min-h-[4.5rem] lg:mt-3">
           {year.instead && (
             <button
               type="button"

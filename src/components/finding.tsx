@@ -7,10 +7,9 @@ import { type Body, StretchCar } from "./stretch-car";
 
 /** One car with every text already written, so the browser gets no translations. */
 type Car = {
-  model: string;
-  /** "Coquí 2021", with the year in light letters. */
+  /** "Toyota Corolla 2021", with only the model in bold letters. */
   name: ReactNode;
-  /** Its name in the address: "flamboyan-cross" */
+  /** Its name in the address: "toyota-corolla" */
   slug: string;
   /** The year it's compared in. */
   year: number;
@@ -171,8 +170,8 @@ export function Finding({
               <span className="chart-pricier">{texts.pricier}</span>
             </div>
           </div>
-          {cars.map(({ model, example, name, gap, gapShort, gapLong, ads, adsLong }, index) => (
-            <label key={model} className="chart-row chart-car">
+          {cars.map(({ slug, example, name, gap, gapShort, gapLong, ads, adsLong }, index) => (
+            <label key={slug} className="chart-row chart-car">
               <input
                 type="radio"
                 name={group}

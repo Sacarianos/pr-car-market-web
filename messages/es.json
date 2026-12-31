@@ -14,6 +14,7 @@
   "Search": {
     "before": "¿Cuánto vale {body, select, suv {una} other {un}}",
     "after": "de verdad?",
+    "make": "Marca",
     "model": "Modelo",
     "year": "Año",
     "about": "{ads} anuncios en línea de carros usados en Puerto Rico, al {date}.",
@@ -52,11 +53,11 @@
     "ads": "{ads} anuncios"
   },
   "Gap": {
-    "finding": "{body, select, suv {Una} other {Un}} {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
+    "finding": "{body, select, suv {Una} other {Un}} {make}<narrow></narrow> {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
     "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. El precio de allá no incluye flete ni arbitrios.",
     "length": "El largo muestra el precio. La línea entrecortada marca el de Estados Unidos.",
     "example": "{model} {year}",
-    "car": "{model} <light>{year}</light>",
+    "car": "<light>{make}</light> {model} <light>{year}</light>",
     "usShort": "EE. UU.",
     "here": "Dealers de aquí, a {miles} millas",
     "us": "Dealers de Estados Unidos",

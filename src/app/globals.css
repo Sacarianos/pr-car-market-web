@@ -44,20 +44,20 @@
   text-wrap: balance;
 }
 
-/* The headline with the two lists in it. "una" and the longest name decide its size. */
+/* The headline with the three lists in it. It leaves room for the answer on a phone. */
 @utility search {
-  font-size: min((100vw - 2.5rem) * 0.134, 6rem);
+  font-size: min((100vw - 2.5rem) * 0.104, 6rem);
   line-height: 1;
   white-space: nowrap;
   @media (width >= 64rem) {
-    font-size: min(6.5vw, 13.5vh, 6.4rem);
+    font-size: min(5.7vw, 11.5vh, 5.75rem);
   }
 }
 
-/* The finding about here and the US. Its lines are fixed: three on a phone, two on a computer. */
+/* The finding about here and the US. Its lines are fixed: four on a phone, two on a computer. */
 @utility finding {
   --size: min((100vw - 2.5rem) * 0.158, max(20vh, 4.5rem), 9rem);
-  --lines: 3;
+  --lines: 4;
   --leading: 0.97;
   display: grid;
   align-items: end;
@@ -247,32 +247,35 @@
     --lost-now: calc(var(--lost) * var(--grown));
     --straight-now: calc(1 + (var(--straight) - 1) * var(--grown));
     --squeeze-now: calc(1 + (var(--squeeze) - 1) * var(--grown));
-    transform: scaleX(var(--squeeze-now));
   }
+  /* The red front. Its first two units are always behind the car. */
   .car-extra {
-    transform: translateX(calc(var(--lost-now) * -0.5px)) scaleX(calc(var(--extra-now) / 100));
-    transform-origin: 190px 0;
+    transform: scaleX(calc((var(--extra-now) + 2) / 100));
+    transform-origin: 222px 0;
+  }
+  .car-extra-front {
+    transform: translateX(calc(var(--extra-now) * 1px));
+  }
+  .car-body {
+    transform: scaleX(var(--squeeze-now));
   }
   .car-rear-door {
     transform: scaleX(var(--straight-now));
     transform-origin: 156px 0;
   }
-  .car-rear-pillar {
-    transform: translateX(calc(var(--lost-now) * -0.5px));
-  }
   .car-front-door {
-    transform: translateX(calc((var(--extra-now) - var(--lost-now) / 2) * 1px))
-      scaleX(var(--straight-now));
+    transform: translateX(calc(var(--lost-now) * -0.5px)) scaleX(var(--straight-now));
     transform-origin: 190px 0;
   }
+  .car-rear-pillar,
   .car-front-pillar {
-    transform: translateX(calc((var(--extra-now) - var(--lost-now) / 2) * 1px));
+    transform: translateX(calc(var(--lost-now) * -0.5px));
   }
   .car-front {
-    transform: translateX(calc((var(--extra-now) - var(--lost-now)) * 1px));
+    transform: translateX(calc(var(--lost-now) * -1px));
   }
   .car-front .car-spokes {
-    transform: rotate(calc((var(--extra-now) - var(--lost-now)) / 27 * 1rad));
+    transform: rotate(calc(var(--lost-now) / -27 * 1rad));
   }
   .car-label {
     font-size: 34px;
@@ -320,8 +323,11 @@
       }
     }
   }
-  /* On a computer the rows are as tall as the two cars beside them. */
+  /* On a computer the rows are as tall as the two cars beside them, and most names fit in a line. */
   @media (width >= 64rem) {
+    .chart-row {
+      grid-template-columns: 11.75rem 1fr;
+    }
     .chart-car {
       min-height: clamp(3.25rem, 8.4vh, 5.25rem);
     }

@@ -10,6 +10,7 @@ import {
   previews,
 } from "@/data/sample";
 import { towns } from "@/data/towns";
+import { nameOf } from "@/lib/name";
 
 test("the made-up numbers agree with each other and follow the rules", () => {
   for (const { model, gap, example, ads } of comparisons) {
@@ -50,8 +51,8 @@ test("no price comes from fewer than 8 ads, and every ad is counted once", () =>
 });
 
 test("the comparison and the search are about the same cars, and never show one price twice", () => {
-  for (const { model, body, example, ads } of comparisons) {
-    const same = models.find((other) => other.model === model);
+  for (const { make, model, body, example, ads } of comparisons) {
+    const same = models.find((other) => nameOf(other) === nameOf({ make, model }));
     expect(same?.body, model).toBe(body);
     const dealers = same?.years.find((other) => other.year === example.year)?.price?.dealers;
     // Only the ads that say their miles are compared, and their price is for those miles.
@@ -103,8 +104,8 @@ test("a seller's typical price could be the middle one of the ads in the picture
 });
 
 test("the previews of the next pages agree with the rest", () => {
-  const yearOf = ({ model, year }: { model: string; year: number }) =>
-    models.find((one) => one.model === model)?.years.find((one) => one.year === year);
+  const yearOf = (car: { make: string; model: string; year: number }) =>
+    models.find((one) => nameOf(one) === nameOf(car))?.years.find(({ year }) => year === car.year);
   expect(previews.check.price, "a good price").toBeLessThan(
     yearOf(previews.check)?.price?.low ?? 0,
   );

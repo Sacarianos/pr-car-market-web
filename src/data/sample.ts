@@ -31,6 +31,8 @@ export type Year = {
 };
 
 export type Model = {
+  /** "Toyota" is the make, and "Corolla" is the model. */
+  make: string;
   model: string;
   body: Comparison["body"];
   /** Every used one, of any year. */
@@ -39,6 +41,7 @@ export type Model = {
 };
 
 export type Comparison = {
+  make: string;
   model: string;
   /** In Puerto Rico a "guagua" is an SUV, and it takes "una" instead of "un". */
   body: "car" | "suv";
@@ -53,6 +56,7 @@ export type Comparison = {
 /** From the most expensive here to the cheapest. The first one is shown first. */
 export const comparisons: [Comparison, ...Comparison[]] = [
   {
+    make: "Yunque",
     model: "Coquí",
     body: "car",
     gap: 28,
@@ -60,6 +64,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 33, us: 96 },
   },
   {
+    make: "Borikén",
     model: "Guaraguao",
     body: "suv",
     gap: 21,
@@ -67,6 +72,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 25, us: 80 },
   },
   {
+    make: "Caguana",
     model: "Pitirre",
     body: "car",
     gap: 14,
@@ -74,6 +80,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 24, us: 91 },
   },
   {
+    make: "Cordillera",
     model: "Flamboyán Cross",
     body: "suv",
     gap: 9,
@@ -81,6 +88,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 28, us: 100 },
   },
   {
+    make: "Yunque",
     model: "Yagrumo",
     body: "suv",
     gap: 4,
@@ -88,6 +96,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 19, us: 78 },
   },
   {
+    make: "Cordillera",
     model: "Ceiba",
     body: "suv",
     gap: 0,
@@ -95,6 +104,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 11, us: 72 },
   },
   {
+    make: "Borikén",
     model: "Múcaro",
     body: "car",
     gap: -5,
@@ -102,6 +112,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     ads: { here: 13, us: 85 },
   },
   {
+    make: "Yunque",
     model: "Reinita",
     body: "car",
     gap: -12,
@@ -113,6 +124,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
 /** From the most listed to the least. The search starts with the first one, from 2021. */
 export const models: [Model, ...Model[]] = [
   {
+    make: "Yunque",
     model: "Coquí",
     body: "car",
     ads: 640,
@@ -185,6 +197,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Cordillera",
     model: "Flamboyán Cross",
     body: "suv",
     ads: 520,
@@ -257,6 +270,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Borikén",
     model: "Guaraguao",
     body: "suv",
     ads: 480,
@@ -329,6 +343,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Caguana",
     model: "Pitirre",
     body: "car",
     ads: 410,
@@ -401,6 +416,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Yunque",
     model: "Yagrumo",
     body: "suv",
     ads: 330,
@@ -460,6 +476,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Yunque",
     model: "Reinita",
     body: "car",
     ads: 270,
@@ -519,6 +536,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Borikén",
     model: "Múcaro",
     body: "car",
     ads: 210,
@@ -578,6 +596,7 @@ export const models: [Model, ...Model[]] = [
     ],
   },
   {
+    make: "Cordillera",
     model: "Ceiba",
     body: "suv",
     ads: 150,
@@ -801,8 +820,8 @@ export const mostListed = { models: 5, of: 7 };
 
 /** For the small pictures of the pages to come. */
 export const previews = {
-  deal: { model: "Coquí", year: 2021, price: 15_900 },
-  check: { model: "Coquí", year: 2021, price: 18_500 },
+  deal: { make: "Yunque", model: "Coquí", year: 2021, price: 15_900 },
+  check: { make: "Yunque", model: "Coquí", year: 2021, price: 18_500 },
   budget: {
     pay: 3_200,
     car: 320,
@@ -810,12 +829,12 @@ export const previews = {
     /** Interest in a year, in percent. */
     rate: 8,
     cars: [
-      { model: "Reinita", year: 2022 },
-      { model: "Pitirre", year: 2019 },
-      { model: "Múcaro", year: 2019 },
+      { make: "Yunque", model: "Reinita", year: 2022 },
+      { make: "Caguana", model: "Pitirre", year: 2019 },
+      { make: "Borikén", model: "Múcaro", year: 2019 },
     ],
   },
-  helper: { model: "Yagrumo", year: 2019 },
+  helper: { make: "Yunque", model: "Yagrumo", year: 2019 },
 };
 
 export const updated = { here: "2026-12-28", us: "2026-12-01" };
