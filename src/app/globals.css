@@ -166,10 +166,9 @@
   /* The price painted on a windshield. Its words keep their place, with a price or without one. */
   .glass-text {
     width: 66%;
-    min-height: 24.5rem;
+    min-height: 27.25rem;
     padding-block: 3rem 4rem;
     color: #d9f1f7;
-    font-family: var(--font-glass), sans-serif;
     container-type: inline-size;
     @media (width < 40rem) {
       width: 82%;
@@ -183,14 +182,12 @@
   }
   .paint {
     margin-block: 0.12em 0.22em;
-    color: #ffe838;
-    font-family: var(--font-paint), cursive;
-    font-size: min(164cqi / var(--letters), 13rem);
+    color: white;
+    font-size: min(168cqi / var(--letters), 11rem);
     line-height: 1;
     white-space: nowrap;
-    rotate: -4deg;
     @media (width >= 64rem) {
-      font-size: min(157cqi / var(--letters), 22vh, 13rem);
+      font-size: min(150cqi / var(--letters), 19vh, 11rem);
     }
   }
   .paint-words {
@@ -203,10 +200,26 @@
   .paint-stroke {
     display: block;
   }
+  .glass-car,
+  .glass-from {
+    font-size: 1rem;
+    line-height: 1.35;
+    @media (width >= 40rem) {
+      font-size: 1.25rem;
+    }
+  }
+  .glass-car {
+    @media (width >= 64rem) {
+      font-size: 1.5rem;
+    }
+  }
   .glass-fair {
-    font-size: clamp(min(1.125rem, 6cqi), 2.4cqi, 1.5rem);
+    font-size: min(1.1875rem, 6.2cqi);
     font-weight: 700;
     line-height: 1.25;
+    @media (width >= 40rem) {
+      font-size: 1.875rem;
+    }
   }
   /* The prices by year. Their letters are never wider than the room of a year. */
   .year-price {
@@ -247,19 +260,36 @@
 
   /* The miles: a small car that drives along a road. The real slider is on top, invisible. */
   .slider {
-    --car: 3.5rem;
+    --car: 4rem;
+    --middle: calc(var(--car) / 2 + (100% - var(--car)) * var(--at));
     position: relative;
     display: block;
     height: 2.75rem;
     background:
-      repeating-linear-gradient(90deg, var(--color-paper) 0 1rem, transparent 0 1.75rem) 0 100% /
-      100% 3px no-repeat;
+      linear-gradient(var(--color-paper) 0 0) 0 100% / var(--middle) 5px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--color-paper) 40%, transparent) 0 0) 0 100% / 100% 5px
+      no-repeat;
   }
   .slider-car {
     position: absolute;
     bottom: 5px;
     left: calc((100% - var(--car)) * var(--at));
     width: var(--car);
+  }
+  /* Says how to use it. On a phone there is no room for the arrows. */
+  .slider-label {
+    @media (width >= 24rem) {
+      font-size: 0.875rem;
+    }
+    @media (width >= 40rem) {
+      font-size: 1rem;
+      &::before {
+        content: "← " / "";
+      }
+      &::after {
+        content: " →" / "";
+      }
+    }
   }
   .slider input {
     position: absolute;
@@ -278,7 +308,7 @@
     width: var(--car);
     height: 2.75rem;
   }
-  /* The windows of this car are the color of the hood, and "paper" means that color inside of it. */
+  /* "Paper" is the color of the hood inside of this car, for its windows. */
   .slider:has(:focus-visible) .slider-car {
     outline: 3px solid #eef1f4;
     outline-offset: 3px;

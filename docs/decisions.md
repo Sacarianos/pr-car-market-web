@@ -29,8 +29,11 @@ The owner wants it to look amazing, so design gets the most effort.
   `#1467d8` means cheaper. Never use those two for anything else, and never color alone.
   One exception, asked for by the owner: red lines and arrows on the search boxes of Home.
 - **The car that stretches** stays whole. The red part, for more expensive, goes in front of it.
-- **"Windshield"** once per car page: the price painted on dark glass like at a car lot. Knewave
-  in yellow `#ffe838` on `#123842`, with sky `#a9dcee` and Figtree for the text around it.
+- **"Windshield"** once per car page: the price in white on dark glass `#123842`, like at a car lot. It
+  uses the straight numbers of the rest of the site. Yellow brush letters looked like a cartoon ad to
+  the first visitor who saw them.
+- **On a car page,** yellow `#ffe838` marks only what the visitor picked. The car on
+  the road of the miles has no box around it: a label says to move it.
 
 ## How it sounds
 

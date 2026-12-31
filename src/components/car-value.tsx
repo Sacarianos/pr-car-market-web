@@ -67,7 +67,7 @@ type Miles = {
 };
 
 type Texts = Record<
-  "year" | "miles" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
+  "year" | "miles" | "drag" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
   string
 >;
 
@@ -183,37 +183,38 @@ export function CarValue({
         </div>
         <Windshield body={body}>
           <div aria-live="polite" aria-atomic="true" className="contents">
-            <p className="leading-snug">
+            <p className="glass-car">
               <b className="font-bold">{year.name}</b>,{" "}
               <span className="inline-block">{miles[at].text}</span>
             </p>
             {isPrice(found) ? (
               <>
-                <p className="paint" style={{ "--letters": found.price.length } as CSSProperties}>
+                <p
+                  className="figure paint"
+                  style={{ "--letters": found.price.length } as CSSProperties}
+                >
                   <span key={year.year} data-testid="painted" className="paint-stroke">
                     {found.price}
                   </span>
                 </p>
                 <p className="glass-fair">{found.fair}</p>
-                <p className="mt-1.5 max-w-[34em] text-[0.9375rem] leading-snug text-balance">
-                  {year.from}
-                </p>
+                <p className="glass-from mt-1.5 max-w-[34em] text-balance">{year.from}</p>
               </>
             ) : (
               <>
-                <p className="paint paint-words">
+                <p className="figure paint paint-words">
                   <span data-testid="painted" className="paint-stroke">
                     {texts.noPrice}
                   </span>
                 </p>
-                <p className="max-w-[34em] leading-snug text-balance">{found.why}</p>
+                <p className="glass-from max-w-[34em] text-balance">{found.why}</p>
               </>
             )}
           </div>
           {!isPrice(found) && (
             <button
               type="button"
-              className="mt-3 min-h-11 cursor-pointer bg-[#ffe838] px-4 py-2 leading-tight font-bold text-[#123842] hover:bg-white"
+              className="mt-3 min-h-11 cursor-pointer bg-paper px-4 py-2 leading-tight font-bold text-ink hover:bg-white"
               onClick={() => {
                 const { year: other, at: otherMiles } = found.instead;
                 (other === yearAt ? slider : yearList).current?.focus();
@@ -275,8 +276,12 @@ export function CarValue({
                   }
                 />
               </span>
-              <p aria-hidden="true" className="mt-1 flex justify-between text-xs">
+              <p
+                aria-hidden="true"
+                className="mt-1.5 flex items-baseline justify-between gap-2 text-xs"
+              >
                 <span>{fewest.short}</span>
+                <b className="slider-label text-center font-bold">{texts.drag}</b>
                 <span>{miles[last].short}</span>
               </p>
             </div>

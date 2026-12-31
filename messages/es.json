@@ -131,6 +131,7 @@
     "title": "¿Cuánto vale {body, select, suv {una} other {un}} {make} {model}?",
     "year": "Año",
     "miles": "Millas",
+    "drag": "Mueve el carro",
     "withMiles": "{miles} millas",
     "car": "{model} {year}",
     "fair": "Precio justo: {low} a {high}",

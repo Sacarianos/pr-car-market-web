@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Figtree, Knewave } from "next/font/google";
 import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
@@ -11,10 +10,6 @@ import { MILES, pricesByModel, type YearPrices } from "@/data/sample-prices";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
-
-// Only this page has a windshield, so only this page downloads its letters.
-const paint = Knewave({ weight: "400", subsets: ["latin"], variable: "--font-paint" });
-const glass = Figtree({ subsets: ["latin"], variable: "--font-glass" });
 
 // A car that isn't here waits for its answer, so its address gets a real 404.
 export const ensureStatic = "navigation";
@@ -171,6 +166,7 @@ function TheValue({ make, model, body }: Model) {
       texts={{
         year: t("year"),
         miles: t("miles"),
+        drag: t("drag"),
         noPrice: t("noPrice"),
         compared: comparison
           ? t("otherCompared", {
@@ -193,9 +189,9 @@ export default async function CarPage({ params }: PageProps<"/[locale]/carro/[ca
   const model = find((await params).car);
   if (!model) notFound();
   return (
-    <div className={`${paint.variable} ${glass.variable}`}>
+    <>
       <SampleNotice />
       <TheValue {...model} />
-    </div>
+    </>
   );
 }

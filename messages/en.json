@@ -131,6 +131,7 @@
     "title": "{body, select, other {How much is a}} {make} {model} worth?",
     "year": "Year",
     "miles": "Miles",
+    "drag": "Move the car",
     "withMiles": "{miles} miles",
     "car": "{year} {model}",
     "fair": "Fair price: {low} to {high}",

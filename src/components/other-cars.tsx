@@ -55,7 +55,7 @@ export function OtherCars({
               </svg>
               <span className="min-w-0 leading-tight wrap-anywhere">
                 <b className="block font-bold">{name}</b>{" "}
-                <span className="figure text-2xl text-[#ffe838]">{prices[at].price}</span>
+                <span className="figure text-2xl">{prices[at].price}</span>
                 <span className="sr-only">, </span>
                 <span className="ml-2 text-sm">{prices[at].from}</span>
               </span>
