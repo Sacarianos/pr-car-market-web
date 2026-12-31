@@ -145,7 +145,7 @@
     "worth": "{body, select, suv {La} other {El}} del {year} pierde {amount} entre {from} y {to} millas.",
     "worthNone": "Faltan anuncios para ver cuánto baja.",
     "byMiles": "{model} {year}, por millas",
-    "band": "La mitad de los anuncios parecidos",
+    "band": "La mitad de los {ads} anuncios parecidos",
     "byYear": "Por año, con {miles} millas",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "similar": "El precio grande es el del medio. Parecidos: anuncios del mismo modelo, de todas las versiones, hasta un año más viejos o más nuevos, que dicen sus millas. Ajustamos cada precio al año y a las millas que escoges. Son precios que piden, no de venta. Al {date}.",

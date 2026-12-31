@@ -25,6 +25,8 @@ type Year = {
   worth: string;
   /** "Coquí 2021, por millas" */
   byMiles: string;
+  /** "La mitad de los 138 anuncios parecidos" */
+  band: string;
 };
 
 export type Price = {
@@ -65,7 +67,7 @@ type Miles = {
 };
 
 type Texts = Record<
-  "year" | "miles" | "noPrice" | "compared" | "band" | "tap" | "similar" | "otherYear",
+  "year" | "miles" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
   string
 >;
 
@@ -294,7 +296,7 @@ export function CarValue({
             miles={miles}
             at={at}
             onPick={(next) => pick({ at: next })}
-            texts={texts}
+            texts={{ band: year.band, noPrice: texts.noPrice }}
           />
           <PriceByYear
             title={miles[at].byYear}

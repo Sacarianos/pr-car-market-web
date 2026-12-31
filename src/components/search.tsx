@@ -178,7 +178,7 @@ export function Search({
   yearFirst: boolean;
   texts: Texts;
 }) {
-  const { car, from, show, speak } = useShownCar();
+  const { car, from, show, clear, speak } = useShownCar();
   const picked = find(models, car) ?? start;
   const locale = useLocale();
   const model = models[picked.model];
@@ -216,7 +216,7 @@ export function Search({
   const yearList = useRef<HTMLSelectElement>(null);
   // The lists can be used before this code arrives. Then show the car that is already picked.
   // If nobody touched them, show the car in the address. The address also wins when a visitor comes
-  // back to this page, because Next.js kept it as it was.
+  // back to this page, even with nothing in it, because Next.js kept the page as it was.
   const arrived = useRef(false);
   // Someone can follow a link to a car that isn't here. Then the page says it shows another one.
   const [unknown, setUnknown] = useState(false);
@@ -239,7 +239,11 @@ export function Search({
     const inAddress = remembered("carro");
     const asked = find(models, inAddress);
     if (asked) pick(asked);
-    else setUnknown(inAddress !== null);
+    else {
+      missed.current = undefined;
+      clear();
+      setUnknown(inAddress !== null);
+    }
   }, []);
 
   const yearField = (

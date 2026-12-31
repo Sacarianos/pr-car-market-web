@@ -355,6 +355,21 @@ test("coming back by a link shows the price that a reload shows", async ({ page 
   await expect(painted(page)).toHaveText("$20,900");
 });
 
+test("coming back to Home by a link also shows what a reload shows", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const usual = page.getByTestId("answer").filter({ visible: true });
+  const before = await usual.innerText();
+  await year(page).selectOption("2023");
+  await expect(page).toHaveURL(/carro=yunque-coqui-2023/);
+  await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/yunque-coqui/);
+  await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(year(page).locator("option:checked")).toHaveText("2021");
+  await expect(usual).toHaveText(before, { useInnerText: true });
+});
+
 test("a quick tap on another car doesn't take the year along", async ({ page }) => {
   // Coquí starts with 2021 and Ceiba with 2022.
   await page.goto(COQUI[0]);

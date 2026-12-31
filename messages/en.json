@@ -145,7 +145,7 @@
     "worth": "{body, select, other {The}} {year} loses {amount} between {from} and {to} miles.",
     "worthNone": "Too few ads to see how it drops.",
     "byMiles": "{year} {model}, by miles",
-    "band": "Half of the similar ads",
+    "band": "Half of the {ads} similar ads",
     "byYear": "By year, with {miles} miles",
     "ads": "{ads, plural, one {# ad} other {# ads}}",
     "similar": "The big price is the one in the middle. Similar: ads for the same model, every version, up to a year older or newer, that say their miles. We adjust each price to the year and miles you pick. These are asking prices, not sales. As of {date}.",

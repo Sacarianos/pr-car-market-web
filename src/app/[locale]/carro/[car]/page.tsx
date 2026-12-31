@@ -125,6 +125,7 @@ function TheValue({ make, model, body }: Model) {
       from: t("half", { ads: number(similar), date }),
       ads,
       found,
+      band: t("band", { ads: number(similar) }),
       byMiles: t("byMiles", { model: name, year: String(year) }),
       worth: prices
         ? t("worth", {
@@ -171,7 +172,6 @@ function TheValue({ make, model, body }: Model) {
         year: t("year"),
         miles: t("miles"),
         noPrice: t("noPrice"),
-        band: t("band"),
         compared: comparison
           ? t("otherCompared", {
               year: String(comparison.example.year),
