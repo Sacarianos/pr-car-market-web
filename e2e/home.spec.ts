@@ -100,16 +100,27 @@ test("the chart works with only a keyboard", async ({ page }) => {
   );
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
-  // Past the last car it starts over, and the picked one is never behind the car that stays on top.
-  await first.focus();
-  await page.keyboard.press("ArrowUp");
-  const last = page.getByRole("radio", { name: /^Reinita/ });
-  await expect(last).toBeChecked();
-  const covered = await last.evaluate((radio) => {
-    const { left, top } = radio.getBoundingClientRect();
-    return !radio.closest("label")?.contains(document.elementFromPoint(left + 20, top + 4));
-  });
-  expect(covered).toBe(false);
+});
+
+test("the car that stays on top never covers the row a keyboard is on", async ({ page }) => {
+  const sizes = [page.viewportSize(), [768, 1024], [900, 700], [1023, 700], [320, 640]];
+  for (const size of sizes) {
+    if (Array.isArray(size)) await page.setViewportSize({ width: size[0], height: size[1] });
+    await page.goto("/");
+    const cars = page.getByRole("radio");
+    const count = await cars.count();
+    await cars.first().focus();
+    // Down to the last car, then all the way back up.
+    for (let step = 0; step < 2 * count - 1; step++) {
+      if (step > 0) await page.keyboard.press(step < count ? "ArrowDown" : "ArrowUp");
+      const covered = await page.evaluate(() => {
+        const { left, top } = (document.activeElement as HTMLElement).getBoundingClientRect();
+        const row = document.activeElement?.closest("label");
+        return !row?.contains(document.elementFromPoint(left + 20, top + 4));
+      });
+      expect(covered, `${JSON.stringify(size)}, step ${step}`).toBe(false);
+    }
+  }
 });
 
 test("a screen reader gets every number, how many ads, and the date", async ({ page }) => {

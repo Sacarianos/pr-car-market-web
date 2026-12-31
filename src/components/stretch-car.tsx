@@ -87,7 +87,8 @@ export function StretchCar({
   return (
     <svg
       viewBox={`0 ${roof} ${US_LENGTH * (1 + longest / 100) + 4} ${132 - roof}`}
-      className="block w-full"
+      // On a tablet it can't grow so tall that it covers the chart below it.
+      className="block w-full max-lg:max-w-[29rem]"
       fill="currentColor"
       aria-hidden="true"
       style={sizes as CSSProperties}

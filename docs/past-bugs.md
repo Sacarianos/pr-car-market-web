@@ -23,3 +23,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   `crossOrigin="anonymous"`, and run the cookie test after adding anything from another site. (#22)
 - The big headline ran off the side of the phone with one car and fit with another. Test every car, at
   every width. (#22)
+- On tablets, the car that stays on top covered the row a keyboard was on. Test anything that sticks
+  to the screen at tablet sizes too. (#22)
