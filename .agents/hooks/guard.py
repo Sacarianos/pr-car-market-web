@@ -4,7 +4,7 @@ Claude Code and Codex stop a command when this exits 2 with the reason on stderr
 Antigravity ignores exit codes and reads a JSON decision from stdout.
 
 This is a seatbelt, not a wall: a determined command can hide from it (`bash -c "..."`).
-The real lock on `main` is the GitHub ruleset described in the README.
+The real lock on `main` is the GitHub ruleset "protect main".
 """
 
 import json
@@ -80,8 +80,9 @@ def check_command(command: str, branch: str) -> str | None:
                 return reason
         if program in FETCHERS and SITE in " ".join(args):
             return NOT_THE_SITE
-        if any(PurePath(word).name == ".env" for word in words):
-            return "The .env file is off limits. Ask if a value seems to be missing."
+        names = {PurePath(word).name for word in words} - {".env.example"}
+        if any(name == ".env" or name.startswith(".env.") for name in names):
+            return "Files with secrets (.env) are off limits. Ask if a value seems to be missing."
     return None
 
 

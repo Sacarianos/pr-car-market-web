@@ -73,7 +73,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:speed
 
-  # The one name that `main` waits for. A new job only has to be added here.
+  # `main` waits for this and for "PR page". A new job only has to be added here.
   ready:
     name: Ready
     if: always()

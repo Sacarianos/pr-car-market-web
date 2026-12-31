@@ -34,7 +34,10 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
       <body className="flex min-h-dvh flex-col">
         {/* Links need the language in the browser. The texts stay on the server. */}
         <NextIntlClientProvider messages={null}>
-          <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:p-4">
+          <a
+            href="#content"
+            className="sr-only focus:not-sr-only focus:absolute focus:bg-ink focus:p-4 focus:text-paper"
+          >
             {t("skip")}
           </a>
           <header className="flex items-center justify-between gap-4 px-5 py-4 sm:px-10">

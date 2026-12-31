@@ -11,9 +11,12 @@ test.each([
   "git push origin main",
   "git push --force",
   "cat .env",
+  "cat .env.local",
+  "source ./config/.env.production",
   "curl https://www.clasificadosonline.com/",
 ])("the guard stops: %s", (command) => expect(run(command)).toBe(2));
 
-test.each(["git push -u origin HEAD", "pnpm check"])("the guard allows: %s", (command) =>
-  expect(run(command)).toBe(0),
+test.each(["git push -u origin HEAD", "pnpm check", "cat .env.example"])(
+  "the guard allows: %s",
+  (command) => expect(run(command)).toBe(0),
 );

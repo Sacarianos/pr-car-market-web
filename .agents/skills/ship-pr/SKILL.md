@@ -14,7 +14,7 @@ Run the steps in order. If one can't run, say so in the PR.
 4. **Review.** Give the branch name, and nothing else, to a fresh agent that follows the
    `review-branch` skill. In Claude Code that is the `reviewer` agent; pass `model: opus` for data,
    money, privacy, AI, or `.github/`. Fix every P0 and P1, check again, then review once more. Skip
-   the review only for docs.
+   the review only for docs other than `docs/decisions.md`.
 5. **Write the PR page** from `.github/pull_request_template.md`. The reader decides from this page
    alone and doesn't read code. Plain, short words. Real results only, with what wasn't checked.
    Pick who merges:

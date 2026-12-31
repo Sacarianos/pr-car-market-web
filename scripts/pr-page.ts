@@ -11,7 +11,8 @@ const FOR_THE_OWNER = ["Before and after", "Try it", "You decide"];
 
 /** Only these can merge by themselves. Everything else reaches visitors, data, money, or privacy. */
 const INSIDE_ONLY = [
-  /^(docs|e2e|tests|scripts|\.agents|\.claude|\.codex|\.github)\//,
+  /^docs\/(?!decisions\.md$)/,
+  /^(e2e|tests|scripts|\.agents|\.claude|\.codex|\.github)\//,
   /^(AGENTS|CLAUDE|README)\.md$/,
   /^(biome|knip|tsconfig)\.json$/,
   /^(playwright|vitest)\.config\.ts$/,

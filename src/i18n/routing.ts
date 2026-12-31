@@ -7,6 +7,7 @@ export const routing = defineRouting({
   localePrefix: "as-needed",
   // Spanish first for everyone. English is one tap away, never guessed from the browser.
   localeDetection: false,
+  localeCookie: false,
   pathnames: {
     "/": "/",
   },

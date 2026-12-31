@@ -19,6 +19,7 @@ test.each([
   "next.config.ts",
   "package.json",
   "a-new-folder/file.ts",
+  "docs/decisions.md",
 ])("a change to %s can't merge by itself", (file) => {
   expect(problems(inside, ["docs/a.md", file]).join()).toContain(file);
 });

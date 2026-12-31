@@ -64,10 +64,28 @@ test("the language button switches both ways", async ({ page }) => {
 test("a wrong address says so, in the right language", async ({ page }) => {
   for (const [path, title] of [
     ["/no-existe", "Esta página no existe"],
+    ["/toyota-3.5", "Esta página no existe"],
+    ["/api", "Esta página no existe"],
     ["/en/not-here", "This page doesn't exist"],
   ]) {
     const response = await page.goto(path);
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
   }
+});
+
+test("the first Tab shows a readable link that skips the menu", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Ir al contenido" });
+  await expect(skip).toBeFocused();
+  const background = await skip.evaluate((link) => getComputedStyle(link).backgroundColor);
+  expect(background, "covers what is behind it").toBe("rgb(16, 28, 58)");
+});
+
+test("a visit leaves no cookies", async ({ page, context }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  expect(await context.cookies()).toEqual([]);
 });
