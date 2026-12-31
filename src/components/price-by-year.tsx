@@ -1,0 +1,101 @@
+"use client";
+
+import { MINI, MiniCar } from "./mini-car";
+import { useShownCar } from "./shown-car";
+import type { Body } from "./stretch-car";
+
+/** One model with every text already written, from the oldest year to the newest. */
+type Model = {
+  slug: string;
+  body: Body;
+  /** "Coquí por año: precio de dealers" */
+  title: string;
+  years: {
+    year: number;
+    /** How tall its pillar is. Missing when there are too few ads. */
+    amount?: number;
+    /** "$21,500", or "Sin precio" */
+    price: string;
+    ads: string;
+  }[];
+};
+
+/** The dealers' price of the picked model, by year: a road on pillars that start at $0. */
+export function PriceByYear({ models }: { models: Model[] }) {
+  const { car } = useShownCar();
+  const { title, body, years } =
+    models.find(({ slug }) => slug === car?.replace(/-\d+$/, "")) ?? models[0];
+  const highest = Math.max(...years.map(({ amount = 0 }) => amount));
+  const [step, flat, ground, tallest] = [100, 58, 160, 108];
+  const [width, size] = [step * years.length, 1.8];
+  const spots = years.map(({ amount, ...rest }, at) => ({
+    ...rest,
+    x: step * (at + 0.5),
+    y: amount && ground - (amount / highest) * tallest,
+  }));
+  // A year without a price has no pillar and no car, only its number of ads.
+  const priced = spots.flatMap(({ y, ...rest }) => (y ? [{ ...rest, y }] : []));
+  // Flat under each car, and a ramp up to the next one.
+  const road = priced.map(({ x, y }) => `${x - flat / 2} ${y}H${x + flat / 2}`).join("L");
+  return (
+    <div data-testid="by-year">
+      <p className="mb-3 font-bold lg:mb-5 lg:text-lg">{title}</p>
+      <ul className="sr-only">
+        {years.map(({ year, price, ads }) => (
+          <li key={year}>{`${year}: ${price}, ${ads}`}</li>
+        ))}
+      </ul>
+      <div className="relative" aria-hidden="true">
+        <svg
+          viewBox={`0 0 ${width} ${ground}`}
+          className="block w-full"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          {priced.map(({ year, x, y }) => (
+            <g key={year}>
+              <path
+                d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
+                className="fill-[#7f8ca3]"
+              />
+              <g
+                transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
+              >
+                <MiniCar body={body} x={0} y={0} />
+              </g>
+            </g>
+          ))}
+          <path d={`M${road}`} fill="none" stroke="currentColor" strokeWidth="8" />
+          <path
+            d={`M${road}`}
+            fill="none"
+            className="stroke-paper"
+            strokeWidth="1.2"
+            strokeDasharray="7 6"
+          />
+        </svg>
+        {spots.map(({ year, price, x, y = ground }) => (
+          <b
+            key={year}
+            // On a narrow phone, five prices only fit with narrow letters.
+            className="figure absolute -translate-x-1/2 -translate-y-full text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"
+            style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
+          >
+            {price}
+          </b>
+        ))}
+      </div>
+      <div
+        aria-hidden="true"
+        className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]"
+      >
+        {spots.map(({ year, ads }) => (
+          <p key={year}>
+            <b className="block text-sm font-bold sm:text-base">{year}</b>
+            {ads}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}

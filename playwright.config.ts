@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 const url = process.env.SITE_URL ?? "http://localhost:3100";
 
+const PAGES = ["site.spec.ts", "home.spec.ts"];
+
 export default defineConfig({
   testDir: "e2e",
   // A check that only passes sometimes is broken. Fix it, never retry it.
@@ -11,8 +13,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: { baseURL: url, trace: "retain-on-failure" },
   projects: [
-    { name: "computer", testMatch: "site.spec.ts", use: devices["Desktop Chrome"] },
-    { name: "phone", testMatch: "site.spec.ts", use: devices["Pixel 7"] },
+    { name: "computer", testMatch: PAGES, use: devices["Desktop Chrome"] },
+    { name: "phone", testMatch: PAGES, use: devices["Pixel 7"] },
     { name: "speed", testMatch: "speed.spec.ts" },
   ],
   // With SITE_URL set, the same checks run against a site that is already online.
