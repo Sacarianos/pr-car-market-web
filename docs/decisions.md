@@ -29,6 +29,11 @@ The owner wants it to look amazing, so design gets the most effort.
 - **"Windshield"** once per car page: the price painted on dark glass like at a car lot. Knewave
   in yellow `#ffe838` on `#123842`, with sky `#a9dcee` and Figtree for the text around it.
 
+## How it sounds
+
+- Few words. If a sentence works without a word, take the word out.
+- "What" is only for a question, and only on purpose. The same goes for "lo que" and "qué" in Spanish.
+
 ## How the numbers work
 
 - The laptop collects ads twice a week, does all the math, and uploads only finished numbers. The

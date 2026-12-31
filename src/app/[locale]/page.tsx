@@ -120,7 +120,7 @@ export default function Home() {
               <h3 className="text-3xl leading-none font-extrabold font-stretch-[78%] sm:text-4xl">
                 {next(page)}
               </h3>
-              <p className="mt-2 max-w-[34em] leading-normal">{next(`${page}What`)}</p>
+              <p className="mt-2 max-w-[34em] leading-normal">{next(`${page}About`)}</p>
             </li>
           ))}
         </ul>

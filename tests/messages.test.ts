@@ -33,3 +33,22 @@ test("a plural's wordings aren't mistaken for values", () => {
   const text = "{n, plural, one {ad in {town}} other {ads in {town}}} from {year}";
   expect(valuesIn(text)).toEqual(["n", "town", "year"]);
 });
+
+/** Every sentence with "what" in it that isn't a question. In Spanish, "lo que" and "qué". */
+function wordy(texts: Texts): string[] {
+  return Object.values(texts).flatMap((text) => {
+    if (typeof text !== "string") return wordy(text);
+    const sentences = text.match(/[^.?!]+[.?!]*/g) ?? [];
+    return sentences.filter(
+      (words) =>
+        !words.endsWith("?") && /(?<!\p{L})(what|lo que|(?<!por )qué)(?!\p{L})/iu.test(words),
+    );
+  });
+}
+
+test('"what" is only for questions', () => {
+  expect(
+    wordy({ a: "What it costs. What is it worth?", b: { c: "Lo que piden", d: "Por qué" } }),
+  ).toEqual(["What it costs.", "Lo que piden"]);
+  expect([...wordy(es), ...wordy(en)]).toEqual([]);
+});

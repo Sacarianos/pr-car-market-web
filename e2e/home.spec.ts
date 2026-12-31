@@ -171,8 +171,8 @@ test("a screen reader gets every number, how many ads, and the date", async ({ p
     "Múcaro: 5% más barato aquí, 41 anuncios aquí y 85 en Estados Unidos",
   ])
     await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
-  await expect(chart).toContainText("Los de aquí, al 28 de diciembre de 2026");
-  await expect(chart).toContainText("Los de Estados Unidos, al 1 de diciembre de 2026");
+  await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");
+  await expect(chart).toContainText("Estados Unidos, al 1 de diciembre de 2026");
 
   await chart.getByRole("radio", { name: /^Múcaro/ }).check({ force: true });
   // "aria-live" is what makes a screen reader say the new prices out loud.

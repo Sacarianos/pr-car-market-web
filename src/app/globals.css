@@ -54,7 +54,7 @@
 }
 
 @utility title {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: clamp(min(2.5rem, 11vw), 6vw, 4.5rem);
   font-stretch: 78%;
   font-weight: 850;
   letter-spacing: -0.01em;
