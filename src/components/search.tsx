@@ -233,7 +233,7 @@ export function Search({
   );
 
   return (
-    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-5 pt-4 pb-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
+    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 pt-3 pb-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
       <div>
         <h1 className="headline search" onFocus={() => speak("search")}>
           <span className="block">{model.before}</span>{" "}
@@ -253,7 +253,7 @@ export function Search({
           </span>{" "}
           <span className="block">{texts.after}</span>
         </h1>
-        <p className="mt-4 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
+        <p className="mt-3 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
           {texts.about}
         </p>
       </div>
@@ -289,7 +289,7 @@ export function Search({
           />
         </div>
         <p className="mt-1 text-center text-muted text-sm">{texts.lot}</p>
-        <div className="mt-4 min-h-[4.75rem]">
+        <div className="mt-3 min-h-[4.5rem]">
           {year.instead && (
             <button
               type="button"

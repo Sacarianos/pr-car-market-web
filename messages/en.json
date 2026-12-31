@@ -47,7 +47,7 @@
     "next": "Coming up"
   },
   "Top": {
-    "title": "The {model} {body, select, other {leads with {ads} ads}}.",
+    "title": "1 in {of} ads is for one of these {models} models.",
     "note": "Ads, not sales. Each car is {unit} ads. As of {date}. Pick one to see its price.",
     "ads": "{ads} ads"
   },
@@ -94,7 +94,7 @@
     "budget": "Your budget",
     "budgetAbout": "The car your pay can cover, without stretching it.",
     "helper": "Ask the AI",
-    "helperAbout": "It helps you choose.",
+    "helperAbout": "It helps you choose, with these same numbers.",
     "method": "How it works",
     "methodAbout": "Where the numbers come from, and their limits.",
     "about": "Why it exists",
@@ -105,7 +105,8 @@
     "checkGood": "Good price",
     "budgetCar": "{amount} a month",
     "budgetShort": "on {amount} a month take-home",
-    "budgetPay": "for {months} months, on {amount} a month take-home",
+    "adsDealers": "{ads, plural, one {# dealer ad} other {# dealer ads}}",
+    "budgetPay": "for {months} months at {rate}%, on {amount} a month take-home",
     "helperAsk": "An SUV for five, without spending much?",
     "helperShort": "Seats five?",
     "helperAnswer": "Try the {year} {model}: {low} to {high}, {ads} ads.",
@@ -114,7 +115,7 @@
     "carByYear": "{model} by year: dealer prices",
     "ads": "{ads, plural, one {# ad} other {# ads}}",
     "usual": "Usual price",
-    "usualPrice": "Usual price: {low} to {high}, {ads, plural, one {# ad} other {# ads}}",
+    "usualPrice": "Usual price: {low} to {high}, {ads, plural, one {# ad} other {# ads}}",
     "example": "Example: {car}",
     "again": "Look up another car",
     "send": "{body, select, other {Send the {year} {model}}}"

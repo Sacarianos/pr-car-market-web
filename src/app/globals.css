@@ -161,6 +161,9 @@
       100% 4px no-repeat var(--color-ink);
   }
   .road a {
+    @media (width < 22rem) {
+      font-size: 0.9375rem;
+    }
     display: flex;
     align-items: center;
     min-height: 2.75rem;

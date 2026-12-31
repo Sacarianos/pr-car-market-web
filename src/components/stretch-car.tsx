@@ -138,7 +138,7 @@ export function StretchCar({
     "--straight": (2 * STRAIGHT - lost) / (2 * STRAIGHT),
     "--squeeze": (US_LENGTH - missing) / (US_LENGTH - lost),
   };
-  const top = apart === undefined ? -24 : -66;
+  const top = apart === undefined ? -24 : -70;
   // Past the line there is always room for the US price.
   const width = US_LENGTH * (1 + Math.max(longest, 26) / 100) + 4;
   const lines = { className: "stroke-paper", fill: "none", strokeWidth: 1.4 };
@@ -210,7 +210,7 @@ export function StretchCar({
           <tspan x="409" y={top + 24}>
             {us.name}
           </tspan>
-          <tspan x="409" y={top + 47} className="max-lg:shorter:hidden">
+          <tspan x="409" dy="1.1em">
             {us.price}
           </tspan>
         </text>

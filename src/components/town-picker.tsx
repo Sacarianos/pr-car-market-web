@@ -69,9 +69,19 @@ export function TownPicker({
             viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
             className="block w-full cursor-pointer"
             aria-hidden="true"
-            onClick={({ target }) => {
-              const town = townAt(target);
-              if (town !== undefined) pick(town);
+            onClick={({ target, currentTarget, clientX, clientY }) => {
+              const exact = townAt(target);
+              if (exact !== undefined) return pick(exact);
+              // A finger that lands on the sea gets the closest town.
+              const box = currentTarget.getBoundingClientRect();
+              const unit = frame.width / box.width;
+              const far = towns.map(({ x, y }) =>
+                Math.hypot(
+                  frame.left + (clientX - box.left) * unit - x,
+                  frame.top + (clientY - box.top) * unit - y,
+                ),
+              );
+              pick(far.indexOf(Math.min(...far)));
             }}
             onPointerMove={({ target, pointerType }) =>
               pointerType === "mouse" && point(townAt(target))

@@ -41,13 +41,13 @@
   },
   "Road": {
     "label": "En esta página",
-    "finding": "Aquí y en EE. UU.",
+    "finding": "Aquí y en EE. UU.",
     "top": "Más anunciados",
     "towns": "Por pueblo",
     "next": "En camino"
   },
   "Top": {
-    "title": "{body, select, suv {La} other {El}} {model} va al frente con {ads} anuncios.",
+    "title": "1 de cada {of} anuncios es de estos {models} modelos.",
     "note": "Anuncios, no ventas. Cada carro son {unit} anuncios. Al {date}. Escoge uno para ver su precio.",
     "ads": "{ads} anuncios"
   },
@@ -94,7 +94,7 @@
     "budget": "Tu presupuesto",
     "budgetAbout": "El carro que cabe en tu sueldo, sin pasarte.",
     "helper": "Pregúntale a la IA",
-    "helperAbout": "Te ayuda a escoger.",
+    "helperAbout": "Te ayuda a escoger con estos mismos números.",
     "method": "Cómo funciona",
     "methodAbout": "De dónde salen los números, y sus límites.",
     "about": "Por qué existe",
@@ -105,7 +105,8 @@
     "checkGood": "Buen precio",
     "budgetCar": "{amount} al mes",
     "budgetShort": "con {amount} al mes en mano",
-    "budgetPay": "a {months} meses, con {amount} al mes en mano",
+    "adsDealers": "{ads, plural, one {# anuncio} other {# anuncios}} de dealers",
+    "budgetPay": "a {months} meses al {rate}%, con {amount} al mes en mano",
     "helperAsk": "¿Una guagua para cinco, sin gastar mucho?",
     "helperShort": "¿Para cinco?",
     "helperAnswer": "Mira la {model} {year}: {low} a {high}, {ads} anuncios.",
@@ -114,7 +115,7 @@
     "carByYear": "{model} por año: precio de dealers",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "usual": "Precio usual",
-    "usualPrice": "Precio usual: {low} a {high}, {ads, plural, one {# anuncio} other {# anuncios}}",
+    "usualPrice": "Precio usual: {low} a {high}, {ads, plural, one {# anuncio} other {# anuncios}}",
     "example": "Ejemplo: {car}",
     "again": "Busca otro carro",
     "send": "Envía {body, select, suv {la} other {el}} {model} {year}"

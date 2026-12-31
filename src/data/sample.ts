@@ -796,6 +796,9 @@ export const placeByTown: Record<string, number> = {
 /** The towns with the most ads, and how much of all of them they have together, in percent. */
 export const mostAds = { towns: ["San Juan", "Caguas"], share: 31 };
 
+/** 1 of every 7 ads is for one of the 5 most listed models. */
+export const mostListed = { models: 5, of: 7 };
+
 /** For the small pictures of the pages to come. */
 export const previews = {
   deal: { model: "Coquí", year: 2021, price: 15_900 },
@@ -804,6 +807,8 @@ export const previews = {
     pay: 3_200,
     car: 320,
     months: 60,
+    /** Interest in a year, in percent. */
+    rate: 8,
     cars: [
       { model: "Reinita", year: 2022 },
       { model: "Pitirre", year: 2019 },

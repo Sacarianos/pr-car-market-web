@@ -339,13 +339,19 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await (isMobile ? ponce.tap() : ponce.click());
   await expect(list.locator("option:checked")).toHaveText("Ponce");
   await expect(page.getByTestId("town-ads")).toHaveText("690 anuncios");
+  // The sea south of Ponce.
+  const box = await ponce.boundingBox();
+  if (!box) throw new Error("Ponce is missing");
+  await list.selectOption("Aibonito");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 4);
+  await expect(list.locator("option:checked")).toHaveText("Ponce");
   await page.reload();
   await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
 });
 
 test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
-  const top = page.locator("section", { hasText: "El Coquí va al frente con 640 anuncios." });
+  const top = page.locator("section", { hasText: "1 de cada 7 anuncios es de estos 5 modelos." });
   await expect(top.getByRole("listitem")).toHaveCount(5);
   await expect(top.getByRole("listitem").first()).toHaveText("Coquí 640 anuncios");
   await expect(top).toContainText("28 de diciembre de 2026");
@@ -436,12 +442,18 @@ test("a phone can send the picked car with its own menu", async ({ page, isMobil
   );
 });
 
+test("the first screen of a phone shows the way to the rest", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Más anunciados" })).toBeInViewport({ ratio: 1 });
+});
+
 test("the road leads to every part of the page", async ({ page }) => {
   await page.goto("/en");
   const road = page.getByRole("navigation", { name: "On this page" });
   for (const [link, title] of [
     ["Here vs. US", /^A 2021 Coquí runs/],
-    ["Most listed", "The Coquí leads with 640 ads."],
+    ["Most listed", "1 in 7 ads is for one of these 5 models."],
     ["By town", /of the ads are in San Juan/],
     ["Coming up", "More on the way"],
   ] as const) {

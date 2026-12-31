@@ -179,7 +179,7 @@ export function Finding({
                 onChange={() => pick(cars[index])}
                 aria-label={`${model} ${year}: ${gapLong}, ${adsLong}`}
               />
-              <span className="py-1.5 leading-tight">
+              <span className="self-center py-1.5 leading-tight">
                 <b className="block font-bold">{name}</b>
                 <span className="block text-[0.8125rem] text-muted max-[24rem]:w-min">{ads}</span>
               </span>

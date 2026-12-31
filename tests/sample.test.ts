@@ -5,6 +5,7 @@ import {
   comparisons,
   models,
   mostAds,
+  mostListed,
   placeByTown,
   previews,
 } from "@/data/sample";
@@ -45,6 +46,7 @@ test("no price comes from fewer than 8 ads, and every ad is counted once", () =>
   }
   const ads = models.map((model) => model.ads);
   expect(ads, "most listed first").toEqual([...ads].sort((a, b) => b - a));
+  expect(Math.round(allAds / sum(ads.slice(0, mostListed.models)))).toBe(mostListed.of);
 });
 
 test("the comparison and the search are about the same cars, and never show one price twice", () => {
@@ -108,10 +110,10 @@ test("the previews of the next pages agree with the rest", () => {
   );
   expect(yearOf(previews.helper)?.price).toBeDefined();
   expect(previews.deal.price, "a deal").toBeLessThan(yearOf(previews.deal)?.price?.low ?? 0);
-  const { pay, car: perMonth, months, cars } = previews.budget;
+  const { pay, car: perMonth, months, rate: aYear, cars } = previews.budget;
   expect(perMonth, "a tenth of the pay").toBe(pay / 10);
-  // A loan at 8% a year, with nothing down.
-  const rate = 0.08 / 12;
+  // A loan with nothing down.
+  const rate = aYear / 100 / 12;
   const covers = (perMonth * (1 - (1 + rate) ** -months)) / rate;
   for (const car of cars)
     expect(yearOf(car)?.price?.dealers.price ?? Infinity, car.model).toBeLessThan(covers);

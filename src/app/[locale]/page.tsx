@@ -193,7 +193,7 @@ function Road() {
   const locale = useLocale();
   return (
     <nav aria-label={t("label")} className="gutter road on-ink text-paper">
-      <ul className="grid grid-cols-[auto_auto] gap-x-6 sm:flex">
+      <ul className="grid grid-cols-[auto_auto] gap-x-4 sm:flex">
         {(["finding", "top", "towns", "next"] as const).map((part) => (
           <li key={part}>
             <a href={`#${part}-${locale}`}>{t(part)}</a>

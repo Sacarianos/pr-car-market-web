@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { models, updated, type Year } from "@/data/sample";
+import { models, mostListed, updated, type Year } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { slugOf } from "@/lib/slug";
 import { LookUp } from "./look-up";
@@ -23,13 +23,13 @@ const mainYear = (years: Year[]) => years.reduce((a, b) => (b.ads > a.ads ? b : 
 export function TopModels() {
   const t = useTranslations("Top");
   const { number, day } = useFormats();
-  const top = models.slice(0, 5);
-  const [{ model: first, body, ads: most }] = top;
+  const top = models.slice(0, mostListed.models);
+  const [{ ads: most }] = top;
   const longest = lengthOf(most);
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
       <h2 id={`top-${useLocale()}`} className="title">
-        {t("title", { model: first, body, ads: number(most) })}
+        {t("title", mostListed)}
       </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, date: day(updated.here, "long") })}

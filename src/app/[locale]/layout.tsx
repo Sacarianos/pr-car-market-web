@@ -44,7 +44,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
             {t("skip")}
           </a>
           <MiniCarDrawings />
-          <header className="gutter flex items-center justify-between gap-4 py-3">
+          <header className="gutter flex items-center justify-between gap-4 py-2 sm:py-3">
             <Link
               href="/"
               className="flex items-center gap-[10px] py-2 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"

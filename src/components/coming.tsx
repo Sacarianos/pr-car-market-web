@@ -97,7 +97,7 @@ function Preview({
 }) {
   return (
     <li
-      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "flex flex-wrap items-center gap-5 sm:flex-col sm:flex-nowrap sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12" : ""}`}
+      className={`bg-paper p-5 text-ink sm:p-6 ${short ? "flex flex-wrap items-center gap-5 sm:flex-col sm:flex-nowrap sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 xl:col-span-4 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12 lg:p-8" : ""}`}
     >
       {short && (
         <div className="w-26 sm:hidden" aria-hidden="true">
@@ -121,6 +121,11 @@ function Preview({
           {title}
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
+        {short && usual && (
+          <p className="mt-1.5 text-xs leading-snug sm:hidden" aria-hidden="true">
+            {usual}
+          </p>
+        )}
       </div>
     </li>
   );
@@ -153,7 +158,7 @@ export function Coming() {
         {t("title")}
       </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
-      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
+      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <Preview title={t("car")} about={t("carAbout")} wide>
           <PriceByYear
             models={models.map(({ model, body, years }) => ({
@@ -222,9 +227,13 @@ export function Coming() {
             </>
           }
         >
-          <p className="figure text-[min(2.75rem,11vw)] xl:text-7xl">{perMonth}</p>
+          <p className="figure text-[min(2.75rem,11vw)] xl:text-5xl">{perMonth}</p>
           <p className="mt-1 lg:text-lg">
-            {t("budgetPay", { months: budget.months, amount: dollars(budget.pay) })}
+            {t("budgetPay", {
+              months: budget.months,
+              rate: budget.rate,
+              amount: dollars(budget.pay),
+            })}
           </p>
           <ul className="mt-5 grid grid-cols-3 text-sm leading-tight lg:mt-8">
             {budget.cars.map((car) => {
@@ -236,7 +245,7 @@ export function Coming() {
                   {dealers?.price && (
                     <>
                       <p className="figure my-0.5 text-xl lg:text-2xl">{dollars(dealers.price)}</p>
-                      <p>{t("ads", { ads: dealers.ads })}</p>
+                      <p>{t("adsDealers", { ads: dealers.ads })}</p>
                     </>
                   )}
                 </li>
@@ -254,12 +263,10 @@ export function Coming() {
             </div>
           }
         >
-          <div className="flex w-full flex-col gap-3 text-xl leading-snug lg:text-2xl">
-            <p className="max-w-[90%] self-end bg-ink px-4 py-3 text-paper lg:px-6 lg:py-4">
-              {t("helperAsk")}
-            </p>
+          <div className="flex w-full flex-col gap-3 text-xl leading-snug xl:text-lg">
+            <p className="max-w-[90%] self-end bg-ink px-4 py-3 text-paper">{t("helperAsk")}</p>
             {suggested.price && (
-              <p className="max-w-[90%] self-start bg-white px-4 py-3 lg:px-6 lg:py-4">
+              <p className="max-w-[90%] self-start bg-white px-4 py-3">
                 {t("helperAnswer", {
                   model: helper.model,
                   year: String(helper.year),
