@@ -90,26 +90,28 @@
     transform: scaleX(var(--squeeze));
   }
   .car-extra {
-    transform: translateX(calc(var(--from-doors) * -0.5px)) scaleX(var(--extra));
-    transform-origin: 197px 0;
+    transform: translateX(calc(var(--lost) * -0.5px)) scaleX(calc(var(--extra) / 100));
+    transform-origin: 190px 0;
   }
-  .car-back-door {
-    transform: scaleX(var(--doors));
-    transform-origin: 149px 0;
+  .car-rear-door {
+    transform: scaleX(var(--straight));
+    transform-origin: 156px 0;
+  }
+  .car-rear-pillar {
+    transform: translateX(calc(var(--lost) * -0.5px));
   }
   .car-front-door {
-    transform: translateX(calc((var(--extra) - var(--from-doors) / 2) * 1px)) scaleX(var(--doors));
-    transform-origin: 197px 0;
+    transform: translateX(calc((var(--extra) - var(--lost) / 2) * 1px)) scaleX(var(--straight));
+    transform-origin: 190px 0;
+  }
+  .car-front-pillar {
+    transform: translateX(calc((var(--extra) - var(--lost) / 2) * 1px));
   }
   .car-front {
-    transform: translateX(calc((var(--extra) - var(--from-doors)) * 1px));
+    transform: translateX(calc((var(--extra) - var(--lost)) * 1px));
   }
   .car-front .car-spokes {
-    transform: rotate(calc((var(--extra) - var(--from-doors)) / 27 * 1rad));
-  }
-  .car-missing {
-    transform: scaleX(var(--missing));
-    transform-origin: 400px 0;
+    transform: rotate(calc((var(--extra) - var(--lost)) / 27 * 1rad));
   }
   .car-label {
     font-size: 34px;
@@ -202,7 +204,6 @@
   @media (prefers-reduced-motion: no-preference) {
     /* The one thing that moves by itself: on arrival, the car stretches to its price here. */
     .car,
-    .car-missing,
     .car [class^="car-"] {
       animation: from-the-us-price 0.9s cubic-bezier(0.3, 1.25, 0.5, 1) 0.4s backwards;
       transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
