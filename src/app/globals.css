@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #101c3a;
+  --color-muted: #4a5670;
+  --color-paper: #eef1f4;
+  --color-more: #e2341d;
+  --color-less: #1467d8;
+  --font-sans: var(--font-archivo), sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-less);
+    outline-offset: 3px;
+  }
+}
+
+@utility headline {
+  font-size: clamp(3.5rem, 13vw, 9rem);
+  font-stretch: 78%;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  line-height: 0.93;
+  text-wrap: balance;
+}
