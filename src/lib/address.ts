@@ -1,13 +1,17 @@
 import { useEffect } from "react";
 
-/** Writes what a visitor picked in the address, so that it survives a reload and can be sent. */
-export function remember(name: "carro" | "pueblo", value: string) {
+function write(name: "carro" | "pueblo", value: string, place: string) {
   const address = new URL(window.location.href);
   address.searchParams.set(name, value);
-  // The part of the page that a link led to isn't where the visitor is anymore.
-  address.hash = "";
+  address.hash = place;
   // It takes the place of the one before, so "Back" still leaves the page.
   window.history.replaceState(null, "", address);
+}
+
+/** Writes what a visitor picked in the address, so that it survives a reload and can be sent. */
+export function remember(name: "carro" | "pueblo", value: string) {
+  // The part of the page that a link led to isn't where the visitor is anymore.
+  write(name, value, "");
 }
 
 export const remembered = (name: "carro" | "pueblo") =>
@@ -20,13 +24,14 @@ export function addressOf(car: string) {
   return address.href;
 }
 
-/** Back can lead to an address without what the page still shows. This puts it there again. */
+/** Back and links can lead to an address without what the page shows. This puts it there again. */
 export function useInAddress(name: "carro" | "pueblo", value: string | undefined) {
   useEffect(() => {
     if (!value) return;
     const page = window.location.pathname;
     const keep = () => {
-      if (window.location.pathname === page) remember(name, value);
+      if (window.location.pathname === page && remembered(name) !== value)
+        write(name, value, window.location.hash);
     };
     window.addEventListener("popstate", keep);
     return () => window.removeEventListener("popstate", keep);

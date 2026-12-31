@@ -55,3 +55,6 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   list needs its own test of a choice made before the code arrives. (#23)
 - On a narrow phone, the prices by year hid every other year, so a year without a price looked blank.
   Never hide a number to make room: make the letters narrower, and test every number at 320 wide. (#23)
+- With a car already picked, a tap on a most listed car showed the new one and left the old one in the
+  address, because following a link writes the old one again. Test each way to pick a car after
+  another one was picked, and look at the address too. (#23)

@@ -25,8 +25,9 @@ export function LookUp({
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        show(car, "search");
+        // First the place: going there puts the car from before in the address once more.
         window.location.hash = place;
+        show(car, "search");
       }}
     >
       {children}

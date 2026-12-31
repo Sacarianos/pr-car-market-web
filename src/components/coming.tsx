@@ -178,7 +178,8 @@ export function Coming() {
                   year,
                   amount: price?.dealers.price,
                   price: price?.dealers.price ? dollars(price.dealers.price) : t("noPrice"),
-                  ads: t("ads", { ads: price?.dealers.ads ?? ads }),
+                  // With so few ads, nobody counted the dealers' ones apart.
+                  ads: price ? t("ads", { ads: price.dealers.ads }) : t("allAds", { ads }),
                 }))
                 .reverse(),
             }))}
@@ -276,6 +277,7 @@ export function Coming() {
             {suggested.price && (
               <p className="max-w-[90%] self-start bg-white px-4 py-3">
                 {t("helperAnswer", {
+                  body: models.find(({ model }) => model === helper.model)?.body ?? "car",
                   model: helper.model,
                   year: String(helper.year),
                   low: dollars(suggested.price.low),

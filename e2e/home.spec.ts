@@ -410,6 +410,24 @@ test("a most listed car leads to its price", async ({ page }) => {
   await expect(page).toHaveURL(/\?carro=yagrumo-2020$/);
 });
 
+test("a most listed car takes the place of the picked one, also in the address", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("Modelo").selectOption("Pitirre");
+  await expect(page).toHaveURL(/\?carro=pitirre-2021$/);
+  for (const model of ["Guaraguao", "Yagrumo"]) {
+    await page.getByRole("link", { name: new RegExp(`^${model}`) }).click();
+    await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
+    await expect(page).toHaveURL(new RegExp(`\\?carro=${model.toLowerCase()}-\\d+(#model-es)?$`));
+    await page.reload();
+    await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
+  }
+  // A link of the road keeps both the car and the place it leads to.
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await expect(page).toHaveURL(/\?carro=yagrumo-\d+#[a-z]+-es$/);
+});
+
 test("the copied link opens the same car", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
@@ -539,7 +557,7 @@ test("the prices by year are of the picked car, and a missing one says so", asyn
   await page.getByLabel("Modelo").selectOption("Ceiba");
   await expect(picture).toContainText("Ceiba por año");
   await expect(picture).toContainText("Sin precio");
-  await expect(picture).toContainText("5 anuncios");
+  await expect(picture).toContainText("5 anuncios en total");
   // Also on the narrowest phones, no year is left out.
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 700 });
