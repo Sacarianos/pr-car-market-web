@@ -171,14 +171,14 @@ export function Finding({
               <span className="chart-pricier">{texts.pricier}</span>
             </div>
           </div>
-          {cars.map(({ model, year, name, gap, gapShort, gapLong, ads, adsLong }, index) => (
+          {cars.map(({ model, example, name, gap, gapShort, gapLong, ads, adsLong }, index) => (
             <label key={model} className="chart-row chart-car">
               <input
                 type="radio"
                 name={group}
                 checked={index === picked}
                 onChange={() => pick(cars[index])}
-                aria-label={`${model} ${year}: ${gapLong}, ${adsLong}`}
+                aria-label={`${example}: ${gapLong}, ${adsLong}`}
               />
               <span className="self-center py-1.5 leading-tight">
                 <b className="block font-bold">{name}</b>

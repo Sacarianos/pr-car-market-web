@@ -53,3 +53,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   size too, and let side-by-side parts wrap. (#23)
 - A town picked before the page's code arrived kept its name, with the number of another town. Every
   list needs its own test of a choice made before the code arrives. (#23)
+- On a narrow phone, the prices by year hid every other year, so a year without a price looked blank.
+  Never hide a number to make room: make the letters narrower, and test every number at 320 wide. (#23)

@@ -540,6 +540,24 @@ test("the prices by year are of the picked car, and a missing one says so", asyn
   await expect(picture).toContainText("Ceiba por año");
   await expect(picture).toContainText("Sin precio");
   await expect(picture).toContainText("5 anuncios");
+  // Also on the narrowest phones, no year is left out.
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const words of ["$23,900", "$26,300", "$28,500", "Sin precio", "2021", "2023"])
+      await expect(
+        picture.locator("b", { hasText: words }).filter({ visible: true }),
+        `${words}, ${width} wide`,
+      ).toHaveCount(1);
+  }
+});
+
+test("the name of the site leads to the top, with the picked car", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Modelo").selectOption("Reinita");
+  await page.getByRole("banner").getByRole("link", { name: "Puerto Rico Car Market" }).click();
+  await expect(page).toHaveURL("/?carro=reinita-2021");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 // Laptops: the point is one car longer than the other, so they must be seen together.
@@ -650,8 +668,12 @@ test("picking a car doesn't scroll the page", async ({ page }) => {
 test("the words in the picture of every year never touch", async ({ page }) => {
   await page.goto("/");
   const picture = page.getByTestId("by-year");
-  for (const width of [320, 375, 390, 401, 430, 640, 1024, 1280]) {
+  // The first car has a price for every year. Ceiba has one without it.
+  for (const [car, width] of ["Coquí", "Ceiba"].flatMap((car) =>
+    [320, 375, 390, 401, 430, 640, 1024, 1280].map((width) => [car, width] as const),
+  )) {
     await page.setViewportSize({ width, height: 800 });
+    await page.getByLabel("Modelo").selectOption(car);
     const touching = await picture.evaluate((all) => {
       // The letters themselves: the box of a line is as wide as its column.
       const texts = document.createTreeWalker(all, NodeFilter.SHOW_TEXT);
@@ -678,7 +700,7 @@ test("the words in the picture of every year never touch", async ({ page }) => {
           .map((b) => `${a.says} and ${b.says}`),
       );
     });
-    expect(touching, `${width} wide`).toEqual([]);
+    expect(touching, `${car}, ${width} wide`).toEqual([]);
   }
 });
 
@@ -707,14 +729,14 @@ test("nothing is cut off with large letters", async ({ page }) => {
 
 test("the chart works with only a keyboard", async ({ page }) => {
   await page.goto("/en");
-  const first = page.getByRole("radio", { name: /^Coquí/ });
+  const first = page.getByRole("radio", { name: /^2021 Coquí: / });
   for (let i = 0; i < 20; i++) {
     if (await first.evaluate((radio) => radio === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
   await expect(first).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  const second = page.getByRole("radio", { name: /^Guaraguao/ });
+  const second = page.getByRole("radio", { name: /^2022 Guaraguao: / });
   await expect(second).toBeChecked();
   await expect(page.getByTestId("finding")).toHaveText("A 2022 Guaraguao costs 21% more here.");
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);

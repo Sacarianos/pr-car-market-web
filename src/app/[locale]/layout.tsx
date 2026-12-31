@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import { NextIntlClientProvider, useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { HomeLink } from "@/components/home-link";
 import { LanguageLink } from "@/components/language-link";
 import { MINI, MiniCar, MiniCarDrawings } from "@/components/mini-car";
-import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site-url";
 import "../globals.css";
@@ -45,10 +45,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
           </a>
           <MiniCarDrawings />
           <header className="gutter flex items-center justify-between gap-4 py-2 sm:py-3">
-            <Link
-              href="/"
-              className="flex min-h-11 items-center gap-[10px] py-1.5 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
-            >
+            <HomeLink className="flex min-h-11 items-center gap-[10px] py-1.5 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl">
               <svg
                 viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
                 // In pixels: with large letters, the name needs the room.
@@ -59,7 +56,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
                 <MiniCar body="car" x={0} y={0} />
               </svg>
               {t("name")}
-            </Link>
+            </HomeLink>
             <LanguageLink label={t("otherLanguage")} />
           </header>
           <main id={`content-${locale}`} className="flex flex-1 flex-col">

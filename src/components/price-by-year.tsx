@@ -74,10 +74,11 @@ export function PriceByYear({ models }: { models: Model[] }) {
             strokeDasharray="7 6"
           />
         </svg>
-        {spots.map(({ year, price, x, y = ground }, at) => (
+        {spots.map(({ year, price, x, y = ground }) => (
           <b
             key={year}
-            className={`${at % 2 ? "max-[25rem]:hidden" : ""} figure absolute -translate-x-1/2 -translate-y-full text-[0.9375rem] sm:text-xl`}
+            // On a narrow phone, five prices only fit with narrow letters.
+            className="figure absolute -translate-x-1/2 -translate-y-full text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"
             style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
           >
             {price}
@@ -86,11 +87,10 @@ export function PriceByYear({ models }: { models: Model[] }) {
       </div>
       <div
         aria-hidden="true"
-        className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] sm:text-sm sm:font-stretch-[100%]"
+        className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]"
       >
-        {/* A narrow phone has room for every other year. */}
-        {spots.map(({ year, ads }, at) => (
-          <p key={year} className={at % 2 ? "max-[25rem]:invisible" : ""}>
+        {spots.map(({ year, ads }) => (
+          <p key={year}>
             <b className="block text-sm font-bold sm:text-base">{year}</b>
             {ads}
           </p>
