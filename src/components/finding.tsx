@@ -167,7 +167,7 @@ export function Finding({
               />
               <span className="py-1.5 leading-tight">
                 <b className="block font-bold">{model}</b>
-                <span className="text-[0.8125rem] text-muted">{ads}</span>
+                <span className="block text-[0.8125rem] text-muted max-[24rem]:w-min">{ads}</span>
               </span>
               <span className="chart-plot">
                 <span className="chart-us" />

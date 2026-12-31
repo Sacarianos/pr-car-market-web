@@ -121,7 +121,7 @@
     align-items: center;
     height: 100%;
     padding: 0 0 0.1em 0.16em;
-    font-size: min(1em, 100cqi / (var(--letters) * 0.5 + 0.9));
+    font-size: min(1em, 100cqi / (var(--letters) * 0.54 + 0.8));
   }
   .field-arrow {
     position: absolute;
@@ -150,12 +150,46 @@
     outline-offset: 3px;
   }
 
-  /* From the search down to the rest of the page. */
+  /* From the search down to every part of the page. On a phone it has two lanes. */
   .road {
-    height: 2.75rem;
     background:
       repeating-linear-gradient(90deg, var(--color-paper) 0 2.5rem, transparent 0 5rem) center /
       100% 4px no-repeat var(--color-ink);
+  }
+  .road a {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.3em;
+  }
+  .road a:hover {
+    text-decoration-color: currentColor;
+  }
+  /* On a computer it is one lane, and each name interrupts the line. */
+  @media (width >= 40rem) {
+    .road {
+      background: var(--color-ink);
+    }
+    .road a {
+      min-height: 3.25rem;
+    }
+    .road li:not(:last-child) {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 1.5rem;
+      &::after {
+        flex: 1;
+        height: 4px;
+        /* "round" fits a whole number of dashes. */
+        background:
+          linear-gradient(90deg, transparent 20%, var(--color-paper) 20% 80%, transparent 80%) 0 /
+          4rem 4px round;
+        content: "";
+      }
+    }
   }
 
   /* The windows of the cars are the color of the page behind them, so they need to know it. */
@@ -190,7 +224,7 @@
   }
 
   .lane b {
-    text-decoration: underline 2px var(--color-more);
+    text-decoration: underline 2px color-mix(in srgb, var(--color-paper) 55%, transparent);
     text-underline-offset: 0.25em;
   }
   .lane:hover {

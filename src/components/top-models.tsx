@@ -1,4 +1,4 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { models, updated, type Year } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { slugOf } from "@/lib/slug";
@@ -27,8 +27,10 @@ export function TopModels() {
   const [{ model: first, body, ads: most }] = top;
   const longest = lengthOf(most);
   return (
-    <section className="gutter on-ink bg-ink py-16 text-paper lg:py-24">
-      <h2 className="title">{t("title", { model: first, body })}</h2>
+    <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
+      <h2 id={`top-${useLocale()}`} className="title">
+        {t("title", { model: first, body })}
+      </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, date: day(updated.here, "long") })}
       </p>

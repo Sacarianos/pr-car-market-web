@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { adsByTown, allAds, comparisons, models, mostAds, previews } from "@/data/sample";
+import {
+  adsByTown,
+  allAds,
+  comparisons,
+  models,
+  mostAds,
+  placeByTown,
+  previews,
+} from "@/data/sample";
 import { towns } from "@/data/towns";
 
 test("the made-up numbers agree with each other and follow the rules", () => {
@@ -69,6 +77,10 @@ test("every town on the map has its ads, and they add up", () => {
   expect(mostAds.towns).toEqual(most.slice(0, 2));
   const together = sum(mostAds.towns.map((town) => adsByTown[town]));
   expect(mostAds.share).toBe(Math.round((together / allAds) * 100));
+  for (const [town, ads] of Object.entries(adsByTown))
+    expect(placeByTown[town], town).toBe(
+      1 + Object.values(adsByTown).filter((other) => other > ads).length,
+    );
 });
 
 test("a seller's typical price could be the middle one of the ads in the picture", () => {

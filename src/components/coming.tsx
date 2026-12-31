@@ -2,7 +2,10 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { models, previews, updated } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { slugOf } from "@/lib/slug";
+import { startYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
+import { SendShown } from "./send-shown";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
 const OTHERS = ["trend", "method", "about"] as const;
@@ -98,7 +101,7 @@ function OneCar({ className }: { className: string }) {
 function Deal({ price, low, high }: { price: number; low: number; high: number }) {
   const t = useTranslations("Next");
   const { dollars } = useFormats();
-  const [width, height, car] = [420, 118, 3.4];
+  const [width, height, car] = [340, 104, 2.9];
   // From half a car before the cheap one, to the end of the usual price.
   const half = (MINI.car * car) / 2;
   const placeOf = (amount: number) =>
@@ -116,7 +119,7 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
         x={(from + to) / 2}
         y={height / 2 + 6}
         textAnchor="middle"
-        className="text-lg font-bold"
+        className="text-[18px] font-bold"
       >
         {t("usual")}
       </text>
@@ -124,7 +127,7 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
         <g transform={`translate(0 ${height - 11.5 * car}) scale(${car})`}>
           <MiniCar body="car" x={0} y={0} />
         </g>
-        <text y={height - 12 * car - 8} className="fill-less text-[32px] font-extrabold">
+        <text y={height - 12 * car - 8} className="fill-less text-[30px] font-extrabold">
           {dollars(price)}
         </text>
       </g>
@@ -135,7 +138,7 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
           x={placeOf(amount)}
           y={height + 21}
           textAnchor="middle"
-          className="text-base font-bold"
+          className="text-[17px] font-bold"
         >
           {dollars(amount)}
         </text>
@@ -147,6 +150,7 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
 /** A picture and two lines. The first one takes a whole row on a computer. */
 function Preview({
   title,
+  soon,
   about,
   car,
   usual,
@@ -155,6 +159,8 @@ function Preview({
   children,
 }: {
   title: string;
+  /** "Pronto" */
+  soon: string;
   about: string;
   /** The car in the picture: "Coquí 2021" */
   car?: string;
@@ -167,7 +173,7 @@ function Preview({
 }) {
   return (
     <li
-      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[min(6.5rem,28vw)_minmax(0,1fr)] items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-12" : ""}`}
+      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[6.5rem_minmax(0,1fr)] max-[22rem]:grid-cols-1 items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-12" : ""}`}
     >
       {short && (
         <div className="sm:hidden" aria-hidden="true">
@@ -187,7 +193,10 @@ function Preview({
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title}
+          {title}{" "}
+          <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs font-bold font-stretch-[100%]">
+            {soon}
+          </span>
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
       </div>
@@ -200,6 +209,8 @@ export function Coming() {
   const t = useTranslations("Next");
   const { dollars, day } = useFormats();
   const { deal, check, budget, helper } = previews;
+  const locale = useLocale();
+  const search = useTranslations("Search");
   const carOf = ({ model, year }: { model: string; year: number }) =>
     t("oneCar", { model, year: String(year) });
   /** The same numbers as in the search. */
@@ -215,12 +226,15 @@ export function Coming() {
   const suggested = foundOf(helper);
   const perMonth = t("budgetCar", { amount: dollars(budget.car) });
   return (
-    <section className="gutter on-ink bg-ink py-16 text-paper lg:py-24">
-      <h2 className="title">{t("title")}</h2>
+    <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
+      <h2 id={`next-${locale}`} className="title">
+        {t("title")}
+      </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
         <Preview
           title={t("car")}
+          soon={t("soon")}
           about={t("carAbout")}
           car={t("carByYear", { model: models[0].model })}
           wide
@@ -229,6 +243,7 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("check")}
+          soon={t("soon")}
           about={t("checkAbout")}
           car={carOf(check)}
           usual={usualOf(check)}
@@ -244,13 +259,15 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("deals")}
+          soon={t("soon")}
           about={t("dealsAbout")}
           car={carOf(deal)}
           usual={usualOf(deal)}
           short={
-            <div className="text-less">
-              <p className="figure text-[min(1.75rem,7.5vw)]">{dollars(deal.price)}</p>
-              <OneCar className="mt-1 w-full border-ink border-b-2" />
+            <div>
+              <p className="text-xs font-bold">{carOf(deal)}</p>
+              <p className="figure text-[1.75rem] text-less">{dollars(deal.price)}</p>
+              <OneCar className="mt-1 w-full max-w-28 text-less border-ink border-b-2" />
             </div>
           }
         >
@@ -258,8 +275,16 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("budget")}
+          soon={t("soon")}
           about={t("budgetAbout")}
-          short={<p className="figure text-[min(1.75rem,7.5vw)]">{perMonth}</p>}
+          short={
+            <>
+              <p className="figure text-[1.75rem]">{perMonth}</p>
+              <p className="mt-1 text-xs leading-tight">
+                {t("budgetShort", { amount: dollars(budget.pay) })}
+              </p>
+            </>
+          }
         >
           <p className="figure text-[min(2.75rem,11vw)] xl:text-7xl">{perMonth}</p>
           <p className="mt-1 lg:text-lg">
@@ -285,9 +310,10 @@ export function Coming() {
         </Preview>
         <Preview
           title={t("helper")}
+          soon={t("soon")}
           about={t("helperAbout")}
           short={
-            <div className="grid gap-1.5 text-[min(0.8125rem,3.4vw)] leading-tight">
+            <div className="grid gap-1.5 text-[0.8125rem] leading-tight">
               <span className="ml-auto bg-ink px-2 py-1.5 text-paper">{t("helperShort")}</span>
               <span className="mr-auto bg-white px-2 py-1.5">{carOf(helper)}</span>
             </div>
@@ -319,14 +345,29 @@ export function Coming() {
           </li>
         ))}
       </ul>
-      <a href={`#model-${useLocale()}`} className="title mt-16 inline-block lg:mt-24">
-        <span className="underline decoration-[0.09em] decoration-more underline-offset-[0.12em]">
-          {t("again")}
-        </span>{" "}
-        <svg viewBox="0 0 20 24" aria-hidden="true" className="inline-block h-[0.6em]">
-          <path d="M10 22V4M2 11l8-8 8 8" fill="none" stroke="currentColor" strokeWidth="4" />
-        </svg>
-      </a>
+      <div className="title mt-14 flex flex-wrap items-baseline gap-x-16 gap-y-6 lg:mt-24">
+        <a href={`#model-${locale}`}>
+          <span className="underline decoration-[0.05em] underline-offset-[0.2em]">
+            {t("again")}
+          </span>{" "}
+          <svg viewBox="0 0 20 24" aria-hidden="true" className="inline-block h-[0.6em]">
+            <path d="M10 22V4M2 11l8-8 8 8" fill="none" stroke="currentColor" strokeWidth="4" />
+          </svg>
+        </a>
+        <SendShown
+          start={`${slugOf(models[0].model)}-${models[0].years[startYear].year}`}
+          names={Object.fromEntries(
+            models.flatMap(({ model, body, years }) =>
+              years.map(({ year }) => [
+                `${slugOf(model)}-${year}`,
+                t("send", { body, model, year: String(year) }),
+              ]),
+            ),
+          )}
+          texts={{ copied: search("copied"), copyHere: search("copyHere") }}
+          className=""
+        />
+      </div>
     </section>
   );
 }

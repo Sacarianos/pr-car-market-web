@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Coming } from "@/components/coming";
@@ -19,12 +21,10 @@ import {
 } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { slugOf } from "@/lib/slug";
+import { startYear } from "@/lib/start";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.5, wide: 17.5 };
-
-/** The search starts with the most listed model, and with its third year: 2021. */
-const START_YEAR = 2;
 
 function TheFinding() {
   const t = useTranslations("Gap");
@@ -156,7 +156,7 @@ function TheSearch() {
   return (
     <Search
       models={[write(first), ...others.map(write)]}
-      start={{ model: start, year: START_YEAR }}
+      start={{ model: start, year: startYear }}
       yearFirst={useLocale() === "en"}
       texts={{
         after: t("after"),
@@ -170,10 +170,33 @@ function TheSearch() {
         owners: t("owners"),
         copy: t("copy"),
         copied: t("copied"),
+        copyHere: t("copyHere"),
         about: t("about", { ads: number(allAds), date }),
       }}
     />
   );
+}
+
+/** The road under the search leads to every part of the page. */
+function Road() {
+  const t = useTranslations("Road");
+  const locale = useLocale();
+  return (
+    <nav aria-label={t("label")} className="gutter road on-ink text-paper">
+      <ul className="grid grid-cols-2 gap-x-6 sm:flex">
+        {(["finding", "top", "towns", "next"] as const).map((part) => (
+          <li key={part}>
+            <a href={`#${part}-${locale}`}>{t(part)}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Site");
+  return { title: t("home") };
 }
 
 export default function Home() {
@@ -181,19 +204,19 @@ export default function Home() {
   return (
     <>
       {/* It stays on top while you scroll, so every screenshot of this page has it. */}
-      <p className="gutter sticky top-0 z-20 flex min-h-10 flex-wrap items-center gap-x-2 bg-ink py-1 text-paper max-[24rem]:text-[0.8125rem]">
+      <p className="gutter sticky top-0 z-20 border-[#7f8ca3] border-b flex min-h-10 flex-wrap items-center gap-x-2 bg-ink py-1 text-paper max-[24rem]:text-[0.8125rem]">
         <b className="font-bold">{sample("notice")}</b>
         <span className="max-sm:hidden">{sample("more")}</span>
       </p>
       <MiniCarDrawings />
       <ShownCar>
         <TheSearch />
-        <div className="road" />
+        <Road />
         <TheFinding />
         <TopModels />
+        <TownMap />
+        <Coming />
       </ShownCar>
-      <TownMap />
-      <Coming />
     </>
   );
 }

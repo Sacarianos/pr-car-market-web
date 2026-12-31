@@ -8,3 +8,10 @@ export function remember(name: "carro" | "pueblo", value: string) {
 
 export const remembered = (name: "carro" | "pueblo") =>
   new URLSearchParams(window.location.search).get(name);
+
+/** This page with a car in it, as "reinita-2021". */
+export function addressOf(car: string) {
+  const address = new URL(window.location.pathname, window.location.origin);
+  address.searchParams.set("carro", car);
+  return address.href;
+}

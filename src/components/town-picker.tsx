@@ -6,7 +6,14 @@ import { slugOf } from "@/lib/slug";
 import { Field } from "./field";
 
 /** A town by its place in the list, and its middle on the map. */
-type Town = { name: string; ads: string; x: number; y: number };
+type Town = {
+  name: string;
+  ads: string;
+  /** "Número 10 de 78 pueblos" */
+  place: string;
+  x: number;
+  y: number;
+};
 
 /** Any town, by its name or on the map. The map itself is drawn on the server. */
 export function TownPicker({
@@ -100,9 +107,12 @@ export function TownPicker({
             onPick={pick}
           />
         </div>
-        <p className="figure mt-3 text-3xl" aria-live="polite" data-testid="town-ads">
-          {towns[picked].ads}
-        </p>
+        <div aria-live="polite" aria-atomic="true" className="mt-3">
+          <p className="figure text-3xl" data-testid="town-ads">
+            {towns[picked].ads}
+          </p>
+          <p className="mt-1.5">{towns[picked].place}</p>
+        </div>
         {children}
       </div>
     </div>

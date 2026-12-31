@@ -3,9 +3,9 @@
 import { useLocale } from "next-intl";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { remembered } from "@/lib/address";
-import { CopyLink } from "./copy-link";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
+import { SendCar } from "./send-car";
 import { useShownCar } from "./shown-car";
 import type { Body } from "./stretch-car";
 
@@ -53,7 +53,8 @@ type Texts = Record<
   | "owners"
   | "about"
   | "copy"
-  | "copied",
+  | "copied"
+  | "copyHere",
   string
 >;
 
@@ -116,7 +117,7 @@ function Lot({
             {year.price?.edges.map((amount, edge) => (
               <span
                 key={EDGES[edge]}
-                className={`absolute -translate-x-1/2 ${edge === 1 || edge === 2 ? "font-bold" : ""}`}
+                className={`absolute -translate-x-1/2 before:-top-1.5 before:absolute before:left-1/2 before:h-1.5 before:border-ink before:border-l-2 ${edge === 1 || edge === 2 ? "font-bold" : ""}`}
                 style={{ left: `${(EDGES[edge] / (3 * THIRD)) * 100}%` }}
               >
                 {amount}
@@ -232,12 +233,11 @@ export function Search({
       </div>
 
       <div data-testid="answer" className="relative">
-        <CopyLink
-          car={`${model.slug}-${year.year}`}
-          copy={texts.copy}
-          copied={texts.copied}
-          className="-top-2.5 absolute right-0"
-        />
+        <div className="-top-2.5 absolute right-0">
+          <SendCar car={`${model.slug}-${year.year}`} texts={texts} className="text-right">
+            {texts.copy}
+          </SendCar>
+        </div>
         <div aria-live={from === "search" ? "polite" : "off"} aria-atomic="true">
           <p className="font-bold">{year.title}</p>
           <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">

@@ -324,6 +324,7 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await expect(list.locator("option")).toHaveCount(78);
   await list.selectOption("Mayagüez");
   await expect(page.getByTestId("town-ads")).toHaveText("300 anuncios");
+  await expect(towns).toContainText("Número 11 de 78 pueblos");
   const ponce = towns
     .locator("[data-town]")
     .nth(
@@ -384,11 +385,62 @@ test("a most listed car leads to its price", async ({ page }) => {
 test("the copied link opens the same car", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
+  await page.getByLabel("Modelo").selectOption("Yagrumo");
+  await expect(page.getByRole("link", { name: "con Estados Unidos" })).toContainText(/la del 2019/);
+  await page.getByLabel("Año").selectOption("2019");
+  await expect(page.getByRole("link", { name: "Compárala con Estados Unidos" })).toBeVisible();
   await page.getByLabel("Modelo").selectOption("Reinita");
   await page.getByRole("button", { name: "Copiar enlace" }).click();
   await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
   await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+});
+
+test("a browser that doesn't let the page copy shows the address", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Copiar enlace" }).click();
+  const address = page.getByLabel("Cópialo de aquí");
+  await expect(address).toHaveValue(/\/\?carro=coqui-2021$/);
+  await expect(address).toBeFocused();
+  await expect(page.getByRole("button", { name: "Copiado" })).toHaveCount(0);
+});
+
+test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    navigator.share = async (sent) => {
+      document.title = sent?.url ?? "";
+    };
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          document.title = `copied ${text}`;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel("Modelo").selectOption("Ceiba");
+  await page.getByRole("button", { name: "Envía la Ceiba 2021" }).click();
+  await expect(page).toHaveTitle(
+    isMobile ? /^http.*\/\?carro=ceiba-2021$/ : /^copied http.*\/\?carro=ceiba-2021$/,
+  );
+});
+
+test("the road leads to every part of the page", async ({ page }) => {
+  await page.goto("/en");
+  const road = page.getByRole("navigation", { name: "On this page" });
+  for (const [link, title] of [
+    ["Here and there", /^A 2021 Coquí runs/],
+    ["Most listed", "The Coquí is the most listed."],
+    ["By town", /of the ads are in San Juan/],
+    ["Coming up", "More on the way"],
+  ] as const) {
+    await road.getByRole("link", { name: link }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeInViewport({ ratio: 1 });
+  }
 });
 
 // The sizes of real phones, a tablet, and two computers.
@@ -508,7 +560,7 @@ test("nothing is cut off with large letters", async ({ page }) => {
 test("the chart works with only a keyboard", async ({ page }) => {
   await page.goto("/en");
   const first = page.getByRole("radio", { name: /^Coquí/ });
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 20; i++) {
     if (await first.evaluate((radio) => radio === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
