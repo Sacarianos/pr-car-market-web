@@ -28,8 +28,11 @@ test("the Auto.dev badge follows its rules", async ({ page }) => {
       );
       const screens = (box.y + box.height) / (page.viewportSize()?.height ?? 0);
       expect(screens, "seen at the top of the page, not in the footer").toBeLessThan(1.25);
-      const below = box.y - (price.y + price.height);
-      expect(Math.max(below, 0), "right after the US price").toBeLessThanOrEqual(40);
+      // Beside the US price on a computer, and right under it on a phone.
+      const beside = box.y < price.y + price.height && box.y + box.height > price.y;
+      const gap = beside ? box.x - (price.x + price.width) : box.y - (price.y + price.height);
+      expect(gap, "right after the US price").toBeGreaterThanOrEqual(0);
+      expect(gap, "right after the US price").toBeLessThanOrEqual(40);
 
       // Nothing else may touch the empty space around it: half its height on every side.
       const crowding = await badge.evaluate((image) => {
@@ -82,6 +85,38 @@ test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
   await expect(page.getByTestId("here-price")).toBeInViewport({ ratio: 1 });
   if (isMobile)
     await expect(page.getByText("Reinita 2021 con 40,000 millas")).toBeInViewport({ ratio: 1 });
+});
+
+test("a car picked before the page finishes loading is the one it shows", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const reinita = page.getByRole("radio", { name: /^Reinita/ });
+  await reinita.check({ force: true });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Coquí");
+  release();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Reinita");
+  await expect(reinita).toBeChecked();
+});
+
+test("nothing is cut off with large letters", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of HOMES) {
+      await page.goto(path);
+      await page.addStyleTag({ content: "html { font-size: 24px }" });
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `${path}, ${width}: pixels wider than the screen`).toBeLessThanOrEqual(0);
+    }
+  }
 });
 
 test("the chart works with only a keyboard", async ({ page }) => {

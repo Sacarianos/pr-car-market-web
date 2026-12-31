@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { type Body, StretchCar } from "./stretch-car";
 
 /** One car with every text already written, so the browser gets no translations. */
@@ -36,9 +36,9 @@ const colorOf = (gap: number) => (gap > 0 ? "bg-more" : gap < 0 ? "bg-less" : "b
 
 function Price({ amount, who, from }: { amount: string; who: string; from: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-x-3">
       <p className="figure text-[2.5rem] sm:text-5xl">{amount}</p>
-      <p className="text-sm leading-tight">
+      <p className="grow basis-32 text-sm leading-tight">
         <b className="block font-bold">{who}</b>
         {from}
       </p>
@@ -59,6 +59,13 @@ export function Finding({
   badge: ReactNode;
 }) {
   const [picked, pick] = useState(0);
+  const chart = useRef<HTMLFieldSetElement>(null);
+  // The chart can be tapped before this code arrives. Then show the car that is already picked.
+  useEffect(() => {
+    const radios = chart.current?.querySelectorAll<HTMLInputElement>("input[type=radio]");
+    const already = [...(radios ?? [])].findIndex(({ checked }) => checked);
+    if (already > 0) pick(already);
+  }, []);
   const car = cars[picked];
   const gaps = cars.map(({ gap }) => gap);
   const [lowest, highest] = [Math.min(0, ...gaps), Math.max(0, ...gaps)];
@@ -105,6 +112,7 @@ export function Finding({
         </div>
 
         <fieldset
+          ref={chart}
           aria-describedby="chart-help"
           className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
           style={{ "--us": `${place(0)}%` } as CSSProperties}

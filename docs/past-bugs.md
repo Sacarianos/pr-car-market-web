@@ -25,3 +25,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   every width. (#23)
 - On tablets, the car that stays on top covered the row a keyboard was on. Test anything that sticks
   to the screen at tablet sizes too. (#23)
+- A car tapped before the page finished loading stayed picked while the headline showed another one.
+  Test what a visitor can touch before the code arrives. (#23)

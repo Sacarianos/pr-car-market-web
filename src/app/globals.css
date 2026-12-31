@@ -144,10 +144,10 @@
     background: white;
     box-shadow: inset 4px 0 var(--color-ink);
   }
-  /* The room at both ends is for the numbers. */
+  /* The room at both ends is for the numbers. "vw" keeps them on a small screen with large letters. */
   .chart-plot {
     position: relative;
-    margin-inline: 3.25rem 3.75rem;
+    margin-inline: min(3.25rem, 16.5vw) min(3.75rem, 19vw);
   }
   .chart-us {
     position: absolute;
@@ -176,7 +176,7 @@
     position: absolute;
     top: 50%;
     padding-left: 1rem;
-    font-size: 1.25rem;
+    font-size: min(1.25rem, 6.3vw);
     font-stretch: 78%;
     font-variant-numeric: tabular-nums;
     font-weight: 800;
@@ -191,7 +191,8 @@
     position: absolute;
     bottom: 0.25rem;
     left: var(--us);
-    padding-inline: 0.5rem;
+    padding-inline: min(0.5rem, 2vw);
+    font-size: min(0.875rem, 4vw);
     white-space: nowrap;
   }
   .chart-cheaper {
