@@ -33,11 +33,16 @@ export function VersusUs({ make, model, body, gap, example, ads }: Comparison) {
       </div>
       <div>
         <p className="mb-2 font-semibold">
-          {car("version", { model: name, year, version: example.version })}
+          {car("version", {
+            model: name,
+            year,
+            version: example.version,
+            miles: number(example.miles),
+          })}
         </p>
         <Price
           amount={dollars(example.here)}
-          who={t("here", { miles: number(example.miles) })}
+          who={car("here")}
           from={t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") })}
         />
         <p className="sr-only">{t("apart", { direction, amount: dollars(example.apart) })}</p>
@@ -62,7 +67,7 @@ export function VersusUs({ make, model, body, gap, example, ads }: Comparison) {
             <AutoDevBadge />
           </div>
         </div>
-        <div className="us-car">
+        <div className="mt-1">
           <div className="border-current border-b-4 text-[#7f8ca3]">
             <StretchCar body={body} gap={0} longest={gap} />
           </div>

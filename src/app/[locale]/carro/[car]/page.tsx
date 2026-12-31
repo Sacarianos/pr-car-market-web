@@ -4,12 +4,10 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { CarValue, type Pick, type Price } from "@/components/car-value";
-import { MINI, MiniCar } from "@/components/mini-car";
 import { SampleNotice } from "@/components/sample-notice";
 import { VersusUs } from "@/components/versus-us";
 import { comparisons, type Model, models, updated } from "@/data/sample";
 import { MILES, pricesByModel, type YearPrices } from "@/data/sample-prices";
-import { Link } from "@/i18n/navigation";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -70,6 +68,7 @@ function closestTo(years: YearPrices[], picked: Pick): Pick | undefined {
 
 function TheValue({ make, model, body }: Model) {
   const t = useTranslations("Car");
+  const next = useTranslations("Next");
   const { number, dollars, day } = useFormats();
   const name = nameOf({ make, model });
   const date = day(updated.here, "medium");
@@ -81,6 +80,7 @@ function TheValue({ make, model, body }: Model) {
     short: number(amount),
     text: t("withMiles", { miles: number(amount) }),
     byYear: t("byYear", { miles: number(amount) }),
+    others: t("othersAbout", { miles: number(amount), date }),
   }));
 
   const write = (one: YearPrices, index: number) => {
@@ -127,6 +127,8 @@ function TheValue({ make, model, body }: Model) {
       byMiles: t("byMiles", { model: name, year: String(year) }),
       worth: prices
         ? t("worth", {
+            body,
+            year: String(year),
             amount: dollars(prices.drop),
             from: number(priced[0]),
             to: number(priced[priced.length - 1]),
@@ -140,6 +142,24 @@ function TheValue({ make, model, body }: Model) {
   };
   const [first, ...others] = years;
   const startYear = startOf(name);
+  // The same kind of car goes first.
+  const cars = models
+    .filter((other) => nameOf(other) !== name)
+    .sort((a, b) => Number(b.body === body) - Number(a.body === body))
+    .map((other) => {
+      const slug = slugOf(nameOf(other));
+      const year = pricesByModel[slug][startOf(nameOf(other))];
+      return {
+        slug,
+        body: other.body,
+        name: t("car", { model: nameOf(other), year: String(year.year) }),
+        ads: t("ads", { ads: year.similar }),
+        prices: everyMiles.map((_, at) => {
+          const price = priceAt(year, at);
+          return price ? dollars(price.middle) : t("noPrice");
+        }),
+      };
+    });
 
   return (
     <CarValue
@@ -157,68 +177,10 @@ function TheValue({ make, model, body }: Model) {
         similar: t("similar", { date: day(updated.here, "long") }),
         otherYear: t("otherYear", { body, year: String(years[startYear].year) }),
       }}
+      others={{ title: t("others"), search: next("again"), cars }}
     >
       {comparison && <VersusUs {...comparison} />}
     </CarValue>
-  );
-}
-
-/** The way to every other car. The same kind goes first. */
-function OtherCars({ than }: { than: Model }) {
-  const t = useTranslations("Car");
-  const { number, dollars, day } = useFormats();
-  const others = models
-    .filter((other) => nameOf(other) !== nameOf(than))
-    .sort((a, b) => Number(b.body === than.body) - Number(a.body === than.body));
-  return (
-    <section className="gutter on-ink bg-ink py-14 text-paper lg:py-20">
-      <h2 className="title">{t("others")}</h2>
-      <p className="mt-4 leading-snug lg:text-lg">
-        {t("othersAbout", {
-          miles: number(everyMiles[START]),
-          date: day(updated.here, "medium"),
-        })}
-      </p>
-      <ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
-        {others.map((other) => {
-          const name = nameOf(other);
-          const year = pricesByModel[slugOf(name)][startOf(name)];
-          const price = priceAt(year, START);
-          return (
-            <li key={name}>
-              <Link
-                href={{ pathname: "/carro/[car]", params: { car: slugOf(name) } }}
-                className="other-car"
-              >
-                <svg
-                  viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
-                  className="mini-on-ink h-[22px] shrink-0"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <MiniCar body={other.body} x={0} y={0} />
-                </svg>
-                <span className="min-w-0 leading-tight wrap-anywhere">
-                  <b className="block font-bold">
-                    {t("car", { model: name, year: String(year.year) })}
-                  </b>
-                  <span className="figure mr-2 text-2xl">
-                    {price ? dollars(price.middle) : t("noPrice")}
-                  </span>
-                  <span className="text-sm">{t("ads", { ads: year.similar })}</span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <Link
-        href="/"
-        className="mt-8 inline-flex min-h-12 items-center bg-paper px-5 py-3 font-bold text-ink hover:bg-white"
-      >
-        {useTranslations("Next")("again")}
-      </Link>
-    </section>
   );
 }
 
@@ -229,7 +191,6 @@ export default async function CarPage({ params }: PageProps<"/[locale]/carro/[ca
     <div className={`${paint.variable} ${glass.variable}`}>
       <SampleNotice />
       <TheValue {...model} />
-      <OtherCars than={model} />
     </div>
   );
 }

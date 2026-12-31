@@ -23,15 +23,19 @@ export function PriceByYear({
   body,
   years,
   picked,
+  highest = Math.max(...years.map(({ amount = 0 }) => amount)),
+  tallest = 108,
   onPick,
 }: PricesByYear & {
   /** The year that stands out. Without one, they all look the same. */
   picked?: number;
+  /** The price of the tallest pillar, and how tall it is. A year is 100 wide. */
+  highest?: number;
+  tallest?: number;
   /** With this, a tap on the picture picks a year, by its place. */
   onPick?: (index: number) => void;
 }) {
-  const highest = Math.max(...years.map(({ amount = 0 }) => amount));
-  const [step, flat, ground, tallest] = [100, 58, 160, 108];
+  const [step, flat, ground] = [100, 58, tallest + 52];
   const [width, size] = [step * years.length, 1.8];
   const spots = years.map(({ amount, ...rest }, at) => ({
     ...rest,
@@ -76,7 +80,7 @@ export function PriceByYear({
             <g key={year} className={faded(year)}>
               <path
                 d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
-                className="fill-[#7f8ca3]"
+                className={year === picked ? "pillar-picked" : "fill-[#7f8ca3]"}
               />
               <g
                 transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
@@ -107,7 +111,7 @@ export function PriceByYear({
       </div>
       <div
         aria-hidden="true"
-        className="grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]"
+        className="grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center lg:min-h-[4.25rem] text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]"
       >
         {spots.map(({ year, ads }) => (
           <p key={year}>

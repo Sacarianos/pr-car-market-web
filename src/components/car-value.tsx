@@ -4,8 +4,9 @@ import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
+import { OtherCars, type Others } from "./other-cars";
 import { PriceByYear } from "./price-by-year";
-import { type Road, RoadOfPrices } from "./road-of-prices";
+import { type Road, RoadOfPrices, tallestOf } from "./road-of-prices";
 import type { Body } from "./stretch-car";
 import { Windshield } from "./windshield";
 
@@ -61,6 +62,8 @@ type Miles = {
   text: string;
   /** "Por año, con 50,000 millas" */
   byYear: string;
+  /** "Con 50,000 millas. Al 28 dic 2026." */
+  others: string;
 };
 
 type Texts = Record<
@@ -76,6 +79,7 @@ export function CarValue({
   years,
   start,
   texts,
+  others,
   children,
 }: {
   body: Body;
@@ -84,6 +88,7 @@ export function CarValue({
   years: [Year, ...Year[]];
   start: Pick;
   texts: Texts;
+  others: Others;
   /** The comparison with the US. It is about one year only. */
   children: ReactNode;
 }) {
@@ -165,7 +170,8 @@ export function CarValue({
         <Windshield body={body}>
           <div aria-live="polite" aria-atomic="true" className="contents">
             <p className="leading-snug">
-              <b className="font-bold">{year.name}</b>, {miles[at].text}
+              <b className="font-bold">{year.name}</b>,{" "}
+              <span className="inline-block">{miles[at].text}</span>
             </p>
             {isPrice(found) ? (
               <>
@@ -267,7 +273,7 @@ export function CarValue({
       <section className="gutter py-14 lg:py-24">
         <h2 className="title max-w-[16em]">{year.worth}</h2>
         <p className="mt-4 leading-snug lg:text-lg">{texts.tap}</p>
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-2">
           <RoadOfPrices
             title={year.byMiles}
             body={body}
@@ -282,6 +288,8 @@ export function CarValue({
             title={miles[at].byYear}
             body={body}
             picked={year.year}
+            highest={highest}
+            tallest={tallestOf(100 * years.length, miles.length)}
             onPick={(index) => pick({ year: years.length - 1 - index })}
             years={years
               .map((other) => {
@@ -301,10 +309,12 @@ export function CarValue({
 
       <section className="gutter here-or-there py-14 lg:py-24">
         {year.notCompared && (
-          <p className="mb-5 leading-snug font-bold lg:text-lg">{year.notCompared}</p>
+          <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{year.notCompared}</p>
         )}
         {children}
       </section>
+
+      <OtherCars {...others} at={at} moved={at !== start.at} miles={miles[at]} />
     </>
   );
 }

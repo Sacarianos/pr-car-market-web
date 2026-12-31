@@ -275,9 +275,9 @@
     width: var(--car);
     height: 2.75rem;
   }
-  .slider:has(:focus-visible) {
+  .slider:has(:focus-visible) .slider-car {
     outline: 3px solid var(--color-paper);
-    outline-offset: 5px;
+    outline-offset: 3px;
   }
 
   /* From the search down to every part of the page. On a phone it has two lanes. */

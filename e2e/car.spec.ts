@@ -67,6 +67,8 @@ test("miles that no similar ad has get no price either", async ({ page }) => {
   await page.goto(`${COQUI[0]}?anio=2023&millas=150000`);
   await expect(glass(page)).toContainText("Ningún anuncio parecido pasa de 88,000 millas");
   await expect(glass(page)).not.toContainText("$");
+  // The road ends at its last price, and the chosen miles say that there is none.
+  await expect(page.getByTestId("prices")).toHaveText("$27,700$22,000Sin precio");
   await glass(page).getByRole("button", { name: "Ver con 80,000 millas" }).click();
   await expect(painted(page)).toHaveText("$22,000");
   await expect(miles(page)).toBeFocused();
@@ -244,6 +246,59 @@ test("the searched car on Home leads to its page, with its year", async ({ page 
   await page.goBack();
   await expect(page).toHaveURL(/\?carro=yunque-reinita-2020$/);
   await expect(page.getByTestId("answer")).toContainText("$10,500 a $11,900");
+});
+
+test("the US car stays while any of it is on the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto(COQUI[0]);
+  const car = page.locator(".car-scene").last();
+  for (const top of [600, 300, 100, 0, -80]) {
+    await car.evaluate(
+      (drawing, wanted) => window.scrollBy(0, drawing.getBoundingClientRect().top - wanted),
+      top,
+    );
+    const seen = await car.evaluate((drawing) => {
+      let opacity = 1;
+      for (let part: Element | null = drawing; part; part = part.parentElement)
+        opacity *= Number(getComputedStyle(part).opacity);
+      return opacity;
+    });
+    expect(seen, `${top} pixels from the top`).toBe(1);
+  }
+});
+
+test("the chosen miles stay for the other cars", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  const ceiba = page.getByRole("link", { name: /Cordillera Ceiba/ });
+  await expect(ceiba).toHaveAccessibleName(/^Cordillera Ceiba 2022 \$27,100 ?, 39 anuncios$/);
+  await miles(page).fill("70000");
+  await expect(ceiba).not.toContainText("$27,100");
+  await expect(ceiba).toContainText("$");
+  await miles(page).fill("150000");
+  await expect(ceiba).toContainText("Sin precio");
+  await miles(page).fill("60000");
+  const price = (await ceiba.innerText()).match(/\$[\d,]+/)?.[0] ?? "";
+  await ceiba.click();
+  await expect(page).toHaveURL(/cordillera-ceiba\?millas=60000/);
+  await expect(painted(page)).toHaveText(price);
+});
+
+test("on a computer, the same price is as tall in both pictures", async ({ page, isMobile }) => {
+  test.skip(isMobile, "on a phone one is over the other");
+  for (const path of [COQUI[0], `${COQUI[0]}?anio=2020&millas=120000`]) {
+    await page.goto(path);
+    await expect(miles(page)).toHaveValue(path.includes("120000") ? "120000" : "50000");
+    const [first, second] = await page.evaluate(() =>
+      ["by-miles", "by-year"].map((name) => {
+        const pillar = document.querySelector(`[data-testid=${name}] .pillar-picked`);
+        if (!pillar) throw new Error(`No picked pillar in ${name}`);
+        const { top, bottom } = pillar.getBoundingClientRect();
+        return { top, bottom };
+      }),
+    );
+    expect(Math.abs(first.top - second.top), `${path}: the price`).toBeLessThan(2);
+    expect(Math.abs(first.bottom - second.bottom), `${path}: the ground`).toBeLessThan(2);
+  }
 });
 
 // The narrowest phone, a common one, a tablet, the smallest computer, and a big one.

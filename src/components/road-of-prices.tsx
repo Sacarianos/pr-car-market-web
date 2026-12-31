@@ -8,9 +8,11 @@ export type Road = (
 )[];
 
 const STEP = 40;
-const HEIGHT = 270;
-/** Room over the highest price, for its number and the car. */
-const ABOVE = 66;
+/** The pillar of the highest price. Over it there is room for its number and the car. */
+const TALLEST = 204;
+const HEIGHT = TALLEST + 66;
+/** A picture as wide as this one, with another scale, has pillars as tall when it uses this. */
+export const tallestOf = (width: number, places: number) => (TALLEST * width) / (STEP * places);
 const CAR = 2.7;
 
 /** The price goes down a road as the miles go up. Its pillars start at $0, and the car is on it. */
@@ -36,7 +38,7 @@ export function RoadOfPrices({
 }) {
   const width = STEP * miles.length;
   const placeOf = (place: number) => STEP * (place + 0.5);
-  const heightOf = (price: number) => HEIGHT - (price / highest) * (HEIGHT - ABOVE);
+  const heightOf = (price: number) => HEIGHT - (price / highest) * TALLEST;
   const spots = road.flatMap((price, place) =>
     price ? [{ ...price, place, x: placeOf(place), y: heightOf(price.middle) }] : [],
   );
@@ -57,8 +59,12 @@ export function RoadOfPrices({
       ? (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI
       : 0;
   // The two ends have their price, unless the car is there.
-  const ends = spots.length ? [first, last].filter(({ place }) => Math.abs(place - at) > 3) : [];
-  const labels = [...ends, ...(car ? [car] : [])].sort((a, b) => a.x - b.x);
+  const ends = spots.length
+    ? [first, last].filter(({ place }) => !car || Math.abs(place - at) > 3)
+    : [];
+  // Miles without a price say so, at the ground.
+  const yours = car ?? { place: at, price: texts.noPrice, x: placeOf(at), y: HEIGHT + 4 };
+  const labels = spots.length ? [...ends, yours].sort((a, b) => a.x - b.x) : [];
 
   return (
     <div data-testid="by-miles" className="flex h-full flex-col">
@@ -104,7 +110,7 @@ export function RoadOfPrices({
                   <path
                     key={place}
                     d={`M${x - 8} ${y}h16l-4 10V${HEIGHT}h-8V${y + 10}z`}
-                    className={place === at ? "" : "fill-[#7f8ca3]"}
+                    className={place === at ? "pillar-picked" : "fill-[#7f8ca3]"}
                   />
                 ))}
               <path
@@ -144,7 +150,7 @@ export function RoadOfPrices({
             return (
               <b
                 key={place}
-                className={`figure absolute -translate-y-full ${edge} ${place === at ? "yours text-[1.375rem] max-[25rem]:text-xl max-[25rem]:font-stretch-[62%] sm:text-3xl" : "text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"}`}
+                className={`figure absolute whitespace-nowrap -translate-y-full ${edge} ${place === at ? "yours text-[1.375rem] max-[25rem]:text-xl max-[25rem]:font-stretch-[62%] sm:text-3xl" : "text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"}`}
                 style={{
                   left: `${(left / width) * 100}%`,
                   top: `${((y - (place === at ? 40 : 14)) / HEIGHT) * 100}%`,
@@ -159,7 +165,7 @@ export function RoadOfPrices({
       <div
         data-testid="ticks"
         aria-hidden="true"
-        className="grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-sm leading-tight min-h-[calc(2lh+0.5rem)]"
+        className="grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-sm leading-tight lg:min-h-[4.25rem]"
       >
         {miles.map(({ amount, short }, place) => (
           <span
