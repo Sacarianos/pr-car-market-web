@@ -89,6 +89,15 @@ anything we work out from them, such as "28% más aquí."
 
 Seller names and phones never leave the laptop. A test must prove it before the first upload.
 
+The database has only the fields of
+[the approved list](https://github.com/Sacarianos/pr-car-market/blob/main/docs/public-data.md). It
+also has the single ads for the Deals page, but the website has no permission to read them until the
+owner says yes to that page.
+
+The website can only read, and the laptop can only replace numbers. A change to the tables is a new
+file in `database/`, never an edit to an old one. The database itself refuses a price from fewer than
+8 ads, half of a price, and a name with a phone or an email in it.
+
 ## About page
 
 Why it exists: car buyers in Puerto Rico have too little information. Suggestions for
