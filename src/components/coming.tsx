@@ -6,8 +6,9 @@ import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { startYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
-import { PriceByYear } from "./price-by-year";
+import { OpenCar } from "./open-car";
 import { SendShown } from "./send-shown";
+import { ShownPrices } from "./shown-prices";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
 const OTHERS = ["trend", "method", "about"] as const;
@@ -75,8 +76,8 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
   );
 }
 
-/** "Pronto": there is nothing to open yet. */
-const Soon = ({ children }: { children: ReactNode }) => (
+/** "Pronto" when there is nothing to open yet, and "Nuevo" when there is. */
+const Tag = ({ children }: { children: ReactNode }) => (
   <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs leading-none font-bold font-stretch-[100%]">
     {children}
   </span>
@@ -90,6 +91,7 @@ function Preview({
   usual,
   short,
   wide = false,
+  link,
   children,
 }: {
   title: string;
@@ -101,8 +103,11 @@ function Preview({
   /** On a phone, this small picture beside the text takes the place of the big one. */
   short?: ReactNode;
   wide?: boolean;
+  /** Leads to the page, when it exists. */
+  link?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useTranslations("Next");
   return (
     <li
       className={`bg-paper p-5 text-ink sm:p-6 ${short ? "flex flex-wrap items-center gap-5 sm:flex-col sm:flex-nowrap sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 xl:col-span-4 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12 lg:p-8" : ""}`}
@@ -126,9 +131,10 @@ function Preview({
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title} <Soon>{useTranslations("Next")("soon")}</Soon>
+          {title} <Tag>{t(link ? "new" : "soon")}</Tag>
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
+        {link}
         {short && usual && (
           <p className="mt-1.5 text-xs leading-snug sm:hidden" aria-hidden="true">
             {usual}
@@ -162,6 +168,7 @@ export function Coming() {
   };
   const usualDeal = foundOf(deal).price;
   const suggested = foundOf(helper);
+  const start = `${slugOf(nameOf(models[0]))}-${models[0].years[startYear].year}`;
   const perMonth = t("budgetCar", { amount: dollars(budget.car) });
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
@@ -170,8 +177,13 @@ export function Coming() {
       </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        <Preview title={t("car")} about={t("carAbout")} wide>
-          <PriceByYear
+        <Preview
+          title={t("car")}
+          about={t("carAbout")}
+          wide
+          link={<OpenCar start={start}>{t("open")}</OpenCar>}
+        >
+          <ShownPrices
             models={models.map((model) => ({
               slug: slugOf(nameOf(model)),
               body: model.body,
@@ -296,7 +308,7 @@ export function Coming() {
         {OTHERS.map((page) => (
           <li key={page}>
             <h3 className="font-bold">
-              {t(page)} <Soon>{t("soon")}</Soon>
+              {t(page)} <Tag>{t("soon")}</Tag>
             </h3>
             <p className="mt-0.5 leading-snug text-pretty text-paper/80">{t(`${page}About`)}</p>
           </li>
@@ -312,7 +324,7 @@ export function Coming() {
           </svg>
         </a>
         <SendShown
-          start={`${slugOf(nameOf(models[0]))}-${models[0].years[startYear].year}`}
+          start={start}
           label={t("send")}
           sent={Object.fromEntries(
             models.flatMap((model) =>

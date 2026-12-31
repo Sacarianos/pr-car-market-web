@@ -1,6 +1,7 @@
 /**
- * Made-up cars and made-up numbers, until issue #10 brings the real ones. This is the only file
- * with numbers in it. The cars have invented names so that nobody takes them for a real finding.
+ * Made-up cars and made-up numbers, until issue #10 brings the real ones. Only this file and
+ * sample-prices.ts have numbers. The cars have invented names so that nobody takes them for a real
+ * finding.
  *
  * Nothing here is worked out by the site: every number arrives finished, like the real ones will.
  */
@@ -641,6 +642,7 @@ export const models: [Model, ...Model[]] = [
         },
         lot: [0, 1, 1, 1, 2, 2, 2, 1, 2, 1, 1, 0],
       },
+      { year: 2018, ads: 4 },
     ],
   },
 ];

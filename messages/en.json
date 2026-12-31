@@ -38,7 +38,8 @@
     "middle": "Usual price",
     "above": "or more",
     "half": "Half of the {ads} ads are in this range. As of {date}.",
-    "next": "{same, select, true {Compare it with the US} other {{body, select, other {Compare the {year} with the US}}}}"
+    "next": "{same, select, true {Compare it with the US} other {{body, select, other {Compare the {year} with the US}}}}",
+    "byMiles": "By miles"
   },
   "Road": {
     "label": "On this page",
@@ -87,7 +88,7 @@
   "Next": {
     "title": "More on the way",
     "car": "Every model",
-    "carAbout": "Value by year and miles, recalls, and costs.",
+    "carAbout": "Price by year and miles, and against the US.",
     "deals": "Deals",
     "dealsAbout": "Ads priced well under similar cars.",
     "check": "Is it a good price?",
@@ -119,10 +120,38 @@
     "usual": "Usual price",
     "usualPrice": "Usual price: {low} to {high}, {ads, plural, one {# ad} other {# ads}}",
     "soon": "Soon",
+    "new": "New",
+    "open": "See its page",
     "example": "Example: {car}",
     "again": "Look up another car",
     "send": "Share this car",
     "sent": "{year} {model}: {price}, {ads, plural, one {# ad} other {# ads}}, as of {date}."
+  },
+  "Car": {
+    "title": "{body, select, other {How much is a}} {make} {model} worth?",
+    "year": "Year",
+    "miles": "Miles",
+    "withMiles": "{miles} miles",
+    "car": "{year} {model}",
+    "fair": "Fair price: {low} to {high}",
+    "half": "Half of the {ads} similar ads ask that. As of {date}.",
+    "noPrice": "No price",
+    "few": "{ads, plural, one {Only # similar ad} other {Only # similar ads}}, and it takes 8. As of {date}.",
+    "past": "No similar ad has over {miles} miles. There are {ads}, as of {date}.",
+    "under": "No similar ad has under {miles} miles. There are {ads}, as of {date}.",
+    "seeYear": "{body, select, other {See the}} {year}",
+    "seeMiles": "See it with {miles} miles",
+    "otherYear": "We don't have that year. {body, select, other {This is the}} {year}.",
+    "worth": "With more miles, it asks {amount} less.",
+    "worthNone": "Too few ads to see how it drops.",
+    "worthAbout": "{body, select, other {The}} {year}, from {from} to {to} miles. Tap the road to change the miles.",
+    "byMiles": "{year} {model}, by miles",
+    "band": "In white, half of the similar ads.",
+    "byYear": "By year, with {miles} miles",
+    "ads": "{ads, plural, one {# ad} other {# ads}}",
+    "similar": "Similar: ads for the same model, up to a year older or newer, that say their miles. We adjust each price to the year and miles you pick. These are asking prices, not sales. As of {date}.",
+    "us": "{body, select, other {The}} {year} {model} asks {direction, select, more {<more>{percent}% more</more> here} less {<less>{percent}% less</less> here} other {the same here}}.",
+    "others": "Other cars"
   },
   "Missing": {
     "title": "This page doesn't exist",

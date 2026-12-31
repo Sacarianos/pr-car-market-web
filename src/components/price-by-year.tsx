@@ -1,12 +1,8 @@
-"use client";
-
 import { MINI, MiniCar } from "./mini-car";
-import { useShownCar } from "./shown-car";
 import type { Body } from "./stretch-car";
 
 /** One model with every text already written, from the oldest year to the newest. */
-type Model = {
-  slug: string;
+export type PricesByYear = {
   body: Body;
   /** "Coquí por año: precio de dealers" */
   title: string;
@@ -20,11 +16,16 @@ type Model = {
   }[];
 };
 
-/** The dealers' price of the picked model, by year: a road on pillars that start at $0. */
-export function PriceByYear({ models }: { models: Model[] }) {
-  const { car } = useShownCar();
-  const { title, body, years } =
-    models.find(({ slug }) => slug === car?.replace(/-\d+$/, "")) ?? models[0];
+/** The price of a model by year: a road on pillars that start at $0. */
+export function PriceByYear({
+  title,
+  body,
+  years,
+  picked,
+}: PricesByYear & {
+  /** The year that stands out. Without one, they all look the same. */
+  picked?: number;
+}) {
   const highest = Math.max(...years.map(({ amount = 0 }) => amount));
   const [step, flat, ground, tallest] = [100, 58, 160, 108];
   const [width, size] = [step * years.length, 1.8];
@@ -37,9 +38,10 @@ export function PriceByYear({ models }: { models: Model[] }) {
   const priced = spots.flatMap(({ y, ...rest }) => (y ? [{ ...rest, y }] : []));
   // Flat under each car, and a ramp up to the next one.
   const road = priced.map(({ x, y }) => `${x - flat / 2} ${y}H${x + flat / 2}`).join("L");
+  const faded = (year: number) => (picked === undefined || picked === year ? "" : "text-[#66728a]");
   return (
-    <div data-testid="by-year">
-      <p className="mb-3 font-bold lg:mb-5 lg:text-lg">{title}</p>
+    <div data-testid="by-year" className="flex h-full flex-col">
+      <p className="mb-auto pb-3 font-bold lg:pb-5 lg:text-lg">{title}</p>
       <ul className="sr-only">
         {years.map(({ year, price, ads }) => (
           <li key={year}>{`${year}: ${price}, ${ads}`}</li>
@@ -53,7 +55,7 @@ export function PriceByYear({ models }: { models: Model[] }) {
           aria-hidden="true"
         >
           {priced.map(({ year, x, y }) => (
-            <g key={year}>
+            <g key={year} className={faded(year)}>
               <path
                 d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
                 className="fill-[#7f8ca3]"

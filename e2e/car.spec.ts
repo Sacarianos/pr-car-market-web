@@ -1,0 +1,285 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const COQUI = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
+const CEIBA = ["/carro/cordillera-ceiba", "/en/car/cordillera-ceiba"];
+const CARS = [
+  "yunque-coqui",
+  "cordillera-flamboyan-cross",
+  "boriken-guaraguao",
+  "caguana-pitirre",
+  "yunque-yagrumo",
+  "yunque-reinita",
+  "boriken-mucaro",
+  "cordillera-ceiba",
+];
+
+const glass = (page: Page) => page.getByTestId("windshield").filter({ visible: true });
+const painted = (page: Page) => page.getByTestId("painted").filter({ visible: true });
+// Next.js keeps the page in the other language, hidden.
+const year = (page: Page) => page.getByLabel(/^(Año|Year)$/).filter({ visible: true });
+const miles = (page: Page) => page.getByRole("slider", { name: /^(Millas|Miles)$/ });
+
+test("changing the year or the miles changes the price on the windshield", async ({ page }) => {
+  for (const path of COQUI) {
+    await page.goto(path);
+    await expect(painted(page)).toHaveText("$20,900");
+    await expect(glass(page)).toContainText("$19,500");
+    await expect(glass(page)).toContainText(/138 .*2026/);
+    await year(page).selectOption("2023");
+    await expect(painted(page)).toHaveText("$24,200");
+    await expect(glass(page)).toContainText(/2023.*50,000.*59 /);
+    await miles(page).fill("80000");
+    await expect(painted(page)).toHaveText("$22,000");
+    await expect(glass(page)).toContainText("80,000");
+    // The rest of the page is about the same car.
+    await expect(page.getByTestId("by-miles")).toContainText("$22,000");
+    await expect(page.getByTestId("by-year")).toContainText("80,000");
+    // The address has it too: it survives a reload.
+    await expect(page).toHaveURL(/\?anio=2023&millas=80000$/);
+    await page.reload();
+    await expect(painted(page)).toHaveText("$22,000");
+    await expect(miles(page)).toHaveValue("80000");
+  }
+});
+
+test("a car with too few ads says so and shows no price", async ({ page }) => {
+  for (const [path, few] of [
+    [CEIBA[0], "Solo 4 anuncios parecidos"],
+    [CEIBA[1], "Only 4 similar ads"],
+  ]) {
+    await page.goto(path);
+    await year(page).selectOption("2018");
+    await expect(glass(page)).toContainText(few);
+    await expect(glass(page)).toContainText("2026");
+    await expect(glass(page)).not.toContainText("$");
+    await expect(page.getByTestId("by-miles")).not.toContainText("$");
+    // One tap leads to the closest year that has a price.
+    await glass(page).getByRole("button").click();
+    await expect(year(page).locator("option:checked")).toHaveText("2020");
+    await expect(painted(page)).toContainText("$");
+    // The button is gone, so a keyboard goes on from the list.
+    await expect(year(page)).toBeFocused();
+  }
+});
+
+test("miles that no similar ad has get no price either", async ({ page }) => {
+  await page.goto(`${COQUI[0]}?anio=2023&millas=150000`);
+  await expect(glass(page)).toContainText("Ningún anuncio parecido pasa de 88,000 millas");
+  await expect(glass(page)).not.toContainText("$");
+  await glass(page).getByRole("button", { name: "Ver con 80,000 millas" }).click();
+  await expect(painted(page)).toHaveText("$22,000");
+  await expect(miles(page)).toBeFocused();
+});
+
+test("the language button keeps the car, its year, and its miles", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(COQUI[1]);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Yunque Coquí");
+  await year(page).selectOption("2019");
+  await miles(page).fill("100000");
+  await expect(page).toHaveURL(/anio=2019&millas=100000$/);
+  const price = await painted(page).innerText();
+  await page.getByRole("link", { name: "Español" }).click();
+  await expect(page).toHaveURL(`${COQUI[0]}?anio=2019&millas=100000`);
+  await expect(painted(page)).toHaveText(price);
+  await expect(year(page).locator("option:checked")).toHaveText("2019");
+});
+
+test("the slider works with only a keyboard, and is read out loud", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  await miles(page).focus();
+  await expect(miles(page)).toHaveAttribute("aria-valuetext", "50,000 millas");
+  await page.keyboard.press("ArrowRight");
+  await expect(miles(page)).toHaveAttribute("aria-valuetext", "60,000 millas");
+  await expect(painted(page)).toHaveText("$20,100");
+  await expect(glass(page).locator("[aria-live=polite]")).toContainText("$20,100");
+});
+
+test("a tap on the road of prices picks those miles", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  const road = page.getByTestId("road");
+  await road.scrollIntoViewIfNeeded();
+  const box = await road.boundingBox();
+  if (!box) throw new Error("No road");
+  await road.click({ position: { x: box.width * 0.9, y: box.height / 2 } });
+  await expect(miles(page)).toHaveValue("140000");
+  await expect(painted(page)).toHaveText("$15,200");
+});
+
+test("a year or miles picked before the page finishes loading are the ones it shows", async ({
+  page,
+}) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(COQUI[0], { waitUntil: "domcontentloaded" });
+  await year(page).selectOption("2023");
+  await miles(page).fill("80000");
+  await expect(painted(page)).toHaveText("$20,900");
+  release();
+  await expect(painted(page)).toHaveText("$22,000");
+  await expect(year(page).locator("option:checked")).toHaveText("2023");
+});
+
+test("the car is still there after leaving the site and coming back", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  await year(page).selectOption("2020");
+  await miles(page).fill("90000");
+  await expect(page).toHaveURL(/anio=2020&millas=90000$/);
+  const price = await painted(page).innerText();
+  await page.goto("/robots.txt");
+  await page.goBack();
+  await expect(painted(page)).toHaveText(price);
+  await expect(year(page).locator("option:checked")).toHaveText("2020");
+  await expect(miles(page)).toHaveValue("90000");
+});
+
+test("an address with a year that isn't here says which one it shows", async ({ page }) => {
+  await page.goto(`${COQUI[0]}?anio=1998&millas=62000`);
+  await expect(page.getByRole("status").first()).toContainText("Este es el del 2021");
+  await expect(miles(page), "the closest miles").toHaveValue("60000");
+  await year(page).selectOption("2022");
+  await expect(page.getByText("Este es el del 2021")).toHaveCount(0);
+  await page.goto(`${COQUI[0]}?millas=mucho`);
+  await expect(painted(page)).toHaveText("$20,900");
+});
+
+test("a car that isn't here is a page that doesn't exist", async ({ page }) => {
+  // Never asked for before: only the first answer was wrong once.
+  const never = Date.now();
+  for (const path of [`/carro/no-${never}`, `/en/car/no-${never}`, "/carro", "/carro/constructor"])
+    expect((await page.goto(path))?.status(), path).toBe(404);
+});
+
+test("the searched car on Home leads to its page, with its year", async ({ page }) => {
+  await page.goto("/?carro=yunque-reinita-2020");
+  await page.getByRole("link", { name: "Por millas" }).click();
+  await expect(page).toHaveURL(/\/carro\/yunque-reinita\?anio=2020(&millas=50000)?$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Yunque Reinita");
+  await expect(year(page).locator("option:checked")).toHaveText("2020");
+  await page.goBack();
+  await expect(page).toHaveURL(/\?carro=yunque-reinita-2020$/);
+  await expect(page.getByTestId("answer")).toContainText("$10,500 a $11,900");
+});
+
+// The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
+for (const size of ["320x640", "390x800", "768x1024", "1024x768", "1280x720", "1920x1000"])
+  test(`every car fits, and picking moves nothing, ${size}`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    for (const car of CARS)
+      for (const path of [`/carro/${car}`, `/en/car/${car}`]) {
+        await page.goto(path);
+        await page.evaluate(() => document.fonts.ready);
+        const measure = () =>
+          page.evaluate(() => {
+            const inside = (name: string) => {
+              const found = document.querySelector(`[data-testid=${name}]`);
+              if (!found) throw new Error(`No ${name}`);
+              return found.getBoundingClientRect();
+            };
+            const [pane, paint] = [inside("windshield"), inside("painted")];
+            const controls = inside("controls");
+            return {
+              side: Math.min(paint.left - pane.left, pane.right - paint.right),
+              wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+              controls: controls.top + window.scrollY,
+              bottom: inside("windshield").bottom + window.scrollY,
+            };
+          });
+        const start = await measure();
+        const years = await year(page).locator("option").count();
+        for (let index = 0; index < years; index++)
+          for (const pick of ["10000", "50000", "150000"]) {
+            await year(page).selectOption({ index });
+            await miles(page).fill(pick);
+            const now = await measure();
+            const which = `${path} ${index} ${pick}`;
+            expect(now.wide, `${which}: pixels past the screen`).toBeLessThanOrEqual(0);
+            expect(now.side, `${which}: room beside the price`).toBeGreaterThan(0);
+            expect(now.controls, `${which}: the controls stay put`).toBeCloseTo(start.controls, 0);
+          }
+      }
+  });
+
+for (const size of ["320x640", "360x740", "412x839", "768x1024", "1280x720", "1440x900"])
+  test(`the first screen has the price, the year, and the miles, ${size}`, async ({ page }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    for (const path of COQUI) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+      await expect(painted(page)).toBeInViewport({ ratio: 1 });
+      await expect(year(page)).toBeInViewport({ ratio: 1 });
+      await expect(miles(page)).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+test("nothing is cut off with large letters", async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of [COQUI[0], `${CEIBA[1]}?anio=2018`]) {
+      await page.goto(path);
+      if (path.includes("2018")) await expect(painted(page)).toHaveText("No price");
+      await page.addStyleTag({ content: "html { font-size: 32px }" });
+      const { extra, spilled } = await page.evaluate(() => {
+        const pane = document.querySelector("[data-testid=windshield]") as Element;
+        const { top, bottom } = pane.getBoundingClientRect();
+        return {
+          extra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          spilled: [...pane.querySelectorAll("p, button")].filter((text) => {
+            const box = text.getBoundingClientRect();
+            return box.top < top - 1 || box.bottom > bottom + 1;
+          }).length,
+        };
+      });
+      expect(extra, `${path} at ${width}`).toBeLessThanOrEqual(0);
+      expect(spilled, `${path} at ${width}: texts out of the glass`).toBe(0);
+    }
+  }
+});
+
+test("the prices in both pictures never touch", async ({ page }) => {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of [...COQUI, `${CEIBA[0]}?anio=2020&millas=120000`]) {
+      await page.goto(path);
+      if (path.includes("120000")) await expect(miles(page)).toHaveValue("120000");
+      await page.evaluate(() => document.fonts.ready);
+      for (const row of ["prices", "ticks"]) {
+        const boxes = await page
+          .getByTestId(row)
+          .locator("> *")
+          .evaluateAll((all) =>
+            all
+              .map((one) => {
+                const letters = document.createRange();
+                letters.selectNodeContents(one);
+                const { left, right } = letters.getBoundingClientRect();
+                return { left, right };
+              })
+              .filter(({ left, right }) => right > left),
+          );
+        expect(boxes.length, `${row} on ${path}`).toBeGreaterThan(0);
+        for (const [at, { left }] of boxes.entries())
+          if (at > 0)
+            expect(left - boxes[at - 1].right, `${row} on ${path} at ${width}`).toBeGreaterThan(1);
+      }
+    }
+  }
+});
+
+test("a screen reader gets every price by miles", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  const list = page.getByTestId("by-miles").getByRole("listitem");
+  await expect(list).toHaveCount(14);
+  await expect(list.first()).toHaveText("10,000 millas: $24,000");
+});

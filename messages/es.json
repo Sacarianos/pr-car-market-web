@@ -38,7 +38,8 @@
     "middle": "Precio usual",
     "above": "o más",
     "half": "La mitad de los {ads} anuncios pide esto. Al {date}.",
-    "next": "{same, select, true {{body, select, suv {Compárala} other {Compáralo}} con Estados Unidos} other {Compara {body, select, suv {la} other {el}} del {year} con Estados Unidos}}"
+    "next": "{same, select, true {{body, select, suv {Compárala} other {Compáralo}} con Estados Unidos} other {Compara {body, select, suv {la} other {el}} del {year} con Estados Unidos}}",
+    "byMiles": "Por millas"
   },
   "Road": {
     "label": "En esta página",
@@ -87,7 +88,7 @@
   "Next": {
     "title": "Más en camino",
     "car": "Cada modelo",
-    "carAbout": "Valor por año y millas, recalls y costos.",
+    "carAbout": "Precio por año y millas, y contra Estados Unidos.",
     "deals": "Gangas",
     "dealsAbout": "Anuncios muy por debajo de carros parecidos.",
     "check": "¿Es buen precio?",
@@ -119,10 +120,38 @@
     "usual": "Precio usual",
     "usualPrice": "Precio usual: {low} a {high}, {ads, plural, one {# anuncio} other {# anuncios}}",
     "soon": "Pronto",
+    "new": "Nuevo",
+    "open": "Ver su página",
     "example": "Ejemplo: {car}",
     "again": "Busca otro carro",
     "send": "Comparte este carro",
     "sent": "{model} {year}: {price}, {ads, plural, one {# anuncio} other {# anuncios}}, al {date}."
+  },
+  "Car": {
+    "title": "¿Cuánto vale {body, select, suv {una} other {un}} {make} {model}?",
+    "year": "Año",
+    "miles": "Millas",
+    "withMiles": "{miles} millas",
+    "car": "{model} {year}",
+    "fair": "Precio justo: {low} a {high}",
+    "half": "La mitad de los {ads} anuncios parecidos pide eso. Al {date}.",
+    "noPrice": "Sin precio",
+    "few": "{ads, plural, one {Solo # anuncio parecido} other {Solo # anuncios parecidos}}, y hacen falta 8. Al {date}.",
+    "past": "Ningún anuncio parecido pasa de {miles} millas. Son {ads}, al {date}.",
+    "under": "Ningún anuncio parecido baja de {miles} millas. Son {ads}, al {date}.",
+    "seeYear": "Ver {body, select, suv {la} other {el}} del {year}",
+    "seeMiles": "Ver con {miles} millas",
+    "otherYear": "No tenemos ese año. {body, select, suv {Esta es la} other {Este es el}} del {year}.",
+    "worth": "Con más millas, pide {amount} menos.",
+    "worthNone": "Faltan anuncios para ver cuánto baja.",
+    "worthAbout": "{body, select, suv {La} other {El}} del {year}, de {from} a {to} millas. Toca el camino para cambiar las millas.",
+    "byMiles": "{model} {year}, por millas",
+    "band": "En blanco, la mitad de los anuncios parecidos.",
+    "byYear": "Por año, con {miles} millas",
+    "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
+    "similar": "Parecidos: anuncios del mismo modelo, hasta un año más viejos o más nuevos, que dicen sus millas. Ajustamos cada precio al año y a las millas que escoges. Son precios que piden, no de venta. Al {date}.",
+    "us": "{body, select, suv {La} other {El}} {model} {year} pide {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
+    "others": "Otros carros"
   },
   "Missing": {
     "title": "Esta página no existe",

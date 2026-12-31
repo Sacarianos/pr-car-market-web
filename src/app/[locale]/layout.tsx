@@ -44,7 +44,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
             {t("skip")}
           </a>
           <MiniCarDrawings />
-          <header className="gutter flex items-center justify-between gap-4 py-2 sm:py-3">
+          <header className="gutter flex items-center justify-between gap-1.5 py-2 sm:py-3">
             <HomeLink className="flex min-h-11 items-center gap-[10px] py-1.5 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl">
               <svg
                 viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}

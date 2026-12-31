@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { chromium, devices } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
-import { everyPage } from "../e2e/pages.ts";
+import { eachKind } from "../e2e/pages.ts";
 
 const SCREENS = { computer: devices["Desktop Chrome"], phone: devices["Pixel 7"] };
 
@@ -27,7 +27,7 @@ async function take(site: string, folder: string) {
         reducedMotion: "reduce",
       });
       const page = await context.newPage();
-      for (const path of await everyPage(site)) {
+      for (const path of await eachKind(site)) {
         await page.goto(new URL(path, site).href, { waitUntil: "networkidle" });
         await page.screenshot({
           path: join(folder, `${nameOf(path)}.${screen}.png`),

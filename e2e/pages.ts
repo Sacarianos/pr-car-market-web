@@ -6,3 +6,15 @@ export async function everyPage(siteUrl: string): Promise<string[]> {
   if (pages.length === 0) throw new Error(`No pages in the site map (status ${response.status})`);
   return pages;
 }
+
+/**
+ * One address of each page and language, such as only the first of all the cars. For the checks that
+ * take long: every car has the same page.
+ */
+export async function eachKind(siteUrl: string): Promise<string[]> {
+  const kinds = new Set<string>();
+  return (await everyPage(siteUrl)).filter((path) => {
+    const kind = path.replace(/\/(carro|car)\/[^/]+$/, "/$1/");
+    return !kinds.has(kind) && kinds.add(kind);
+  });
+}
