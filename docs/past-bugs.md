@@ -93,3 +93,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   can't be answered passes. Test each rule with a missing value too. (#33)
 - The script that sets up the database could save the owner's password as the website's, and dropped
   "channel_binding" from the address. Sign in with each new address before saving it. (#33)
+- A price drop that the ads can't show arrived as $0, because the table asked for a number whenever the
+  miles were known. Let each number be missing by itself. (#34)
