@@ -9,8 +9,10 @@ import {
   placeByTown,
   previews,
 } from "@/data/sample";
+import { MILES, pricesByModel } from "@/data/sample-prices";
 import { towns } from "@/data/towns";
 import { nameOf } from "@/lib/name";
+import { slugOf } from "@/lib/slug";
 
 test("the made-up numbers agree with each other and follow the rules", () => {
   for (const { model, gap, example, ads } of comparisons) {
@@ -118,4 +120,58 @@ test("the previews of the next pages agree with the rest", () => {
   const covers = (perMonth * (1 - (1 + rate) ** -months)) / rate;
   for (const car of cars)
     expect(yearOf(car)?.price?.dealers.price ?? Infinity, car.model).toBeLessThan(covers);
+});
+
+test("the prices by year and miles agree with the rest, and none comes from too few ads", () => {
+  expect(Object.keys(pricesByModel)).toEqual(models.map((model) => slugOf(nameOf(model))));
+  for (const { model, years, ...car } of models) {
+    const byYear = pricesByModel[slugOf(nameOf({ model, ...car }))];
+    expect(byYear.map(({ year }) => year)).toEqual(years.map(({ year }) => year));
+    for (const { year, similar, prices } of byYear) {
+      const which = `${model} ${year}`;
+      const near = years.filter((other) => Math.abs(other.year - year) <= 1);
+      expect(similar, `${which}: up to a year apart`).toBeLessThanOrEqual(
+        sum(near.map(({ ads }) => ads)),
+      );
+      expect(Boolean(prices), which).toBe(similar >= 8);
+      if (!prices) continue;
+      const { fewest, most, from, low, middle, high, drop } = prices;
+      const last = from + (middle.length - 1) * MILES.step;
+      expect(from - fewest, `${which}: starts at the first miles it can`).toBeLessThan(MILES.step);
+      expect(from, which).toBeGreaterThanOrEqual(fewest);
+      expect(last, which).toBe(Math.min(Math.floor(most / MILES.step) * MILES.step, MILES.most));
+      expect([low.length, high.length], which).toEqual([middle.length, middle.length]);
+      expect(drop, which).toBe(middle[0] - middle[middle.length - 1]);
+      for (const [at, price] of middle.entries()) {
+        expect(low[at], which).toBeLessThan(price);
+        expect(high[at], which).toBeGreaterThan(price);
+        expect(price, `${which}: more miles never cost more`).toBeLessThanOrEqual(
+          middle[at - 1] ?? price,
+        );
+      }
+    }
+  }
+});
+
+test("a newer car with the same miles never costs less", () => {
+  for (const [model, years] of Object.entries(pricesByModel))
+    for (let miles = MILES.fewest; miles <= MILES.most; miles += MILES.step) {
+      const prices = years.flatMap(({ prices }) => {
+        const price = prices?.middle[(miles - prices.from) / MILES.step];
+        return price ? [price] : [];
+      });
+      expect(prices, `${model} at ${miles}`).toEqual([...prices].sort((a, b) => b - a));
+    }
+});
+
+test("the comparison with the US never repeats a price of the windshield with other ads", () => {
+  for (const { make, model, example } of comparisons) {
+    const year = pricesByModel[slugOf(nameOf({ make, model }))].find(
+      (other) => other.year === example.year,
+    );
+    const close = Math.round((example.miles - (year?.prices?.from ?? 0)) / MILES.step);
+    const price = year?.prices?.middle[close] ?? 0;
+    expect(example.here, model).not.toBe(price);
+    expect(Math.abs(example.here / price - 1), `${model}: about the same car`).toBeLessThan(0.08);
+  }
 });

@@ -1,6 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { touching } from "./touching";
 
 const HOMES = ["/", "/en"];
+const CARS = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
 
 /** Who makes each made-up model. */
 const MAKES = {
@@ -22,7 +24,7 @@ async function lookUp(page: Page, model: keyof typeof MAKES) {
 }
 
 test("the Auto.dev badge follows its rules", async ({ page }) => {
-  for (const path of HOMES) {
+  for (const path of [...HOMES, ...CARS]) {
     await test.step(path, async () => {
       await page.goto(path);
       const badge = page.getByRole("img", { name: "Powered by Auto.dev", exact: true });
@@ -80,6 +82,8 @@ test("nobody can take the made-up numbers for real ones", async ({ page }) => {
   for (const [path, notice] of [
     ["/", "carros y números inventados"],
     ["/en", "made-up cars and numbers"],
+    [CARS[0], "carros y números inventados"],
+    [CARS[1], "made-up cars and numbers"],
   ]) {
     await page.goto(path);
     const sample = page.getByText(notice);
@@ -148,6 +152,8 @@ test("the search finds a price, and says so when there are too few ads", async (
       "2022",
       "2021",
       "2020",
+      "2019",
+      "2018",
     ]);
     await page.getByLabel(year).selectOption("2023");
     await expect(answer).toContainText(few);
@@ -653,7 +659,7 @@ test("the road leads to every part of the page", async ({ page }) => {
 test("a model without the picked year shows the closest one with a price", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Año").selectOption("2019");
-  await lookUp(page, "Ceiba");
+  await lookUp(page, "Reinita");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
   // The year someone chose comes back with a model that has it.
   await lookUp(page, "Yagrumo");
@@ -668,6 +674,7 @@ test("the prices by year are of the picked car, and a missing one says so", asyn
   await expect(picture).toContainText("Cordillera Ceiba por año");
   await expect(picture).toContainText("Sin precio");
   await expect(picture).toContainText("5 anuncios en total");
+  await expect(picture).toContainText("3 anuncios en total");
   // Also on the narrowest phones, no year is left out.
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 700 });
@@ -675,7 +682,8 @@ test("the prices by year are of the picked car, and a missing one says so", asyn
       await expect(
         picture.locator("b", { hasText: words }).filter({ visible: true }),
         `${words}, ${width} wide`,
-      ).toHaveCount(1);
+        // 2018, 2019, and 2023 have too few ads.
+      ).toHaveCount(words === "Sin precio" ? 3 : 1);
   }
 });
 
@@ -826,33 +834,7 @@ test("the words in the picture of every year never touch", async ({ page }) => {
   )) {
     await page.setViewportSize({ width, height: 800 });
     await lookUp(page, car);
-    const touching = await picture.evaluate((all) => {
-      // The letters themselves: the box of a line is as wide as its column.
-      const texts = document.createTreeWalker(all, NodeFilter.SHOW_TEXT);
-      const boxes: { says: string | null; box: DOMRect }[] = [];
-      while (texts.nextNode()) {
-        const text = texts.currentNode;
-        if (!text.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
-        // Only for screen readers.
-        if (text.parentElement.closest(".sr-only")) continue;
-        const letters = document.createRange();
-        letters.selectNodeContents(text);
-        for (const box of letters.getClientRects()) boxes.push({ says: text.textContent, box });
-      }
-      return boxes.flatMap((a, at) =>
-        boxes
-          .slice(at + 1)
-          .filter(
-            (b) =>
-              a.box.left < b.box.right + 2 &&
-              b.box.left < a.box.right + 2 &&
-              a.box.top < b.box.bottom - 2 &&
-              b.box.top < a.box.bottom - 2,
-          )
-          .map((b) => `${a.says} and ${b.says}`),
-      );
-    });
-    expect(touching, `${car}, ${width} wide`).toEqual([]);
+    expect(await touching(picture), `${car}, ${width} wide`).toEqual([]);
   }
 });
 

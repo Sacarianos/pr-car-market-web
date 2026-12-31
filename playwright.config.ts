@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const url = process.env.SITE_URL ?? "http://localhost:3100";
 
-const PAGES = ["site.spec.ts", "home.spec.ts"];
+const PAGES = ["site.spec.ts", "home.spec.ts", "car.spec.ts"];
 
 export default defineConfig({
   testDir: "e2e",

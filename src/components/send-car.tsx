@@ -5,17 +5,17 @@ import { addressOf } from "@/lib/address";
 
 type Texts = Record<"copied" | "copyHere", string>;
 
-/** Copies the address of this page with a car in it. On a phone it can open the menu to share. */
+/** Copies the address of this page with the picked car in it. On a phone it can open the menu to share. */
 export function SendCar({
-  car,
+  pick,
   text,
   texts,
   className,
   side,
   children,
 }: {
-  /** As in the address: "reinita-2021" */
-  car: string;
+  /** As in the address: "carro=reinita-2021" */
+  pick: string;
   /** "Coquí 2021: $19,000 a $22,000, 64 anuncios.", to send with the link from the menu of a phone. */
   text?: string;
   texts: Texts;
@@ -24,8 +24,8 @@ export function SendCar({
   side: "left" | "right";
   children: ReactNode;
 }) {
-  const [last, setLast] = useState<{ car: string; copied: boolean }>();
-  const now = last?.car === car ? last : undefined;
+  const [last, setLast] = useState<{ pick: string; copied: boolean }>();
+  const now = last?.pick === pick ? last : undefined;
   useEffect(() => {
     if (!last?.copied) return;
     const later = setTimeout(() => setLast(undefined), 2500);
@@ -33,7 +33,7 @@ export function SendCar({
   }, [last]);
 
   const send = async () => {
-    const url = addressOf(car);
+    const url = addressOf(pick);
     if (text && navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       const sent = await navigator.share({ text, url }).then(
         () => true,
@@ -49,7 +49,7 @@ export function SendCar({
         () => true,
         () => false,
       );
-    setLast({ car, copied });
+    setLast({ pick, copied });
   };
 
   return (
@@ -73,7 +73,7 @@ export function SendCar({
             // biome-ignore lint/a11y/noAutofocus: the visitor just asked for it
             autoFocus
             onFocus={(event) => event.target.select()}
-            value={addressOf(car)}
+            value={addressOf(pick)}
             className="mt-1 w-full bg-white p-2 font-normal text-ink"
           />
         </label>

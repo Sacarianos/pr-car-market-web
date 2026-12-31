@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import { remembered } from "@/lib/address";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
@@ -58,6 +59,7 @@ type Texts = Record<
   | "about"
   | "unknown"
   | "copy"
+  | "byMiles"
   | "copied"
   | "copyHere",
   string
@@ -176,7 +178,7 @@ export function Search({
   yearFirst: boolean;
   texts: Texts;
 }) {
-  const { car, from, show, speak } = useShownCar();
+  const { car, from, show, clear, speak } = useShownCar();
   const picked = find(models, car) ?? start;
   const locale = useLocale();
   const model = models[picked.model];
@@ -214,7 +216,7 @@ export function Search({
   const yearList = useRef<HTMLSelectElement>(null);
   // The lists can be used before this code arrives. Then show the car that is already picked.
   // If nobody touched them, show the car in the address. The address also wins when a visitor comes
-  // back to this page, because Next.js kept it as it was.
+  // back to this page, even with nothing in it, because Next.js kept the page as it was.
   const arrived = useRef(false);
   // Someone can follow a link to a car that isn't here. Then the page says it shows another one.
   const [unknown, setUnknown] = useState(false);
@@ -237,7 +239,11 @@ export function Search({
     const inAddress = remembered("carro");
     const asked = find(models, inAddress);
     if (asked) pick(asked);
-    else setUnknown(inAddress !== null);
+    else {
+      missed.current = undefined;
+      clear();
+      setUnknown(inAddress !== null);
+    }
   }, []);
 
   const yearField = (
@@ -301,7 +307,12 @@ export function Search({
         {/* With large letters, the link goes under the title. */}
         <div className="-my-2.5 flex flex-wrap items-center justify-between gap-x-4">
           <p className="font-bold">{year.title}</p>
-          <SendCar side="right" car={`${model.slug}-${year.year}`} texts={texts} className="">
+          <SendCar
+            side="right"
+            pick={`carro=${model.slug}-${year.year}`}
+            texts={texts}
+            className=""
+          >
             {texts.copy}
           </SendCar>
         </div>
@@ -323,7 +334,7 @@ export function Search({
           />
         </div>
         <p className="mt-1 text-center text-muted text-sm">{texts.lot}</p>
-        <div className="mt-2 min-h-[4.5rem] lg:mt-3">
+        <div className="mt-2 flex min-h-[4.5rem] flex-wrap items-center gap-x-10 max-sm:gap-x-7 max-[25.7rem]:min-h-32 max-[25.7rem]:flex-col max-[25.7rem]:items-start max-[25.7rem]:justify-between lg:mt-3">
           {year.instead && (
             <button
               type="button"
@@ -337,7 +348,7 @@ export function Search({
             </button>
           )}
           {year.price && (
-            <dl className="flex flex-wrap gap-x-10 gap-y-3">
+            <dl className="flex flex-wrap gap-x-10 gap-y-3 max-sm:gap-x-7">
               {(["dealers", "owners"] as const).map((seller) => (
                 <div key={seller}>
                   <dt className="text-sm">{texts[seller]}</dt>
@@ -347,6 +358,19 @@ export function Search({
               ))}
             </dl>
           )}
+          <Link
+            href={{
+              pathname: "/carro/[car]",
+              params: { car: model.slug },
+              query: { anio: year.year },
+            }}
+            className="inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4"
+          >
+            {texts.byMiles}
+            <svg viewBox="0 0 24 20" aria-hidden="true" className="h-4">
+              <path d="M2 10h18M13 2l8 8-8 8" fill="none" stroke="currentColor" strokeWidth="4" />
+            </svg>
+          </Link>
         </div>
         <a
           href={`#finding-${locale}`}

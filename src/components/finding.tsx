@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
+import { Price } from "./price";
 import { useShownCar } from "./shown-car";
 import { type Body, StretchCar } from "./stretch-car";
 
@@ -52,18 +53,6 @@ type Texts = Record<
 >;
 
 const colorOf = (gap: number) => (gap > 0 ? "bg-more" : gap < 0 ? "bg-less" : "bg-ink");
-
-function Price({ amount, who, from }: { amount: string; who: string; from: string }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-3">
-      <p className="figure text-[2.5rem] sm:text-5xl">{amount}</p>
-      <p className="grow basis-32 text-sm leading-tight">
-        <b className="block font-bold">{who}</b>
-        {from}
-      </p>
-    </div>
-  );
-}
 
 /** The headline, the two cars, and the chart. Picking a car in the chart changes the other two. */
 export function Finding({

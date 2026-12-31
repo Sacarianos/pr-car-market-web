@@ -10,6 +10,7 @@ export const routing = defineRouting({
   localeCookie: false,
   pathnames: {
     "/": "/",
+    "/carro/[car]": { en: "/car/[car]" },
   },
 });
 

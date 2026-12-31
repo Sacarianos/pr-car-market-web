@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { everyPage } from "./pages";
 
 test("every page opens, fits the screen, and works for everyone", async ({ page, baseURL }) => {
+  test.setTimeout(180_000);
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`${page.url()}: ${error.message}`));
   page.on("console", (message) => {
@@ -36,6 +37,7 @@ test("every page opens, fits the screen, and works for everyone", async ({ page,
 });
 
 test("no link on our own site is dead", async ({ page, request, baseURL }) => {
+  test.setTimeout(180_000);
   const dead = new Set<string>();
   const seen = new Set<string>();
   for (const path of await everyPage(baseURL ?? "")) {

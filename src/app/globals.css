@@ -112,12 +112,14 @@
 
 @layer components {
   .field {
+    /* The owner asked for red here, on Home. */
+    --field-line: var(--color-more);
     position: relative;
     display: block;
     height: 1.32em;
     container-type: inline-size;
     background: white;
-    box-shadow: inset 0 -0.09em var(--color-more);
+    box-shadow: inset 0 -0.09em var(--field-line);
   }
   /* A long name gets smaller letters, so the field never changes its size. */
   .field-text {
@@ -132,7 +134,7 @@
     top: 50%;
     right: 0.18em;
     width: 0.3em;
-    color: var(--color-more);
+    color: var(--field-line);
     translate: 0 -65%;
   }
   .field select {
@@ -147,10 +149,168 @@
     scroll-margin-top: 12rem;
   }
   .field:hover {
-    box-shadow: inset 0 -0.15em var(--color-more);
+    box-shadow: inset 0 -0.15em var(--field-line);
   }
   .field:has(:focus-visible) {
     outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  .field.year-field {
+    --field-line: var(--color-ink);
+    &:has(:focus-visible) {
+      outline-color: var(--color-paper);
+    }
+  }
+
+  /* The price painted on a windshield. Its words keep their place, with a price or without one. */
+  .glass-text {
+    width: 66%;
+    min-height: 27.25rem;
+    padding-block: 3rem 4rem;
+    color: #d9f1f7;
+    container-type: inline-size;
+    @media (width < 40rem) {
+      width: 82%;
+      min-height: 20.5rem;
+      padding-block: 2.5rem 3rem;
+    }
+    @media (width >= 64rem) {
+      min-height: clamp(20rem, 100vh - 21.25rem, 34rem);
+      padding-block: 2.5rem 3.25rem;
+    }
+  }
+  .paint {
+    margin-block: 0.12em 0.22em;
+    color: white;
+    font-size: min(168cqi / var(--letters), 11rem);
+    line-height: 1;
+    white-space: nowrap;
+    @media (width >= 64rem) {
+      font-size: min(150cqi / var(--letters), 19vh, 11rem);
+    }
+  }
+  .paint-words {
+    margin-bottom: 0.4em;
+    font-size: min(18cqi, 8rem);
+    @media (width >= 64rem) {
+      font-size: min(15cqi, 13vh, 8rem);
+    }
+  }
+  .paint-stroke {
+    display: block;
+  }
+  .glass-car,
+  .glass-from {
+    font-size: 1rem;
+    line-height: 1.35;
+    @media (width >= 40rem) {
+      font-size: 1.25rem;
+    }
+  }
+  .glass-car {
+    @media (width >= 64rem) {
+      font-size: 1.5rem;
+    }
+  }
+  .glass-fair {
+    font-size: min(1.1875rem, 6.2cqi);
+    font-weight: 700;
+    line-height: 1.25;
+    @media (width >= 40rem) {
+      font-size: 1.875rem;
+    }
+  }
+  /* The prices by year. Their letters are never wider than the room of a year. */
+  .year-price {
+    --most: 0.9375rem;
+    --wide: 4;
+    width: min-content;
+    font-size: min(var(--most), (100cqi / var(--years) - 5px) / var(--wide));
+    text-align: center;
+    @media (width < 25rem) {
+      --most: 0.8125rem;
+      --wide: 3.2;
+    }
+    @media (width >= 40rem) {
+      --most: 1.25rem;
+    }
+  }
+  /* The price of the picked car, in the pictures too. */
+  .yours {
+    padding: 0.08em 0.25em 0.1em;
+    background: #ffe838;
+  }
+  /* The hood starts wider than the glass, like the shoulders of a car. */
+  .hood {
+    position: relative;
+    margin-top: -1px;
+    padding-block: 1rem 1.25rem;
+    @media (width >= 64rem) {
+      padding-block: 1.25rem 1.5rem;
+    }
+  }
+  .car-title {
+    font-size: clamp(2rem, 9.2vw, 4rem);
+    text-align: center;
+    @media (width >= 64rem) {
+      font-size: min(4.6vw, 8.5vh, 4rem);
+    }
+  }
+
+  /* The miles: a small car that drives along a road. The real slider is on top, invisible. */
+  .slider {
+    --car: 4rem;
+    --middle: calc(var(--car) / 2 + (100% - var(--car)) * var(--at));
+    position: relative;
+    display: block;
+    height: 2.75rem;
+    background:
+      linear-gradient(var(--color-paper) 0 0) 0 100% / var(--middle) 5px no-repeat,
+      linear-gradient(color-mix(in srgb, var(--color-paper) 40%, transparent) 0 0) 0 100% / 100% 5px
+      no-repeat;
+  }
+  .slider-car {
+    position: absolute;
+    bottom: 5px;
+    left: calc((100% - var(--car)) * var(--at));
+    width: var(--car);
+  }
+  /* Says how to use it. On a phone there is no room for the arrows. */
+  .slider-label {
+    @media (width >= 24rem) {
+      font-size: 0.875rem;
+    }
+    @media (width >= 40rem) {
+      font-size: 1rem;
+      &::before {
+        content: "← " / "";
+      }
+      &::after {
+        content: " →" / "";
+      }
+    }
+  }
+  .slider input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .slider input::-webkit-slider-thumb {
+    width: var(--car);
+    height: 2.75rem;
+  }
+  .slider input::-moz-range-thumb {
+    width: var(--car);
+    height: 2.75rem;
+  }
+  /* "Paper" is the color of the hood inside of this car, for its windows. */
+  .slider:has(:focus-visible) .slider-car {
+    outline: 3px solid #eef1f4;
     outline-offset: 3px;
   }
 
@@ -197,6 +357,19 @@
         content: "";
       }
     }
+  }
+
+  .other-car {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    min-height: 4rem;
+    padding-block: 0.625rem;
+    border-top: 2px dashed color-mix(in srgb, var(--color-paper) 45%, transparent);
+  }
+  .other-car:hover {
+    text-decoration: underline 2px;
+    text-underline-offset: 0.25em;
   }
 
   /* The windows of the cars are the color of the page behind them, so they need to know it. */
@@ -395,6 +568,13 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Every new price is painted from left to right. */
+    .paint-stroke {
+      animation: paint 0.45s cubic-bezier(0.3, 0.1, 0.3, 1);
+    }
+    .slider-car {
+      transition: left 0.15s;
+    }
     .car {
       transition: 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
       transition-property: --extra, --lost, --straight, --squeeze;
@@ -482,4 +662,13 @@
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
+}
+
+@keyframes paint {
+  from {
+    clip-path: inset(-20% 100% -20% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
 }

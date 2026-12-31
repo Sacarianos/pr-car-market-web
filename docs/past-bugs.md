@@ -65,3 +65,22 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - After leaving the site and pressing Back, the page showed another year: the browser fills in lists and
   buttons by itself, and the page took that for a visitor's choice. Turn it off with
   `autoComplete="off"`, and test leaving and coming back. (#23)
+- A car that doesn't exist answered "200, all good" the first time someone asked for it, and 404 after
+  that. Such a page needs `ensureStatic = "navigation"`, and its test asks for a new address each time.
+  (#29)
+- Scrolling a phone with a finger on the slider changed the miles and the price. The browser cancels a
+  touch that turns into a scroll, so put the old value back on `pointercancel`, and test with a finger
+  that goes up. (#29)
+- A drawing copied from Home kept its fade-out, and vanished while it was still on the screen. Scroll
+  through every new page at phone and tablet sizes with movement turned on. (#29)
+- The ring that shows where a keyboard is was dark blue on dark blue: inside of a small car, "paper" is
+  the color behind it. Test the color of the ring on each background. (#29)
+- With six years instead of five, prices ran into each other. Letters that share a row get their size
+  from the room each one has. (#29)
+- A quick tap on another car after sliding the miles did nothing, or gave that car the old one's year:
+  the page wrote its address 0.2 seconds later, over the tap. An address that changes while another page
+  loads makes Next.js forget that page. Write it right away, never with a timer. (#29)
+- Coming back to a car or to Home by a link showed the year or town picked before, with nothing in the address:
+  Next.js keeps a page as it was. Leave a page, come back by a link, and compare it with a reload. (#29)
+- The charts of a car moved up or down when a tap on them picked a year without a price, or with a longer
+  text over them. Keep room for the longest text, and test the place of what gets tapped. (#29)

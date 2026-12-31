@@ -1,14 +1,23 @@
 "use client";
 
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { getPathname } from "@/i18n/navigation";
+import { getPathname, usePathname } from "@/i18n/navigation";
 
 export function LanguageLink({ label }: { label: string }) {
   const other = useLocale() === "es" ? "en" : "es";
   const router = useRouter();
-  const href = getPathname({ href: "/", locale: other });
+  const page = usePathname();
+  const { car } = useParams();
+  // The same page in the other language. A page without a car leads to Home.
+  const href = getPathname({
+    href:
+      page === "/carro/[car]" && typeof car === "string"
+        ? { pathname: page, params: { car } }
+        : "/",
+    locale: other,
+  });
   return (
     // Not next-intl's Link: going back to Spanish, it leaves "/es" in the address bar.
     <NextLink
@@ -16,7 +25,7 @@ export function LanguageLink({ label }: { label: string }) {
       hrefLang={other}
       lang={other}
       className="py-3 underline"
-      // The car in the address comes along.
+      // What the visitor picked is in the address, and comes along.
       onNavigate={(event) => {
         if (!window.location.search) return;
         event.preventDefault();

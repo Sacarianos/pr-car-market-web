@@ -1,6 +1,6 @@
 import { chromium, expect, test } from "@playwright/test";
 import lighthouse, { type Result } from "lighthouse";
-import { everyPage } from "./pages";
+import { eachKind } from "./pages";
 
 const RUNS = 3;
 const PORT = 9333;
@@ -12,7 +12,7 @@ test("every page is fast on a slow phone", async ({ baseURL }) => {
   test.setTimeout(600_000);
   const browser = await chromium.launch({ args: [`--remote-debugging-port=${PORT}`] });
   try {
-    for (const path of await everyPage(baseURL ?? "")) {
+    for (const path of await eachKind(baseURL ?? "")) {
       const reports: Result[] = [];
       for (let run = 0; run < RUNS; run++) {
         const result = await lighthouse(new URL(path, baseURL).href, {

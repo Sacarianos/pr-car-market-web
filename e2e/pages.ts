@@ -6,3 +6,16 @@ export async function everyPage(siteUrl: string): Promise<string[]> {
   if (pages.length === 0) throw new Error(`No pages in the site map (status ${response.status})`);
   return pages;
 }
+
+/**
+ * Two addresses of each page and language: of all the cars, only the first and the last, a sedan and
+ * an SUV. For the checks that take long: every car has the same page.
+ */
+export async function eachKind(siteUrl: string): Promise<string[]> {
+  const kinds = new Map<string, string[]>();
+  for (const path of await everyPage(siteUrl)) {
+    const kind = path.replace(/\/(carro|car)\/[^/]+$/, "/$1/");
+    kinds.set(kind, [...(kinds.get(kind) ?? []), path]);
+  }
+  return [...kinds.values()].flatMap((all) => [...new Set([all[0], all[all.length - 1]])]);
+}

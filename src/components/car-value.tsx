@@ -1,0 +1,347 @@
+"use client";
+
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { remember, remembered, useInAddress } from "@/lib/address";
+import { Field } from "./field";
+import { MINI, MiniCar } from "./mini-car";
+import { OtherCars, type Others } from "./other-cars";
+import { PriceByYear } from "./price-by-year";
+import { type Road, RoadOfPrices, tallestOf } from "./road-of-prices";
+import type { Body } from "./stretch-car";
+import { Windshield } from "./windshield";
+
+/** One year with every text already written, so the browser gets no translations. */
+type Year = {
+  year: number;
+  /** "Coquí 2021" */
+  name: string;
+  /** "La mitad de los 138 anuncios parecidos pide eso. Al 28 dic 2026." */
+  from: string;
+  /** "138 anuncios" */
+  ads: string;
+  /** One for each number of miles a visitor can pick, from the fewest to the most. */
+  found: (Price | Nothing)[];
+  /** "De 10,000 a 140,000 millas, baja $8,800." */
+  worth: string;
+  /** "Coquí 2021, por millas" */
+  byMiles: string;
+  /** "La mitad de los 138 anuncios parecidos" */
+  band: string;
+};
+
+export type Price = {
+  middle: number;
+  low: number;
+  high: number;
+  /** "$20,900" */
+  price: string;
+  /** "Precio justo: $19,500 a $22,600" */
+  fair: string;
+  /** "$19,500 a $22,600" */
+  range: string;
+};
+
+/** No price: why, and the closest pick that has one. */
+type Nothing = {
+  why: string;
+  /** Under a year in the picture: "solo 4 anuncios", or "hasta 88,000 millas" */
+  short: string;
+  instead: Pick & { text: string };
+};
+
+/** A year by its place in the list, and miles by their place on the slider. */
+export type Pick = { year: number; at: number };
+
+const isPrice = (found: Price | Nothing): found is Price => "price" in found;
+
+type Miles = {
+  amount: number;
+  /** "50,000" */
+  short: string;
+  /** "50,000 millas" */
+  text: string;
+  /** "Por año, con 50,000 millas" */
+  byYear: string;
+  /** "Con 50,000 millas. Al 28 dic 2026." */
+  others: string;
+};
+
+type Texts = Record<
+  "year" | "miles" | "drag" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
+  string
+>;
+
+/** The price of one model on a windshield, and how the year and the miles change it. */
+export function CarValue({
+  body,
+  title,
+  miles,
+  years,
+  start,
+  texts,
+  others,
+  children,
+}: {
+  body: Body;
+  title: ReactNode;
+  miles: [Miles, ...Miles[]];
+  years: [Year, ...Year[]];
+  /** The year is the one that is compared with the US. */
+  start: Pick;
+  texts: Texts;
+  others: Others;
+  /** The comparison with the US. It is about one year only. */
+  children: ReactNode;
+}) {
+  const [picked, setPicked] = useState<Pick>();
+  const { year: yearAt, at } = picked ?? start;
+  const year = years[yearAt];
+  const found = year.found[at];
+  const [fewest] = miles;
+  const step = miles[1].amount - fewest.amount;
+  const last = miles.length - 1;
+
+  const [inYear, inMiles] = [String(year.year), String(miles[at].amount)];
+  useInAddress("anio", picked && inYear);
+  useInAddress("millas", picked && inMiles);
+  const yearList = useRef<HTMLSelectElement>(null);
+  const slider = useRef<HTMLInputElement>(null);
+  const save = (next: Pick) => {
+    remember("anio", String(years[next.year].year));
+    remember("millas", String(miles[next.at].amount));
+  };
+  // While someone slides, the address waits until they let go: Safari stops a page that changes it
+  // too often. "change" is that moment, and React has no name for it. Never wait with a timer: an
+  // address that changes while another page loads makes Next.js forget that page.
+  useEffect(() => {
+    const letGo = () => {
+      setUnknown(false);
+      remember("anio", inYear);
+      remember("millas", slider.current?.value ?? inMiles);
+    };
+    const input = slider.current;
+    input?.addEventListener("change", letGo);
+    return () => input?.removeEventListener("change", letGo);
+  }, [inYear, inMiles]);
+  // What was picked when a finger landed on the slider.
+  const landed = useRef(picked);
+  // Both can be used before this code arrives. Then show what is already picked. If nobody touched
+  // them, show the car in the address. It also wins when a visitor comes back to this page, even
+  // with nothing in it, because Next.js kept the page as it was.
+  const arrived = useRef(false);
+  const [unknown, setUnknown] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
+  useEffect(() => {
+    if (!yearList.current || !slider.current) return;
+    const now = {
+      year: yearList.current.selectedIndex,
+      at: (Number(slider.current.value) - fewest.amount) / step,
+    };
+    const touched = now.year !== start.year || now.at !== start.at;
+    const show = (next: Pick) => {
+      setPicked(next);
+      save(next);
+    };
+    if (!arrived.current && touched) show(now);
+    else {
+      const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
+      const place = years.findIndex((other) => String(other.year) === asked);
+      const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
+      setUnknown(asked !== null && place < 0);
+      if (place >= 0 || !Number.isNaN(closest))
+        show({
+          year: place < 0 ? start.year : place,
+          at: Number.isNaN(closest) ? start.at : closest,
+        });
+      else setPicked(undefined);
+    }
+    arrived.current = true;
+  }, []);
+
+  const slide = (next: Partial<Pick>) => setPicked({ year: yearAt, at, ...next });
+  const pick = (next: Partial<Pick>) => {
+    setUnknown(false);
+    slide(next);
+    save({ year: yearAt, at, ...next });
+  };
+
+  const road: Road = year.found.map((one) => (isPrice(one) ? one : undefined));
+  const highest = Math.max(
+    ...years.flatMap(({ found: all }) => all.filter(isPrice).map(({ high }) => high)),
+  );
+
+  return (
+    <>
+      <section className="overflow-hidden pt-1 lg:pt-3">
+        <div className="gutter">
+          <h1 className="title car-title">{title}</h1>
+          {unknown && (
+            <p role="status" className="mt-2 leading-snug font-bold">
+              {texts.otherYear}
+            </p>
+          )}
+        </div>
+        <Windshield body={body}>
+          <div aria-live="polite" aria-atomic="true" className="contents">
+            <p className="glass-car">
+              <b className="font-bold">{year.name}</b>,{" "}
+              <span className="inline-block">{miles[at].text}</span>
+            </p>
+            {isPrice(found) ? (
+              <>
+                <p
+                  className="figure paint"
+                  style={{ "--letters": found.price.length } as CSSProperties}
+                >
+                  <span key={year.year} data-testid="painted" className="paint-stroke">
+                    {found.price}
+                  </span>
+                </p>
+                <p className="glass-fair">{found.fair}</p>
+                <p className="glass-from mt-1.5 max-w-[34em] text-balance">{year.from}</p>
+              </>
+            ) : (
+              <>
+                <p className="figure paint paint-words">
+                  <span data-testid="painted" className="paint-stroke">
+                    {texts.noPrice}
+                  </span>
+                </p>
+                <p className="glass-from max-w-[34em] text-balance">{found.why}</p>
+              </>
+            )}
+          </div>
+          {!isPrice(found) && (
+            <button
+              type="button"
+              className="mt-3 min-h-11 cursor-pointer bg-paper px-4 py-2 leading-tight font-bold text-ink hover:bg-white"
+              onClick={() => {
+                const { year: other, at: otherMiles } = found.instead;
+                (other === yearAt ? slider : yearList).current?.focus();
+                pick({ year: other, at: otherMiles });
+              }}
+            >
+              {found.instead.text}
+            </button>
+          )}
+        </Windshield>
+
+        <div className="hood gutter on-ink bg-ink text-paper" data-testid="controls">
+          <div className="mx-auto flex max-w-[52rem] flex-wrap items-start gap-x-6 gap-y-3 sm:gap-x-10">
+            <div>
+              <p aria-hidden="true" className="mb-1.5 text-sm font-bold">
+                {texts.year}
+              </p>
+              <Field
+                list={yearList}
+                label={texts.year}
+                shown={String(year.year)}
+                options={years.map((other) => other.year)}
+                value={yearAt}
+                onPick={(index) => pick({ year: index })}
+                className="year-field figure w-[3.1em] text-[min(2rem,10vw)] text-ink"
+              />
+            </div>
+            <div className="min-w-0 flex-[1_1_9.5rem]">
+              <p aria-hidden="true" className="flex flex-wrap items-baseline gap-x-2 text-sm">
+                <b className="font-bold">{texts.miles}</b>
+                <span className="figure text-2xl">{miles[at].short}</span>
+              </p>
+              <span className="slider" style={{ "--at": at / last } as CSSProperties}>
+                <svg
+                  viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
+                  className="slider-car mini-on-ink"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <MiniCar body={body} x={0} y={0} />
+                </svg>
+                <input
+                  ref={slider}
+                  type="range"
+                  autoComplete="off"
+                  aria-label={texts.miles}
+                  aria-valuetext={miles[at].text}
+                  min={fewest.amount}
+                  max={miles[last].amount}
+                  step={step}
+                  value={miles[at].amount}
+                  onPointerDown={() => {
+                    landed.current = picked;
+                  }}
+                  // The finger was only scrolling the page.
+                  onPointerCancel={() => setPicked(landed.current)}
+                  onChange={({ target }) =>
+                    slide({ at: (Number(target.value) - fewest.amount) / step })
+                  }
+                />
+              </span>
+              <p
+                aria-hidden="true"
+                className="mt-1.5 flex items-baseline justify-between gap-2 text-xs"
+              >
+                <span>{fewest.short}</span>
+                <b className="slider-label text-center font-bold">{texts.drag}</b>
+                <span>{miles[last].short}</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="gutter py-14 lg:py-24">
+        {/* As tall as the longest one, so the pictures don't move away from the finger on them. */}
+        <div className="grid *:[grid-area:1/1]">
+          <h2 className="title max-w-[16em]">{year.worth}</h2>
+          {years.map((other) => (
+            <p key={other.year} aria-hidden="true" className="title invisible max-w-[16em]">
+              {other.worth}
+            </p>
+          ))}
+        </div>
+        <p className="mt-4 leading-snug lg:text-lg">{texts.tap}</p>
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-2">
+          <RoadOfPrices
+            title={year.byMiles}
+            body={body}
+            road={road}
+            highest={highest}
+            miles={miles}
+            at={at}
+            onPick={(next) => pick({ at: next })}
+            texts={{ band: year.band, noPrice: texts.noPrice }}
+          />
+          <PriceByYear
+            title={miles[at].byYear}
+            body={body}
+            picked={year.year}
+            highest={highest}
+            tallest={tallestOf(100 * years.length, miles.length)}
+            onPick={(index) => pick({ year: years.length - 1 - index })}
+            years={years
+              .map((other) => {
+                const one = other.found[at];
+                return {
+                  year: other.year,
+                  ...(isPrice(one)
+                    ? { amount: one.middle, price: one.price, ads: other.ads }
+                    : { price: texts.noPrice, ads: one.short }),
+                };
+              })
+              .reverse()}
+          />
+        </div>
+        <p className="mt-10 max-w-[60em] text-sm leading-snug text-muted">{texts.similar}</p>
+      </section>
+
+      <section className="gutter here-or-there py-14 lg:py-24">
+        {(yearAt !== start.year || at !== start.at) && (
+          <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{texts.compared}</p>
+        )}
+        {children}
+      </section>
+
+      <OtherCars {...others} at={at} moved={at !== start.at} miles={miles[at]} />
+    </>
+  );
+}
