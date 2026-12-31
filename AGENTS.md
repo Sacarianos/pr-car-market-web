@@ -9,15 +9,16 @@ decided. Read `docs/past-bugs.md` before you start.
 
 ## Commands
 
-| Task                     | Command                                                                              |
-| ------------------------ | ------------------------------------------------------------------------------------ |
-| Install                  | `pnpm install`                                                                       |
-| Work on it               | `pnpm dev`                                                                           |
-| Every check              | `pnpm check`                                                                         |
-| One part of it           | `pnpm check:code`, `pnpm check:browser`, `pnpm check:speed`                          |
-| Fix formatting           | `pnpm format`                                                                        |
-| Pictures of what changed | `scripts/before-and-after.sh "$(git merge-base origin/main HEAD)" .scratch/pictures` |
-| Pictures of every page   | `node scripts/pictures.ts take http://localhost:3000 .scratch/after`                 |
+| Task                      | Command                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| Install                   | `pnpm install`                                                                        |
+| Work on it                | `pnpm dev`                                                                            |
+| Every check               | `pnpm check`                                                                          |
+| One part of it            | `pnpm check:code`, `pnpm check:browser`, `pnpm check:speed`                           |
+| The same on the real site | `SITE_URL=https://pr-car-market.vercel.app pnpm exec playwright test --project phone` |
+| Fix formatting            | `pnpm format`                                                                         |
+| Pictures of what changed  | `scripts/before-and-after.sh "$(git merge-base origin/main HEAD)" .scratch/pictures`  |
+| Pictures of every page    | `node scripts/pictures.ts take http://localhost:3000 .scratch/after`                  |
 
 GitHub runs these checks and pictures, and nothing else. Never add a step there that a laptop can't run.
 
@@ -31,6 +32,7 @@ GitHub runs these checks and pictures, and nothing else. Never add a step there 
 5. This site shows numbers. It doesn't work them out: `pr-car-market` does. A missing number is
    shown as missing, never as zero or a guess.
 6. Every number says how many ads it comes from and when it was last updated.
+   A page with a US number also shows the Auto.dev badge beside it: see `docs/decisions.md`.
 7. Every text lives in `messages/`, in both languages. Spanish comes first.
 8. Every page is listed in `src/i18n/routing.ts`. The site map and the checks read that list.
 9. Never put real ads, seller names, or phones in this repo. Tests and pictures use made-up cars.

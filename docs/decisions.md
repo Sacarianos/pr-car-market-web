@@ -36,13 +36,31 @@ The owner wants it to look amazing, so design gets the most effort.
 - **Fair price:** the middle half of similar ads, adjusted for year and miles. Fewer than 8 similar
   ads means no verdict.
 - **Used, here vs. US:** the asking price here against the US asking price for the same version,
-  year, and miles. Nothing added. No score without a matching version and 8 local ads.
+  year, and miles. Dealers only on both sides: Auto.dev has no private sellers, and ours ask less.
+  Nothing added. No score without a matching version and 8 local ads.
 - **New, here vs. US:** the asking price here against the US sticker price plus Puerto Rico's tax.
   No shipping.
 - **Deals** show year, make, model, miles, price, town, dealer or private, the link, and the day it
   was last checked. An ad 40% or more under the middle says "check it carefully". An ad not checked
   for 10 days is hidden.
-- US prices come from Auto.dev once a month. Its free plan needs a "Powered by Auto.dev" badge.
+- US prices come from Auto.dev once a month.
+
+### Credit for Auto.dev
+
+[Its rules](https://www.auto.dev/attribution), read on December 30, 2026, cover its prices and
+anything we work out from them, such as "28% más aquí."
+
+- Show its badge once on every page with a US number: in the same block, right after the number,
+  seen without scrolling to the footer or clicking. A footer alone doesn't count.
+- `<a href="https://auto.dev"><img src="https://auto.dev/badge/powered-by-light.svg"
+  alt="Powered by Auto.dev" height="20"></a>`. Use `powered-by-dark.svg` on dark backgrounds and the
+  photo badge on photos.
+- Load it from auto.dev, never from a copy. A plain link, without `nofollow`. At least 20 pixels tall,
+  with half its height empty on every side, and smaller than our own name.
+- Never beside numbers that come only from our own ads.
+- Pictures made for sharing need it too. The helper writes "Source: Auto.dev" right after an answer
+  that uses a US number.
+- The first page with a US number also gets a browser test for all of this.
 
 ## Budget and helper
 
@@ -65,6 +83,9 @@ ClasificadosOnline, VIN first: a required VIN that fills in the form, a version 
 miles, a separate box for the payment, posting date and price drops, better filters.
 
 ## What it runs on
+
+The site is at [pr-car-market.vercel.app](https://pr-car-market.vercel.app). Vercel puts every merge
+online by itself.
 
 Next.js and React on Vercel's free plan, Neon Postgres, next-intl for the two languages, Tailwind
 for the style. Charts are our own SVG.
