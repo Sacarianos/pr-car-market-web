@@ -276,6 +276,18 @@ test("a price from fewer than 8 ads can't get in", async () => {
   ).rejects.toThrow("violates foreign key");
 });
 
+test("prices that are far apart, or change their number of ads, get in", async () => {
+  const slug = "yunque-coqui";
+  const wide = { low: 20_000, high: 82_000, lot_under: -26_500, lot_over: 128_500 };
+  const ads = { ads: 15, dealer_ads: 15, owner_ads: 0, similar_ads: 15 };
+  await add("model_years", { slug, year: 1998, ...ads, ...wide, lot: Array(12).fill(1) });
+  const prices = { miles: 50_000, low: 1, middle: 2, high: 3, similar_ads: 15 };
+  await add("model_prices", { slug, year: 1998, ...prices });
+  await db.exec("update model_years set similar_ads = 16 where year = 1998");
+  const { rows } = await db.query("select similar_ads from model_prices where year = 1998");
+  expect(rows).toEqual([{ similar_ads: 16 }]);
+});
+
 test("half of a price can't get in", async () => {
   const year = { slug: "yunque-coqui", year: 1999, dealer_ads: 9, owner_ads: 0, similar_ads: 9 };
   await expect(add("model_years", { ...year, ads: 9, low: 9 })).rejects.toThrow("violates check");
@@ -332,10 +344,12 @@ test("a phone or an email can't get in, and real names can", async () => {
     "7 8 7 5 5 5 0 1 0 0",
     "555-0100",
     "a@example.com",
+    "７８７５５５０１００",
+    "٧٨٧٥٥٥٠١٠٠",
   ]) {
     await expect(add("regions", { region: text }), text).rejects.toThrow("violates check");
     await expect(add("models", { ...model, model: text }), text).rejects.toThrow("violates check");
-    const slug = slugOf(text).replace(/^-/, "");
+    const slug = slugOf(text);
     if (/\d/.test(slug))
       await expect(add("models", { ...model, slug }), slug).rejects.toThrow("violates check");
   }
@@ -347,6 +361,8 @@ test("a phone or an email can't get in, and real names can", async () => {
     ["Ford", "F-150"],
     ["Chrysler", "300C"],
     ["Mazda", "3"],
+    ["Chrysler", "Town & Country"],
+    ["Citroën", "ë-C4 (Sport+)"],
   ])
     await add("models", { ...model, slug: slugOf(`${make} ${name}`), make, model: name });
 });

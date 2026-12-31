@@ -84,3 +84,12 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   Next.js keeps a page as it was. Leave a page, come back by a link, and compare it with a reload. (#29)
 - The charts of a car moved up or down when a tap on them picked a year without a price, or with a longer
   text over them. Keep room for the longest text, and test the place of what gets tapped. (#29)
+- The rules of the database let in a phone with other spaces or as an address, and a seller's name as a
+  "reason". Say which characters are fine instead of which aren't, and use a fixed list where one is
+  possible. (#33)
+- The same rules refused real numbers that the made-up cars never have: a Camry with a gap but no
+  example, and a price column under $0. Try new rules on the laptop's real ads before they merge. (#33)
+- A missing number passed inside of a list, and a US price from 1 ad got in: in Postgres, a check that
+  can't be answered passes. Test each rule with a missing value too. (#33)
+- The script that sets up the database could save the owner's password as the website's, and dropped
+  "channel_binding" from the address. Sign in with each new address before saving it. (#33)

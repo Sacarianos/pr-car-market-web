@@ -8,6 +8,9 @@ export function withSignIn(address: string, role: string, password: string) {
   return url.href;
 }
 
+/** Neon's shared connections are for the website. Setting up needs one of its own. */
+export const directOf = (address: string) => address.replace(/-pooler(?=\.[^/]*neon\.tech)/, "");
+
 /** The same address as the settings that psql reads, so the password isn't in its command. */
 export function signInOf(address: string) {
   const url = new URL(address);
@@ -20,5 +23,7 @@ export function signInOf(address: string) {
     PGPASSWORD: decodeURIComponent(url.password),
     PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
     PGSSLMODE: url.searchParams.get("sslmode") ?? "require",
+    // Without it, the password could go to a server that only says it is ours.
+    PGCHANNELBINDING: url.searchParams.get("channel_binding") ?? "prefer",
   };
 }

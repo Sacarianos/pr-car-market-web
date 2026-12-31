@@ -4,18 +4,19 @@
  *   node scripts/database.ts           runs the files of database/ that it doesn't have yet
  *   node scripts/database.ts sign-ins  gives new passwords to the website and the laptop
  *
- * The addresses are in ~/.config/pr-car-market, which only you can read: owner.url, which you put
- * there, and website.url and uploader.url, which "sign-ins" writes. The old passwords stop working.
+ * The addresses are in ~/.config/car-market, which only you can read: neon-owner.url, which you put
+ * there, and neon-website.url and neon-uploader.url, which "sign-ins" writes. The old passwords stop
+ * working.
  */
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { signInOf, withSignIn } from "./database-address.ts";
+import { directOf, signInOf, withSignIn } from "./database-address.ts";
 
 const FILES = join(import.meta.dirname, "../database");
-const ADDRESSES = join(homedir(), ".config/pr-car-market");
+const ADDRESSES = join(homedir(), ".config/car-market");
 
 /** Runs with psql. The password goes in its environment, where a list of programs doesn't show it. */
 function run(address: string, sql: string, ...more: string[]) {
@@ -36,18 +37,22 @@ function run(address: string, sql: string, ...more: string[]) {
   return stdout.trim();
 }
 
-const owner = readFileSync(join(ADDRESSES, "owner.url"), "utf8").trim();
+const ownerFile = join(ADDRESSES, "neon-owner.url");
+for (const path of [ADDRESSES, ownerFile])
+  if (statSync(path).mode & 0o077)
+    throw new Error(`Others can read ${path}. Run: chmod go= ${path}`);
+const saved = readFileSync(ownerFile, "utf8").trim();
+const owner = directOf(saved);
 const [job] = process.argv.slice(2);
 
 if (job === "sign-ins") {
-  mkdirSync(ADDRESSES, { recursive: true, mode: 0o700 });
   for (const role of ["website", "uploader"]) {
     const password = randomBytes(32).toString("hex");
-    const address = withSignIn(owner, role, password);
+    const address = withSignIn(role === "website" ? saved : owner, role, password);
     run(owner, `alter role ${role} login password '${password}'`);
     const found = run(address, "select current_user");
     if (found !== role) throw new Error(`The new address signs in as ${found}, not as ${role}`);
-    const file = join(ADDRESSES, `${role}.url`);
+    const file = join(ADDRESSES, `neon-${role}.url`);
     writeFileSync(`${file}.new`, `${address}\n`, { mode: 0o600 });
     renameSync(`${file}.new`, file);
     console.log(`saved ${file}`);

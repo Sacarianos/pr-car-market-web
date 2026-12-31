@@ -2,10 +2,11 @@
 -- https://github.com/Sacarianos/pr-car-market/blob/main/docs/public-data.md
 -- `tests/database.test.ts` has the line of each column, and fails for a column without one.
 
--- Names only. No name of a car or a town has 7 digits, so a phone can't get in, however it is written.
+-- Names only: Latin letters, numbers, and a few signs. No car or town has 7 digits in its name, so a
+-- phone can't get in. A name of a person can, so the laptop never sends a text that a seller wrote.
 create domain name_text as text check (
   length(value) between 1 and 60
-  and value !~ '@'
+  and value ~ '^[A-Za-zÀ-ÖØ-öø-ÿ0-9 .,&/()+''!-]+$'
   and length(regexp_replace(value, '\D', '', 'g')) < 7
 );
 create domain ads_count as integer check (value >= 0);
@@ -42,14 +43,15 @@ create table models (
   unique (make, model)
 );
 
--- "ads" are for that year. "similar_ads" are up to a year older or newer, and say their miles.
+-- "ads" are of that year, and only the ones with a price that counts. "similar_ads" are up to a year
+-- older or newer, and also say their miles.
 create table model_years (
   slug text references models on delete cascade,
   year smallint check (year between 1900 and 2100),
   ads ads_count not null,
   low dollars,
   high dollars,
-  lot_under dollars,
+  lot_under integer, -- Can be under 0 when the prices are far apart.
   lot_over dollars,
   lot integer[] check (
     cardinality(lot) = 12 and 0 <= all (lot) and array_position(lot, null) is null
@@ -85,7 +87,7 @@ create table model_prices (
   similar_ads ads_count not null check (similar_ads >= 8),
   primary key (slug, year, miles),
   foreign key (slug, year, similar_ads) references model_years (slug, year, similar_ads)
-    on delete cascade,
+    on delete cascade on update cascade,
   check (low <= middle and middle <= high)
 );
 
