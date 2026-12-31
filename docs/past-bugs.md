@@ -19,3 +19,47 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   other pull requests' pictures. Test what a script does when a step fails. (#3)
 - Two shades of a color counted as "exactly the same". Test a check with the smallest change it
   should notice. (#3)
+- Auto.dev's own badge code leaves a cookie on every visitor. Load it from `www.auto.dev` with
+  `crossOrigin="anonymous"`, and run the cookie test after adding anything from another site. (#23)
+- The big headline ran off the side of the phone with one car and fit with another. Test every car, at
+  every width. (#23)
+- On tablets, the car that stays on top covered the row a keyboard was on. Test anything that sticks
+  to the screen at tablet sizes too. (#23)
+- A car tapped before the page finished loading stayed picked while the headline showed another one.
+  Test what a visitor can touch before the code arrives. (#23)
+- Going back with Shift+Tab put the keyboard on the badge, hidden behind the car that stays on top.
+  Test the keyboard in both directions. (#23)
+- The car's first movement started with a red bar on both cars, even the US one. Look at the first
+  moment of a movement, not only its end. (#23)
+- The same made-up price said 40 ads in one place and 142 in another. When two parts of a page show
+  the same number, a test compares its ads too. (#23)
+- After a language change, a tap on a car did nothing. Next.js keeps the page you left alive, and both
+  pages had buttons with the same `name`. Names that group things come from `useId`. (#23)
+- Picking a car in one part of the page left another part on a different car. One page has one picked
+  car, and the address has it too. (#23)
+- Picking a car made the page jump about 30 pixels, though no section changed its size: the browser
+  scrolls to make up for letters that change size. Check the scroll, not only the layout. (#23)
+- After a language change, a link inside the page led nowhere: both pages had a place with the same
+  `id`. Those carry the language, as in `finding-es`. (#23)
+- On a narrow phone, the prices in a picture ran into each other. Check that words side by side
+  never touch, not only that they fit on the screen. (#23)
+- The link to the comparison landed on a car still half stretched, with its full price written on it.
+  A drawing that moves with the scroll must be done when all of it is on the screen. (#23)
+- A button had no name for a screen reader: text inside `role="status"` doesn't count as one. Put the
+  spoken text beside the button. (#23)
+- A long headline made its column wider, so the text beside it took another line and the page moved.
+  In a grid, a column of `1fr` grows with its content: write `minmax(0, 1fr)`. (#23)
+- With letters at twice the size, as a phone can write them, words ran past the screen. Check that
+  size too, and let side-by-side parts wrap. (#23)
+- A town picked before the page's code arrived kept its name, with the number of another town. Every
+  list needs its own test of a choice made before the code arrives. (#23)
+- On a narrow phone, the prices by year hid every other year, so a year without a price looked blank.
+  Never hide a number to make room: make the letters narrower, and test every number at 320 wide. (#23)
+- With a car already picked, a tap on a most listed car showed the new one and left the old one in the
+  address, because following a link writes the old one again. Test each way to pick a car after
+  another one was picked, and look at the address too. (#23)
+- A tap on a most listed car didn't go up to the search when the address already led there: a browser
+  doesn't move for an address that stays the same. Test a link twice in a row. (#23)
+- After leaving the site and pressing Back, the page showed another year: the browser fills in lists and
+  buttons by itself, and the page took that for a visitor's choice. Turn it off with
+  `autoComplete="off"`, and test leaving and coming back. (#23)

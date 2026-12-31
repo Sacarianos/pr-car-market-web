@@ -1,0 +1,991 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const HOMES = ["/", "/en"];
+
+/** Who makes each made-up model. */
+const MAKES = {
+  Ceiba: "Cordillera",
+  Coquí: "Yunque",
+  "Flamboyán Cross": "Cordillera",
+  Guaraguao: "Borikén",
+  Múcaro: "Borikén",
+  Pitirre: "Caguana",
+  Reinita: "Yunque",
+  Yagrumo: "Yunque",
+};
+
+/** Picks a make and then one of its models, in the language on the screen. */
+async function lookUp(page: Page, model: keyof typeof MAKES) {
+  const list = (label: RegExp) => page.getByLabel(label).filter({ visible: true });
+  await list(/^(Marca|Make)$/).selectOption(MAKES[model]);
+  await list(/^(Modelo|Model)$/).selectOption(model);
+}
+
+test("the Auto.dev badge follows its rules", async ({ page }) => {
+  for (const path of HOMES) {
+    await test.step(path, async () => {
+      await page.goto(path);
+      const badge = page.getByRole("img", { name: "Powered by Auto.dev", exact: true });
+      await expect(badge, "once on the page").toHaveCount(1);
+      // From Auto.dev itself, and really there.
+      await expect(badge).toHaveAttribute("src", /^https:\/\/(www\.)?auto\.dev\/badge\/.*light/);
+      await expect
+        .poll(() => badge.evaluate((image: HTMLImageElement) => image.naturalWidth))
+        .toBeGreaterThan(0);
+
+      const link = page.getByRole("link", { name: "Powered by Auto.dev" });
+      await expect(link).toHaveAttribute("href", "https://auto.dev");
+      expect((await link.getAttribute("rel")) ?? "", "a plain link").not.toContain("nofollow");
+
+      const box = await badge.boundingBox();
+      const price = await page.getByTestId("us-price").boundingBox();
+      const name = await page.getByRole("link", { name: "Puerto Rico Car Market" }).boundingBox();
+      if (!box || !price || !name) throw new Error("Something is missing on the page");
+      expect(box.height).toBeGreaterThanOrEqual(20);
+      expect(name.width * name.height, "smaller than our name").toBeGreaterThan(
+        box.width * box.height,
+      );
+      const together = page.locator("section").filter({ has: badge }).getByTestId("us-price");
+      await expect(together, "in the same block as the US price").toHaveCount(1);
+      // Beside the US price on a computer, and right under it on a phone.
+      const beside = box.y < price.y + price.height && box.y + box.height > price.y;
+      const gap = beside ? box.x - (price.x + price.width) : box.y - (price.y + price.height);
+      expect(gap, "right after the US price").toBeGreaterThanOrEqual(0);
+      expect(gap, "right after the US price").toBeLessThanOrEqual(40);
+
+      // Nothing else may touch the empty space around it: half its height on every side.
+      const crowding = await badge.evaluate((image) => {
+        const { left, top, right, bottom, height } = image.getBoundingClientRect();
+        const room = height / 2 - 0.5;
+        return [...document.querySelectorAll("main *, header *")]
+          .filter((other) => !other.contains(image) && other !== image)
+          .filter((other) => other.childElementCount === 0)
+          .filter((other) => {
+            const box = other.getBoundingClientRect();
+            const apart =
+              box.right <= left - room ||
+              box.left >= right + room ||
+              box.bottom <= top - room ||
+              box.top >= bottom + room;
+            return box.width > 0 && box.height > 0 && !apart;
+          })
+          .map((other) => other.outerHTML.slice(0, 100));
+      });
+      expect(crowding, "things too close to it").toEqual([]);
+    });
+  }
+});
+
+test("nobody can take the made-up numbers for real ones", async ({ page }) => {
+  for (const [path, notice] of [
+    ["/", "carros y números inventados"],
+    ["/en", "made-up cars and numbers"],
+  ]) {
+    await page.goto(path);
+    const sample = page.getByText(notice);
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 500) {
+      await page.evaluate((top) => window.scrollTo(0, top), y);
+      await expect(sample, `${y} pixels down`).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
+test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const row = page.locator("label", { hasText: "Reinita" });
+  await row.evaluate((last) => last.scrollIntoView({ block: "end" }));
+  await (isMobile ? row.tap() : row.click());
+  await expect(page.getByTestId("finding")).toHaveText(
+    "Un Yunque Reinita 2021 pide 12% menos aquí.",
+  );
+  await expect(page.getByTestId("us-price")).toContainText("$15,000");
+  // The answer is in sight right after picking the last car, even on a phone.
+  await expect(page.getByTestId("here-price")).toBeInViewport({ ratio: 1 });
+  if (isMobile)
+    await expect(page.getByText("Dealers de aquí, a 40,000 millas")).toBeInViewport({ ratio: 1 });
+});
+
+test("a car picked before the page finishes loading is the one it shows", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  // Everything but the code is here: the texts, the style, and the letters.
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("label", { hasText: "Reinita" }).click();
+  const reinita = page.getByRole("radio", { name: /^Yunque Reinita/ });
+  await expect(reinita).toBeChecked();
+  await expect(page.getByTestId("finding")).toContainText("Coquí");
+  release();
+  await expect(page.getByTestId("finding")).toContainText("Reinita");
+  await expect(reinita).toBeChecked();
+});
+
+test("the search finds a price, and says so when there are too few ads", async ({ page }) => {
+  for (const [path, year, start, few] of [
+    ["/", "Año", "$19,000 a $22,000", "Solo 5 anuncios"],
+    ["/en", "Year", "$19,000 to $22,000", "Only 5 ads"],
+  ]) {
+    await page.goto(path);
+    const answer = page.getByTestId("answer");
+    await expect(answer).toContainText(start);
+    await expect(answer).toContainText(/64 (ads|anuncios).*2026/);
+
+    // It keeps the year when it can, and offers only the years that car has.
+    await lookUp(page, "Guaraguao");
+    await expect(answer).toContainText("$30,600");
+    await expect(answer).toContainText("48");
+    await lookUp(page, "Ceiba");
+    await expect(page.getByLabel(year).locator("option:checked")).toHaveText("2021");
+    await expect(page.getByLabel(year).locator("option")).toHaveText([
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+    ]);
+    await page.getByLabel(year).selectOption("2023");
+    await expect(answer).toContainText(few);
+    await expect(answer, "no price from 5 ads").not.toContainText("$");
+    await expect(answer).toContainText("2026");
+    // It offers the closest year with a price, and leaves the keyboard on the list.
+    await answer.getByRole("button", { name: /2022: 23 (ads|anuncios)/ }).click();
+    await expect(page.getByLabel(year)).toBeFocused();
+    await expect(page.getByLabel(year).locator("option:checked")).toHaveText("2022");
+    await expect(answer).toContainText("$28,500");
+  }
+});
+
+test("the search works with only a keyboard, and is read out loud", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("¿Cuánto vale un");
+  const [make, model] = ["Marca", "Modelo"].map((name) => page.getByRole("combobox", { name }));
+  for (let i = 0; i < 6; i++) {
+    if (await make.evaluate((list) => list === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(make).toBeFocused();
+  const outline = await make.evaluate(
+    (list) => getComputedStyle(list.parentElement as HTMLElement).outlineStyle,
+  );
+  expect(outline, "shows where the keyboard is").toBe("solid");
+  await page.keyboard.type("Cag");
+  await expect(make.locator("option:checked")).toHaveText("Caguana");
+  await page.keyboard.press("Tab");
+  await expect(model).toBeFocused();
+  await expect(model.locator("option:checked")).toHaveText("Pitirre");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Año" })).toBeFocused();
+  const spoken = page.getByTestId("answer").locator("[aria-live=polite]");
+  await expect(spoken).toContainText("$16,700 a $19,200");
+  await expect(spoken).toContainText("45 anuncios");
+});
+
+// A make brings its most listed model. The lists of models are still those of the first make.
+for (const [list, option, model, price] of [
+  ["Marca", "Caguana", "Pitirre", "$16,900"],
+  ["Modelo", "Reinita", "Reinita", "$10,500"],
+])
+  test(`a ${list} picked before the page finishes loading is the one it shows`, async ({
+    page,
+  }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/*.js*", async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.getByLabel(list).selectOption(option);
+    await page.getByLabel("Año").selectOption("2020");
+    await page.getByLabel("Busca tu pueblo").selectOption("Ponce");
+    release();
+    await expect(page.getByTestId("answer")).toContainText(price);
+    await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
+    await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+    await expect(page.getByTestId("town-ads")).toHaveText("690 anuncios");
+    await expect(page).toHaveURL(/pueblo=ponce/);
+  });
+
+// The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
+for (const width of [320, 390, 768, 1024, 1280, 1920])
+  for (const path of HOMES)
+    test(`every search fits, and searching moves nothing: ${path}, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const year = page.getByLabel(/^(Año|Year)$/);
+      let start: number | undefined;
+      for (const car of Object.keys(MAKES) as (keyof typeof MAKES)[]) {
+        await lookUp(page, car);
+        await year.selectOption({ index: 0 });
+        const { tooWide, bottom } = await page.evaluate(() => {
+          const title = document.querySelector("h1") as HTMLElement;
+          const room = (title.parentElement as HTMLElement).getBoundingClientRect().right;
+          const past = (part: Element, limit: number) => {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            return range.getBoundingClientRect().right > limit + 1;
+          };
+          const lines = [...title.querySelectorAll(":scope > .block")];
+          const fields = [...title.querySelectorAll(".field")];
+          return {
+            tooWide: [
+              ...lines.filter((line) => past(line, room)),
+              ...fields.filter((field) =>
+                past(
+                  field.querySelector(".field-text") as Element,
+                  (field.querySelector(".field-arrow") as Element).getBoundingClientRect().left,
+                ),
+              ),
+            ].map((part) => part.textContent),
+            bottom:
+              (document.querySelector("section") as HTMLElement).getBoundingClientRect().bottom +
+              window.scrollY,
+          };
+        });
+        const which = `${path}, ${width} pixels wide, ${car}`;
+        expect(tooWide, `too wide: ${which}`).toEqual([]);
+        start ??= bottom;
+        expect(Math.abs(bottom - start), `the page moved: ${which}`).toBeLessThan(1);
+      }
+    });
+
+// In English the price is longest.
+for (const width of [320, 390, 1024, 1280])
+  test(`every price fits in its place, ${width} pixels wide`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en");
+    const year = page.getByLabel("Year");
+    for (const car of Object.keys(MAKES) as (keyof typeof MAKES)[]) {
+      await lookUp(page, car);
+      for (let each = 0; each < (await year.locator("option").count()); each++) {
+        await year.selectOption({ index: each });
+        const { text, past, apart } = await page.getByTestId("answer").evaluate((answer) => {
+          const range = document.createRange();
+          range.selectNodeContents(answer.querySelector(".figure") as Element);
+          const past = range.getBoundingClientRect().right - answer.getBoundingClientRect().right;
+          const edges = [...answer.querySelectorAll("[data-testid=edges] span")].map((one) =>
+            one.getBoundingClientRect(),
+          );
+          const apart = edges.slice(1).map((one, before) => one.left - edges[before].right);
+          return { text: range.toString(), past, apart };
+        });
+        expect(past, `"${text}": pixels past its place`).toBeLessThanOrEqual(1);
+        expect(Math.min(...apart), `"${text}": pixels between two prices`).toBeGreaterThan(3);
+      }
+    }
+  });
+
+test("a keyboard keeps its place when the page finishes loading", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByLabel("Marca").selectOption("Caguana");
+  await page.getByLabel("Modelo").focus();
+  release();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Pitirre");
+  await expect(page.getByLabel("Modelo")).toBeFocused();
+});
+
+test("a make offers its own models, and starts with the most listed one", async ({ page }) => {
+  await page.goto("/");
+  const model = page.getByLabel("Modelo");
+  await expect(page.getByLabel("Marca").locator("option")).toHaveText([
+    "Borikén",
+    "Caguana",
+    "Cordillera",
+    "Yunque",
+  ]);
+  await expect(page.getByLabel("Marca").locator("option:checked")).toHaveText("Yunque");
+  await expect(model.locator("option")).toHaveText(["Coquí", "Reinita", "Yagrumo"]);
+  await page.getByLabel("Marca").selectOption("Cordillera");
+  await expect(model.locator("option")).toHaveText(["Ceiba", "Flamboyán Cross"]);
+  await expect(model.locator("option:checked")).toHaveText("Flamboyán Cross");
+  await expect(page).toHaveURL("/?carro=cordillera-flamboyan-cross-2021");
+});
+
+test("the keyboard goes through the search in the order it is read", async ({ page }) => {
+  for (const [path, first, second, third] of [
+    ["/", "Marca", "Modelo", "Año"],
+    ["/en", "Year", "Make", "Model"],
+  ]) {
+    await page.goto(path);
+    await page.getByLabel(first).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel(second)).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel(third, { exact: true })).toBeFocused();
+  }
+});
+
+test("a searched car stays: in the comparison, the address, and the other language", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await lookUp(page, "Reinita");
+  await page.getByLabel("Año").selectOption("2020");
+  await expect(
+    page.getByRole("heading", { name: /A 2021 Yunque Reinita|Un Yunque Reinita 2021/ }),
+  ).toBeVisible();
+  await expect(page).toHaveURL("/?carro=yunque-reinita-2020");
+
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en?carro=yunque-reinita-2020");
+  await expect(page.getByLabel("Year").locator("option:checked")).toHaveText("2020");
+  await expect(page.getByLabel("Model", { exact: true }).locator("option:checked")).toHaveText(
+    "Reinita",
+  );
+  await expect(
+    page.getByRole("heading", { name: /A 2021 Yunque Reinita|Un Yunque Reinita 2021/ }),
+  ).toBeVisible();
+
+  // Next.js keeps the Spanish page as it was, so the new car must get there too.
+  await lookUp(page, "Flamboyán Cross");
+  await page.getByRole("link", { name: "Español" }).click();
+  await expect(page).toHaveURL("/?carro=cordillera-flamboyan-cross-2020");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Flamboyán Cross");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+
+  // Picking a car in the comparison changes the search and the address too.
+  await expect(page.getByText("Todavía no comparamos la del 2020.")).toBeVisible();
+  await page.getByRole("radio", { name: /^Cordillera Ceiba/ }).check({ force: true });
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Ceiba");
+  await expect(page).toHaveURL(/\?carro=cordillera-ceiba-2022$/);
+  await expect(page.getByText("Todavía no comparamos la del 2020.")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("finding")).toContainText("Ceiba");
+  // An address that isn't a car changes nothing.
+  await page.goto("/?carro=corolla-2021");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
+  const sorry = page.getByText("No tenemos ese carro. Este es el Yunque Coquí 2021.");
+  await expect(sorry).toBeVisible();
+  await lookUp(page, "Reinita");
+  await expect(sorry).toHaveCount(0);
+});
+
+test("the links inside the page lead to the right place, in both languages", async ({ page }) => {
+  await page.goto("/");
+  // The Spanish page stays alive behind the English one.
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  await page.getByRole("link", { name: "Compare it with the US" }).click();
+  await expect(page.getByRole("heading", { name: /^A 2021 Yunque Coquí/ })).toBeInViewport({
+    ratio: 1,
+  });
+  await page.getByRole("link", { name: "Look up another car" }).click();
+  await expect(page.getByLabel("Make")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("Year").selectOption("2019");
+  await expect(page.getByRole("link", { name: "Compare the 2021 with the US" })).toBeVisible();
+});
+
+test("the map tells how many ads any town has", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const towns = page.locator("section", { hasText: "Busca tu pueblo" });
+  const list = page.getByLabel("Busca tu pueblo");
+  await expect(list.locator("option")).toHaveCount(78);
+  await list.selectOption("Mayagüez");
+  await expect(page.getByTestId("town-ads")).toHaveText("300 anuncios");
+  await expect(towns).toContainText("Número 11 de 78 pueblos");
+  const ponce = towns
+    .locator("[data-town]")
+    .nth(
+      await list
+        .locator("option", { hasText: "Ponce" })
+        .evaluate((one) => (one as HTMLOptionElement).index),
+    );
+  await (isMobile ? ponce.tap() : ponce.click());
+  await expect(list.locator("option:checked")).toHaveText("Ponce");
+  await expect(page.getByTestId("town-ads")).toHaveText("690 anuncios");
+  // The sea south of Ponce.
+  const box = await ponce.boundingBox();
+  if (!box) throw new Error("Ponce is missing");
+  await list.selectOption("Aibonito");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height + 4);
+  await expect(list.locator("option:checked")).toHaveText("Ponce");
+  await page.reload();
+  await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
+});
+
+test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const top = page.locator("section", {
+    hasText: "Los 5 más anunciados son 1 de cada 7 anuncios.",
+  });
+  await expect(top.getByRole("listitem")).toHaveCount(5);
+  await expect(top.getByRole("listitem").first()).toHaveText("Yunque Coquí 640 anuncios");
+  await expect(top).toContainText("80 de los 16,650 anuncios");
+  await expect(top).toContainText("28 de diciembre de 2026");
+  const towns = page.locator("section", { hasText: "Los pueblos con más" });
+  await expect(towns.getByRole("listitem")).toHaveCount(isMobile ? 3 : 6);
+  await expect(towns.getByRole("listitem").first()).toHaveText("San Juan2,710 anuncios");
+  await expect(towns).toContainText("De 16,650 anuncios");
+  await expect(towns).toContainText("28 de diciembre de 2026");
+});
+
+test("every line of cars starts at the same place, with a whole car", async ({ page }) => {
+  await page.goto("/");
+  const lanes = await page.locator(".lane > svg").evaluateAll((all) =>
+    all.map((lane) => {
+      const [line, first] = [lane, lane.querySelector("use") as Element].map((part) =>
+        part.getBoundingClientRect(),
+      );
+      return {
+        start: line.left,
+        gap: Math.abs(first.left - line.left),
+        cut: first.right > line.right,
+      };
+    }),
+  );
+  expect(lanes).toHaveLength(5);
+  for (const { start, gap, cut } of lanes) {
+    expect(start).toBe(lanes[0].start);
+    expect(gap, "pixels before the first car").toBeLessThan(1);
+    expect(cut, "the first car is whole").toBe(false);
+  }
+});
+
+test("a most listed car leads to its price", async ({ page }) => {
+  await page.goto("/");
+  const yagrumo = page.getByRole("link", { name: /^Yunque Yagrumo/ });
+  // In a new tab, the car opens there and this page stays as it was.
+  const [tab] = await Promise.all([
+    page.context().waitForEvent("page"),
+    yagrumo.click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await expect(tab.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
+  await yagrumo.click();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
+  await expect(page.getByLabel("Marca")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/\?carro=yunque-yagrumo-2019(#search-es)?$/);
+  // From here on, the address leads to the search, not to the last place a link led to.
+  await page.getByLabel("Año").selectOption("2020");
+  await expect(page).toHaveURL(/\?carro=yunque-yagrumo-2020$/);
+});
+
+test("a most listed car takes the place of the picked one, also in the address", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await lookUp(page, "Pitirre");
+  await expect(page).toHaveURL(/\?carro=caguana-pitirre-2021$/);
+  for (const model of ["Guaraguao", "Yagrumo"] as const) {
+    const make = MAKES[model];
+    await page.getByRole("link", { name: new RegExp(`^${make} ${model}`) }).click();
+    await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
+    await expect(page).toHaveURL(
+      new RegExp(`\\?carro=[a-z]+-${model.toLowerCase()}-\\d+(#search-es)?$`),
+    );
+    await page.reload();
+    await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
+  }
+  // Also when the address already leads to the search.
+  await page.getByRole("link", { name: "Busca otro carro" }).click();
+  await expect(page).toHaveURL(/#search-es$/);
+  await page.getByRole("link", { name: /^Borikén Guaraguao/ }).click();
+  await expect(page.getByLabel("Marca")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/\?carro=boriken-guaraguao-\d+$/);
+  // A link of the road keeps both the car and the place it leads to.
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await expect(page).toHaveURL(/\?carro=boriken-guaraguao-\d+#[a-z]+-es$/);
+});
+
+test("the copied link opens the same car", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await lookUp(page, "Yagrumo");
+  await expect(page.getByRole("link", { name: "con Estados Unidos" })).toContainText(/la del 2019/);
+  await page.getByLabel("Año").selectOption("2019");
+  await expect(page.getByRole("link", { name: "Compárala con Estados Unidos" })).toBeVisible();
+  await lookUp(page, "Reinita");
+  await page.getByRole("button", { name: "Copiar enlace" }).click();
+  await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
+  await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+});
+
+test("a browser that doesn't let the page copy shows the address", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Copiar enlace" }).click();
+  const address = page.getByLabel("Cópialo de aquí");
+  await expect(address).toHaveValue(/\/\?carro=yunque-coqui-2021$/);
+  await expect(address).toBeFocused();
+  await expect(page.getByRole("button", { name: "Copiado" })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
+  await expect(address).toHaveCount(2);
+  for (const each of await address.all()) {
+    const box = await each.boundingBox();
+    expect(box?.x, "starts on the screen").toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0), "ends on the screen").toBeLessThanOrEqual(360);
+  }
+});
+
+test("Back inside the page keeps the picked car and town in the address", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await expect(page).toHaveURL(/#towns-es$/);
+  await page.getByLabel("Busca tu pueblo").selectOption("Ponce");
+  await lookUp(page, "Reinita");
+  await page.goBack();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+  await expect(page).toHaveURL(/carro=yunque-reinita-2021/);
+  await expect(page).toHaveURL(/pueblo=ponce/);
+  // Also the town that the page starts with, when someone picks it again.
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await page.getByLabel("Busca tu pueblo").selectOption("San Juan");
+  await page.goBack();
+  await expect(page).toHaveURL(/pueblo=san-juan/);
+});
+
+test("the picked car and town are still there after leaving the site and coming back", async ({
+  page,
+}) => {
+  for (const [path, car, year, town] of [
+    ["/", "Guaraguao", "2021", "Ponce"],
+    ["/en", "Ceiba", "2021", "Caguas"],
+    ["/", "Yagrumo", "2020", "San Juan"],
+  ] as const) {
+    await page.goto(path);
+    await lookUp(page, car);
+    await page.getByLabel(/^(Año|Year)$/).selectOption(year);
+    await page.getByLabel(/^(Busca tu pueblo|Find your town)$/).selectOption(town);
+    const address = page.url();
+    await page.goto("about:blank");
+    await page.goBack();
+    // It is in the address, so wait for the code: only then can it change the car.
+    await expect(page.getByTestId("by-year")).toContainText(car);
+    await expect(page.getByLabel(/^(Modelo|Model)$/).locator("option:checked")).toHaveText(car);
+    await expect(page.getByLabel(/^(Año|Year)$/).locator("option:checked")).toHaveText(year);
+    expect(page.url(), car).toBe(address);
+  }
+});
+
+test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    navigator.share = async (sent) => {
+      document.title = `${sent?.text} ${sent?.url}`;
+    };
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          document.title = `copied ${text}`;
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await lookUp(page, "Ceiba");
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
+  await expect(page).toHaveTitle(
+    isMobile
+      ? /^Cordillera Ceiba 2021: \$22,700 a \$26,400, 19 anuncios, al 28\sdic\s2026\. Muestra.* http.*\/\?carro=cordillera-ceiba-2021$/
+      : /^copied http.*\/\?carro=cordillera-ceiba-2021$/,
+  );
+});
+
+test("the first screen of a phone shows the way to the rest", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Más anunciados" })).toBeInViewport({ ratio: 1 });
+});
+
+test("a phone that can't open its menu copies the link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    navigator.share = () => Promise.reject(new DOMException("no", "NotAllowedError"));
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
+  await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
+});
+
+test("no two places have the same id, also after a language change", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  await expect(page.getByLabel("Year")).toBeVisible();
+  const twice = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    return ids.filter((id, at) => ids.indexOf(id) !== at);
+  });
+  expect(twice).toEqual([]);
+});
+
+test("the road leads to every part of the page", async ({ page }) => {
+  await page.goto("/en");
+  const road = page.getByRole("navigation", { name: "On this page" });
+  for (const [link, title] of [
+    ["Here vs. US", /^A 2021 Yunque Coquí costs/],
+    ["Most listed", "The 5 most listed are 1 in 7 ads."],
+    ["By town", /of the ads are in San Juan/],
+    ["Coming up", "More on the way"],
+  ] as const) {
+    await road.getByRole("link", { name: link }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("a model without the picked year shows the closest one with a price", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Año").selectOption("2019");
+  await lookUp(page, "Ceiba");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+  // The year someone chose comes back with a model that has it.
+  await lookUp(page, "Yagrumo");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2019");
+});
+
+test("the prices by year are of the picked car, and a missing one says so", async ({ page }) => {
+  await page.goto("/");
+  const picture = page.getByTestId("by-year");
+  await expect(picture).toContainText("Yunque Coquí por año");
+  await lookUp(page, "Ceiba");
+  await expect(picture).toContainText("Cordillera Ceiba por año");
+  await expect(picture).toContainText("Sin precio");
+  await expect(picture).toContainText("5 anuncios en total");
+  // Also on the narrowest phones, no year is left out.
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const words of ["$23,900", "$26,300", "$28,500", "Sin precio", "2021", "2023"])
+      await expect(
+        picture.locator("b", { hasText: words }).filter({ visible: true }),
+        `${words}, ${width} wide`,
+      ).toHaveCount(1);
+  }
+});
+
+test("the name of the site leads to the top, with the picked car", async ({ page }) => {
+  await page.goto("/");
+  await lookUp(page, "Reinita");
+  await page.getByRole("banner").getByRole("link", { name: "Puerto Rico Car Market" }).click();
+  await expect(page).toHaveURL("/?carro=yunque-reinita-2021");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+// Laptops: the point is one car longer than the other, so they must be seen together.
+for (const size of ["1280x720", "1366x768", "1440x900", "1920x1080"])
+  test(`both cars, both prices, and the badge fit on one screen, ${size}`, async ({ page }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    for (const path of HOMES) {
+      await page.goto(`${path}?carro=cordillera-flamboyan-cross-2021`);
+      await page.locator("a[href^='#finding']").last().click();
+      const section = page.locator("section", { has: page.getByTestId("finding") });
+      for (const car of await section.getByRole("radio").all()) {
+        await car.check({ force: true });
+        for (const part of [
+          page.getByTestId("finding"),
+          page.getByTestId("here-price"),
+          section.locator(".car-scene").first(),
+          page.getByTestId("us-price"),
+          section.locator(".car-scene").last(),
+          section.getByRole("link", { name: "Auto.dev" }),
+        ])
+          await expect(part).toBeInViewport({ ratio: 0.98 });
+        const room = await section.evaluate((all) => {
+          const letters = document.createRange();
+          letters.selectNodeContents(all.querySelector("h2") as Element);
+          const chart = all.querySelector("fieldset") as Element;
+          const notice = document.querySelector("main > .sticky") as Element;
+          return {
+            beside: chart.getBoundingClientRect().left - letters.getBoundingClientRect().right,
+            above: chart.getBoundingClientRect().top - notice.getBoundingClientRect().bottom,
+          };
+        });
+        expect(room.above, "pixels between the notice and the chart").toBeGreaterThan(0);
+        expect(room.beside, "pixels between the headline and the chart").toBeGreaterThan(24);
+      }
+    }
+  });
+
+// The sizes of real phones, a tablet, and two computers.
+for (const size of ["320x640", "360x740", "412x732", "412x839", "768x1024", "1366x768", "1440x900"])
+  test(`the link to the comparison shows both prices and the whole car, ${size}`, async ({
+    page,
+  }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Compáralo con Estados Unidos" }).click();
+    const grown = () =>
+      page
+        .locator(".car")
+        .first()
+        .evaluate((car) => Number(getComputedStyle(car).getPropertyValue("--grown")));
+    await expect.poll(grown, "the car is at full length on arrival").toBe(1);
+    // A bit lower, both prices are in sight at once, and nothing covers them.
+    const hidden = await page.evaluate(async () => {
+      const [here, us] = ["here-price", "us-price"].map(
+        (id) => document.querySelector(`[data-testid=${id}] .figure`) as Element,
+      );
+      const outOfSight = () =>
+        [here, us]
+          .filter((price) => {
+            const { left, top, right, bottom } = price.getBoundingClientRect();
+            return [top + 2, bottom - 2].some(
+              (y) => !price.contains(document.elementFromPoint((left + right) / 2, y)),
+            );
+          })
+          .map((price) => price.textContent);
+      window.scrollBy({ top: here.getBoundingClientRect().top - 130, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return outOfSight();
+    });
+    expect(hidden, "prices out of sight").toEqual([]);
+    expect(await grown()).toBe(1);
+  });
+
+test("the price over the US one is in front of the car, and the car stays whole", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const scene = page.locator(".car-scene").first();
+  const boxes = () =>
+    scene.evaluate((all) => {
+      const rightOf = (part: string) =>
+        (all.querySelector(part) as Element).getBoundingClientRect().right;
+      const us = all.querySelector(".car-line") as Element;
+      return {
+        whole: rightOf(".car-body"),
+        more: rightOf(".car-more"),
+        us: us.getBoundingClientRect().left,
+      };
+    });
+  const { whole, more, us } = await boxes();
+  expect(Math.abs(whole - us), "the car ends at the US price").toBeLessThan(4);
+  expect(more - us, "the red part goes past it").toBeGreaterThan(40);
+  await page.getByRole("radio", { name: /^Yunque Reinita/ }).check({ force: true });
+  await expect.poll(async () => (await boxes()).whole).toBeLessThan(us - 15);
+});
+
+test("the car stretches from its US price on the way down", async ({ page }) => {
+  await page.goto("/");
+  const stretch = (part: number) =>
+    page.evaluate(async (part) => {
+      const car = document.querySelector(".car") as SVGElement;
+      const scene = car.closest("svg") as SVGElement;
+      window.scrollTo(0, 0);
+      window.scrollTo(0, scene.getBoundingClientRect().top - window.innerHeight * part);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return new DOMMatrix(getComputedStyle(car.querySelector(".car-extra") as Element).transform)
+        .a;
+    }, part);
+  expect(await stretch(0.98), "same as in the US at first").toBeLessThan(0.05);
+  expect(await stretch(0.3), "longer once it is in sight").toBeGreaterThan(0.5);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await stretch(0.98), "already long without motion").toBeGreaterThan(0.5);
+});
+
+test("picking a car doesn't scroll the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const cars = page.getByRole("radio");
+  await cars.first().focus();
+  const start = await page.evaluate(() => window.scrollY);
+  // These rows are already in sight, so there is no reason to move.
+  for (let row = 1; row < 5; row++) {
+    await page.keyboard.press("ArrowDown");
+    await expect(cars.nth(row)).toBeChecked();
+    expect(await page.evaluate(() => window.scrollY), `row ${row + 1}`).toBe(start);
+  }
+});
+
+test("the words in the picture of every year never touch", async ({ page }) => {
+  await page.goto("/");
+  const picture = page.getByTestId("by-year");
+  // The first car has a price for every year. Ceiba has one without it.
+  for (const [car, width] of (["Coquí", "Ceiba"] as const).flatMap((car) =>
+    [320, 375, 390, 401, 430, 640, 1024, 1280].map((width) => [car, width] as const),
+  )) {
+    await page.setViewportSize({ width, height: 800 });
+    await lookUp(page, car);
+    const touching = await picture.evaluate((all) => {
+      // The letters themselves: the box of a line is as wide as its column.
+      const texts = document.createTreeWalker(all, NodeFilter.SHOW_TEXT);
+      const boxes: { says: string | null; box: DOMRect }[] = [];
+      while (texts.nextNode()) {
+        const text = texts.currentNode;
+        if (!text.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+        // Only for screen readers.
+        if (text.parentElement.closest(".sr-only")) continue;
+        const letters = document.createRange();
+        letters.selectNodeContents(text);
+        for (const box of letters.getClientRects()) boxes.push({ says: text.textContent, box });
+      }
+      return boxes.flatMap((a, at) =>
+        boxes
+          .slice(at + 1)
+          .filter(
+            (b) =>
+              a.box.left < b.box.right + 2 &&
+              b.box.left < a.box.right + 2 &&
+              a.box.top < b.box.bottom - 2 &&
+              b.box.top < a.box.bottom - 2,
+          )
+          .map((b) => `${a.says} and ${b.says}`),
+      );
+    });
+    expect(touching, `${car}, ${width} wide`).toEqual([]);
+  }
+});
+
+test("nothing is cut off with large letters", async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of HOMES) {
+      await page.goto(path);
+      // A phone can write everything at twice the size.
+      for (const size of width < 390 ? [24] : [24, 32]) {
+        await page.addStyleTag({ content: `html { font-size: ${size}px }` });
+        const extra = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        const which = `${path}, ${width}, letters of ${size}`;
+        expect(extra, `${which}: pixels wider than the screen`).toBeLessThanOrEqual(0);
+        const copy = await page.getByRole("button", { name: /^Cop/ }).boundingBox();
+        const title = await page.getByTestId("answer").locator("p").first().boundingBox();
+        if (!copy || !title) throw new Error("Something is missing on the page");
+        const apart = copy.x >= title.x + title.width || copy.y >= title.y + title.height;
+        expect(apart, `${which}: the link is beside the title or under it`).toBe(true);
+      }
+    }
+  }
+});
+
+test("the chart works with only a keyboard", async ({ page }) => {
+  await page.goto("/en");
+  const first = page.getByRole("radio", { name: /^2021 Yunque Coquí: / });
+  for (let i = 0; i < 20; i++) {
+    if (await first.evaluate((radio) => radio === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(first).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  const second = page.getByRole("radio", { name: /^2022 Borikén Guaraguao: / });
+  await expect(second).toBeChecked();
+  await expect(page.getByTestId("finding")).toHaveText(
+    "A 2022 Borikén Guaraguao costs 21% more here.",
+  );
+  const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
+  expect(outline, "shows where the keyboard is").toBe("solid");
+});
+
+// A phone, a small one, and tablets, where the car stays on top. On a computer, it doesn't.
+for (const size of ["412x839", "320x640", "768x1024", "900x700", "1023x700", "1280x720"])
+  test(`the car that stays on top never covers the row a keyboard is on, ${size}`, async ({
+    page,
+  }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const cars = page.getByRole("radio");
+    const count = await cars.count();
+    await cars.first().focus();
+    // Down to the last car, then all the way back up.
+    for (let step = 0; step < 2 * count - 1; step++) {
+      if (step > 0) await page.keyboard.press(step < count ? "ArrowDown" : "ArrowUp");
+      const covered = await page.evaluate(() => {
+        const { left, top } = (document.activeElement as HTMLElement).getBoundingClientRect();
+        const row = document.activeElement?.closest("label");
+        return !row?.contains(document.elementFromPoint(left + 20, top + 4));
+      });
+      expect(covered, `${size}, step ${step}`).toBe(false);
+    }
+    // One more step back is the badge. It must not be under the car either.
+    await cars.first().focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Powered by Auto.dev" })).toBeFocused();
+    const hidden = await page.evaluate(() => {
+      const { left, top, width, height } = (
+        document.activeElement as HTMLElement
+      ).getBoundingClientRect();
+      const seen = document.elementFromPoint(left + width / 2, top + height / 2);
+      return !document.activeElement?.contains(seen);
+    });
+    expect(hidden, `${size}, the badge`).toBe(false);
+  });
+
+test("a screen reader gets every number, how many ads, and the date", async ({ page }) => {
+  await page.goto("/");
+  const chart = page.getByRole("group", { name: "Escoge otro carro" });
+  await expect(chart.getByRole("radio")).toHaveCount(8);
+  for (const name of [
+    "Yunque Coquí 2021: 28% más caro aquí, 33 anuncios aquí y 96 en Estados Unidos",
+    "Cordillera Ceiba 2022: mismo precio aquí, 11 anuncios aquí y 72 en Estados Unidos",
+    "Borikén Múcaro 2020: 5% más barato aquí, 13 anuncios aquí y 85 en Estados Unidos",
+  ])
+    await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
+  await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");
+  await expect(chart).toContainText("Estados Unidos, al 1 de diciembre de 2026");
+
+  await chart.getByRole("radio", { name: /^Borikén Múcaro/ }).check({ force: true });
+  // "aria-live" is what makes a screen reader say the new prices out loud.
+  const [here, us] = ["here-price", "us-price"].map((id) => page.getByTestId(id));
+  await expect(here).toHaveAttribute("aria-live", "polite");
+  await expect(here).toContainText("$17,100");
+  await expect(here).toContainText("$900 menos que allá");
+  await expect(us).toHaveAttribute("aria-live", "polite");
+  await expect(us).toContainText("$18,000");
+});
+
+// The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
+for (const width of [320, 390, 768, 1024, 1280, 1920])
+  for (const path of HOMES)
+    test(`every headline fits, and picking a car moves nothing: ${path}, ${width} pixels wide`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      const cars = page.getByRole("radio");
+      let start: number | undefined;
+      for (let i = 0; i < (await cars.count()); i++) {
+        await cars.nth(i).check({ force: true });
+        const { text, room, top } = await page.evaluate(() => {
+          const title = document.querySelector("[data-testid=finding]") as HTMLElement;
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const chart = document.querySelector("fieldset") as HTMLElement;
+          return {
+            text: range.getBoundingClientRect().right,
+            room: (title.parentElement as HTMLElement).getBoundingClientRect().right,
+            top: chart.getBoundingClientRect().top + window.scrollY,
+          };
+        });
+        const which = `${path}, ${width} pixels wide, car ${i + 1}`;
+        expect(text, `the headline is too wide: ${which}`).toBeLessThanOrEqual(room + 1);
+        start ??= top;
+        expect(Math.abs(top - start), `the chart moved: ${which}`).toBeLessThan(1);
+      }
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `${path}, ${width}: pixels wider than the screen`).toBeLessThanOrEqual(0);
+    });
