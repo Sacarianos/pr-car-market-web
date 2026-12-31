@@ -221,6 +221,40 @@ for (const width of [320, 390, 768, 1024, 1280, 1920])
       }
     });
 
+// In English the price is longest.
+for (const width of [320, 390, 1024, 1280])
+  test(`every price fits in its place, ${width} pixels wide`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/en");
+    const [model, year] = [page.getByLabel("Model"), page.getByLabel("Year")];
+    for (let car = 0; car < (await model.locator("option").count()); car++) {
+      await model.selectOption({ index: car });
+      for (let each = 0; each < (await year.locator("option").count()); each++) {
+        await year.selectOption({ index: each });
+        const { text, past } = await page.getByTestId("answer").evaluate((answer) => {
+          const range = document.createRange();
+          range.selectNodeContents(answer.querySelector(".figure") as Element);
+          const past = range.getBoundingClientRect().right - answer.getBoundingClientRect().right;
+          return { text: range.toString(), past };
+        });
+        expect(past, `"${text}": pixels past its place`).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+test("the keyboard goes through the search in the order it is read", async ({ page }) => {
+  for (const [path, first, second] of [
+    ["/", "Modelo", "Año"],
+    ["/en", "Year", "Model"],
+  ]) {
+    await page.goto(path);
+    await page.getByLabel(first).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByLabel(second)).toBeFocused();
+  }
+});
+
 test("the lists give each number of ads, and the date", async ({ page }) => {
   await page.goto("/");
   const top = page.locator("section", { hasText: "Los más anunciados" });

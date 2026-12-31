@@ -166,12 +166,27 @@ export function Search({
     pickModel(modelList.current.selectedIndex, model.years[yearList.current.selectedIndex].year);
   }, []);
 
+  const yearField = (
+    <Field
+      // Each model has its own years, so it gets its own list.
+      key={model.model}
+      list={yearList}
+      label={texts.year}
+      shown={String(year.year)}
+      options={model.years.map((other) => other.year)}
+      value={picked.year}
+      onPick={(index) => pick({ ...picked, year: index })}
+      className="w-[2.75em]"
+    />
+  );
+
   return (
     <section className="gutter grid items-center gap-x-16 gap-y-10 pt-8 pb-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:pt-14 lg:pb-20">
       <div>
         <h1 className="headline search">
           <span className="block">{model.before}</span>{" "}
-          <span className={`my-[0.14em] flex gap-[0.14em] ${yearFirst ? "flex-row-reverse" : ""}`}>
+          <span className="my-[0.14em] flex gap-[0.14em]">
+            {yearFirst && yearField}
             <Field
               list={modelList}
               label={texts.model}
@@ -181,17 +196,7 @@ export function Search({
               onPick={pickModel}
               className="flex-1"
             />
-            <Field
-              // Each model has its own years, so it gets its own list.
-              key={model.model}
-              list={yearList}
-              label={texts.year}
-              shown={String(year.year)}
-              options={model.years.map((other) => other.year)}
-              value={picked.year}
-              onPick={(index) => pick({ ...picked, year: index })}
-              className="w-[2.75em]"
-            />
+            {!yearFirst && yearField}
           </span>{" "}
           <span className="block">{texts.after}</span>
         </h1>
@@ -201,7 +206,7 @@ export function Search({
       <div data-testid="answer">
         <div aria-live="polite" aria-atomic="true">
           <p className="font-bold">{texts.usual}</p>
-          <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,5.2vw)]">
+          <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">
             {year.answer}
           </p>
           <p className="mt-1.5">{year.from}</p>
