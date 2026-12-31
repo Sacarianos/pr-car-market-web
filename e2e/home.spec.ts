@@ -96,9 +96,12 @@ test("a car picked before the page finishes loading is the one it shows", async 
     await held;
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "commit" });
+  // Everything but the code is here: the texts, the style, and the letters.
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator("label", { hasText: "Reinita" }).click();
   const reinita = page.getByRole("radio", { name: /^Reinita/ });
-  await reinita.check({ force: true });
+  await expect(reinita).toBeChecked();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Coquí");
   release();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Reinita");
