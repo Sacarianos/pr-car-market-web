@@ -82,7 +82,7 @@ test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
   // The answer is in sight right after picking the last car, even on a phone.
   await expect(page.getByTestId("here-price")).toBeInViewport({ ratio: 1 });
   if (isMobile)
-    await expect(page.getByText("Reinita 2021 con 40,000 millas")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText("Dealers de aquí, a 40,000 millas")).toBeInViewport({ ratio: 1 });
 });
 
 test("a car picked before the page finishes loading is the one it shows", async ({ page }) => {
@@ -351,7 +351,9 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
 
 test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
-  const top = page.locator("section", { hasText: "1 de cada 7 anuncios es de estos 5 modelos." });
+  const top = page.locator("section", {
+    hasText: "Los 5 más anunciados son 1 de cada 7 anuncios.",
+  });
   await expect(top.getByRole("listitem")).toHaveCount(5);
   await expect(top.getByRole("listitem").first()).toHaveText("Coquí 640 anuncios");
   await expect(top).toContainText("28 de diciembre de 2026");
@@ -424,7 +426,7 @@ test("a browser that doesn't let the page copy shows the address", async ({ page
 test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {
   await page.addInitScript(() => {
     navigator.share = async (sent) => {
-      document.title = sent?.url ?? "";
+      document.title = `${sent?.text} ${sent?.url}`;
     };
     Object.defineProperty(navigator, "clipboard", {
       value: {
@@ -436,9 +438,11 @@ test("a phone can send the picked car with its own menu", async ({ page, isMobil
   });
   await page.goto("/");
   await page.getByLabel("Modelo").selectOption("Ceiba");
-  await page.getByRole("button", { name: "Envía la Ceiba 2021" }).click();
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
   await expect(page).toHaveTitle(
-    isMobile ? /^http.*\/\?carro=ceiba-2021$/ : /^copied http.*\/\?carro=ceiba-2021$/,
+    isMobile
+      ? /^Ceiba 2021: \$22,700 a \$26,400, 19 anuncios\. Muestra.* http.*\/\?carro=ceiba-2021$/
+      : /^copied http.*\/\?carro=ceiba-2021$/,
   );
 });
 
@@ -452,8 +456,8 @@ test("the road leads to every part of the page", async ({ page }) => {
   await page.goto("/en");
   const road = page.getByRole("navigation", { name: "On this page" });
   for (const [link, title] of [
-    ["Here vs. US", /^A 2021 Coquí runs/],
-    ["Most listed", "1 in 7 ads is for one of these 5 models."],
+    ["Here vs. US", /^A 2021 Coquí costs/],
+    ["Most listed", "The 5 most listed are 1 in 7 ads."],
     ["By town", /of the ads are in San Juan/],
     ["Coming up", "More on the way"],
   ] as const) {
@@ -467,6 +471,9 @@ test("a model without the picked year shows the closest one with a price", async
   await page.getByLabel("Año").selectOption("2019");
   await page.getByLabel("Modelo").selectOption("Ceiba");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+  // The year someone chose comes back with a model that has it.
+  await page.getByLabel("Modelo").selectOption("Yagrumo");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2019");
 });
 
 test("the prices by year are of the picked car, and a missing one says so", async ({ page }) => {
@@ -596,6 +603,8 @@ test("the words in the picture of every year never touch", async ({ page }) => {
       while (texts.nextNode()) {
         const text = texts.currentNode;
         if (!text.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+        // Only for screen readers.
+        if (text.parentElement.closest(".sr-only")) continue;
         const letters = document.createRange();
         letters.selectNodeContents(text);
         for (const box of letters.getClientRects()) boxes.push({ says: text.textContent, box });
@@ -651,7 +660,7 @@ test("the chart works with only a keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   const second = page.getByRole("radio", { name: /^Guaraguao/ });
   await expect(second).toBeChecked();
-  await expect(page.getByTestId("finding")).toHaveText("A 2022 Guaraguao runs 21% more here.");
+  await expect(page.getByTestId("finding")).toHaveText("A 2022 Guaraguao costs 21% more here.");
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
 });

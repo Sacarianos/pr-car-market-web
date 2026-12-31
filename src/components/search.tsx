@@ -183,14 +183,19 @@ export function Search({
     const { slug, years } = models[next.model];
     show(`${slug}-${years[next.year].year}`, "search");
   };
-  /** Keeps the year when the model has it. If not, the closest one that has a price. */
-  const pickModel = (index: number, wanted = year.year) => {
+  // The year someone chose, while the page shows another one because the model lacks it.
+  const missed = useRef<{ showing: Year; wanted: number }>(undefined);
+  /** Keeps the year someone chose, when the model has it. If not, the closest one with a price. */
+  const pickModel = (index: number, asked?: number) => {
+    const before = missed.current?.showing === year ? missed.current.wanted : year.year;
+    const wanted = asked ?? before;
     const { years } = models[index];
     const farOf = (other: Year) => Math.abs(other.year - wanted);
-    const closest = years
+    const [closest = years[0]] = years
       .filter((other) => other.year === wanted || other.price)
-      .sort((a, b) => farOf(a) - farOf(b))[0];
-    pick({ model: index, year: Math.max(years.indexOf(closest), 0) });
+      .sort((a, b) => farOf(a) - farOf(b));
+    missed.current = { showing: closest, wanted };
+    pick({ model: index, year: years.indexOf(closest) });
   };
 
   const modelList = useRef<HTMLSelectElement>(null);
@@ -227,13 +232,16 @@ export function Search({
       shown={String(year.year)}
       options={model.years.map((other) => other.year)}
       value={picked.year}
-      onPick={(index) => pick({ ...picked, year: index })}
+      onPick={(index) => {
+        missed.current = undefined;
+        pick({ ...picked, year: index });
+      }}
       className="w-[2.75em]"
     />
   );
 
   return (
-    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 pt-3 pb-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
+    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-4 pt-2 pb-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
       <div>
         <h1 className="headline search" onFocus={() => speak("search")}>
           <span className="block">{model.before}</span>{" "}

@@ -47,7 +47,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
           <header className="gutter flex items-center justify-between gap-4 py-2 sm:py-3">
             <Link
               href="/"
-              className="flex items-center gap-[10px] py-2 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
+              className="flex min-h-11 items-center gap-[10px] py-1.5 text-lg leading-tight font-extrabold font-stretch-[112%] sm:text-xl"
             >
               <svg
                 viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
@@ -70,7 +70,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
               <b className="font-bold">{t("name")}</b>
               <span className="block text-paper/80">{t("description")}</span>
             </p>
-            <a href="https://github.com/Sacarianos/pr-car-market-web" className="py-2 underline">
+            <a href="https://github.com/Sacarianos/pr-car-market-web" className="py-2.5 underline">
               {t("code")}
             </a>
           </footer>

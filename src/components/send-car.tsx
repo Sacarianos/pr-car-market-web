@@ -8,14 +8,15 @@ type Texts = Record<"copied" | "copyHere", string>;
 /** Copies the address of this page with a car in it. On a phone it can open the menu to share. */
 export function SendCar({
   car,
-  menu = false,
+  text,
   texts,
   className,
   children,
 }: {
   /** As in the address: "reinita-2021" */
   car: string;
-  menu?: boolean;
+  /** "Coquí 2021: $19,000 a $22,000, 64 anuncios.", to send with the link from the menu of a phone. */
+  text?: string;
   texts: Texts;
   className: string;
   children: ReactNode;
@@ -30,9 +31,9 @@ export function SendCar({
 
   const send = async () => {
     const url = addressOf(car);
-    if (menu && navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+    if (text && navigator.share && window.matchMedia("(pointer: coarse)").matches) {
       // Closing the menu without sending is fine too.
-      await navigator.share({ url }).catch(() => {});
+      await navigator.share({ text, url }).catch(() => {});
       return;
     }
     // Some browsers don't let a page copy. Then the visitor gets the address to copy it.

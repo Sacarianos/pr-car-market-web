@@ -47,7 +47,7 @@
     "next": "En camino"
   },
   "Top": {
-    "title": "1 de cada {of} anuncios es de estos {models} modelos.",
+    "title": "Los {models} más anunciados son 1 de cada {of} anuncios.",
     "note": "Anuncios, no ventas. Cada carro son {unit} anuncios. Al {date}. Escoge uno para ver su precio.",
     "ads": "{ads} anuncios"
   },
@@ -55,10 +55,10 @@
     "finding": "{body, select, suv {Una} other {Un}} {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
     "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. El precio de allá no incluye flete ni arbitrios.",
     "length": "El largo muestra el precio. La línea entrecortada marca el de Estados Unidos.",
-    "example": "{model} {year} con {miles} millas",
+    "example": "{model} {year}",
     "car": "{model} <light>{year}</light>",
     "usShort": "EE. UU.",
-    "here": "Dealers de aquí",
+    "here": "Dealers de aquí, a {miles} millas",
     "us": "Dealers de Estados Unidos",
     "from": "{ads} anuncios, al {date}",
     "fromHere": "{ads} anuncios que dicen sus millas, al {date}",
@@ -101,7 +101,7 @@
     "aboutAbout": "La historia de la página, y sugerencias para ClasificadosOnline.",
     "trend": "Subidas y bajadas",
     "trendAbout": "Precios mes a mes, cuando haya 3 meses de datos.",
-    "note": "Pronto. Así se verán las próximas páginas, con números al {date}.",
+    "note": "Así se verán las próximas páginas. Números al {date}.",
     "checkGood": "Buen precio",
     "budgetCar": "{amount} al mes",
     "budgetShort": "con {amount} al mes en mano",
@@ -116,9 +116,11 @@
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "usual": "Precio usual",
     "usualPrice": "Precio usual: {low} a {high}, {ads, plural, one {# anuncio} other {# anuncios}}",
+    "soon": "Pronto",
     "example": "Ejemplo: {car}",
     "again": "Busca otro carro",
-    "send": "Envía {body, select, suv {la} other {el}} {model} {year}"
+    "send": "Comparte este carro",
+    "sent": "{model} {year}: {price}, {ads, plural, one {# anuncio} other {# anuncios}}."
   },
   "Missing": {
     "title": "Esta página no existe",

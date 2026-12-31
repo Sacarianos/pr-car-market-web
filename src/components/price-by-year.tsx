@@ -40,7 +40,12 @@ export function PriceByYear({ models }: { models: Model[] }) {
   return (
     <div data-testid="by-year">
       <p className="mb-3 font-bold lg:mb-5 lg:text-lg">{title}</p>
-      <div className="relative">
+      <ul className="sr-only">
+        {years.map(({ year, price, ads }) => (
+          <li key={year}>{`${year}: ${price}, ${ads}`}</li>
+        ))}
+      </ul>
+      <div className="relative" aria-hidden="true">
         <svg
           viewBox={`0 0 ${width} ${ground}`}
           className="block w-full"
@@ -79,7 +84,10 @@ export function PriceByYear({ models }: { models: Model[] }) {
           </b>
         ))}
       </div>
-      <div className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] sm:text-sm sm:font-stretch-[100%]">
+      <div
+        aria-hidden="true"
+        className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] sm:text-sm sm:font-stretch-[100%]"
+      >
         {/* A narrow phone has room for every other year. */}
         {spots.map(({ year, ads }, at) => (
           <p key={year} className={at % 2 ? "max-[25rem]:invisible" : ""}>

@@ -154,7 +154,7 @@ export function TownPicker({
             <li key={town} className="border-ink/20 border-t max-sm:nth-[n+4]:hidden">
               <button
                 type="button"
-                className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 lg:min-h-10"
+                className="group flex min-h-11 w-full cursor-pointer items-center justify-between gap-3"
                 onClick={() => pick(town)}
               >
                 <span className="underline underline-offset-4 group-hover:decoration-2">

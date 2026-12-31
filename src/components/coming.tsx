@@ -74,6 +74,13 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
   );
 }
 
+/** "Pronto": there is nothing to open yet. */
+const Soon = ({ children }: { children: ReactNode }) => (
+  <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs leading-none font-bold font-stretch-[100%]">
+    {children}
+  </span>
+);
+
 /** A picture and two lines. The first one takes a whole row on a computer. */
 function Preview({
   title,
@@ -106,7 +113,7 @@ function Preview({
       )}
       <div
         className={`flex-1 ${short ? "max-sm:hidden" : ""} ${wide ? "lg:order-2" : ""}`}
-        aria-hidden="true"
+        aria-hidden={!wide}
       >
         {car && <p className="font-bold lg:text-lg">{car}</p>}
         {usual && <p className="text-sm">{usual}</p>}
@@ -118,7 +125,7 @@ function Preview({
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title}
+          {title} <Soon>{useTranslations("Next")("soon")}</Soon>
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
         {short && usual && (
@@ -138,6 +145,7 @@ export function Coming() {
   const { deal, check, budget, helper } = previews;
   const locale = useLocale();
   const search = useTranslations("Search");
+  const sample = useTranslations("Sample");
   const carOf = ({ model, year }: { model: string; year: number }) =>
     t("oneCar", { model, year: String(year) });
   /** The same numbers as in the search. */
@@ -235,7 +243,7 @@ export function Coming() {
               amount: dollars(budget.pay),
             })}
           </p>
-          <ul className="mt-5 grid grid-cols-3 text-sm leading-tight lg:mt-8">
+          <ul className="mt-5 grid grid-cols-3 gap-x-3 text-sm leading-tight lg:mt-8">
             {budget.cars.map((car) => {
               const dealers = foundOf(car).price?.dealers;
               return (
@@ -282,7 +290,9 @@ export function Coming() {
       <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {OTHERS.map((page) => (
           <li key={page}>
-            <h3 className="font-bold">{t(page)}</h3>
+            <h3 className="font-bold">
+              {t(page)} <Soon>{t("soon")}</Soon>
+            </h3>
             <p className="mt-0.5 leading-snug text-pretty text-paper/80">{t(`${page}About`)}</p>
           </li>
         ))}
@@ -298,16 +308,20 @@ export function Coming() {
         </a>
         <SendShown
           start={`${slugOf(models[0].model)}-${models[0].years[startYear].year}`}
-          names={Object.fromEntries(
-            models.flatMap(({ model, body, years }) =>
-              years.map(({ year }) => [
-                `${slugOf(model)}-${year}`,
-                t("send", { body, model, year: String(year) }),
-              ]),
+          label={t("send")}
+          sent={Object.fromEntries(
+            models.flatMap(({ model, years }) =>
+              years.map(({ year, ads, price }) => {
+                const range = price
+                  ? search("range", { low: dollars(price.low), high: dollars(price.high) })
+                  : t("noPrice");
+                const text = t("sent", { model, year: String(year), price: range, ads });
+                return [`${slugOf(model)}-${year}`, `${text} ${sample("notice")}`];
+              }),
             ),
           )}
           texts={{ copied: search("copied"), copyHere: search("copyHere") }}
-          className=""
+          className="text-xl font-bold font-stretch-[100%] tracking-normal"
         />
       </div>
     </section>

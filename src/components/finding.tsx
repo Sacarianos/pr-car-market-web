@@ -22,6 +22,8 @@ type Car = {
   headlineSize: CSSProperties;
   example: string;
   here: string;
+  /** "Dealers de aquí, a 45,000 millas" */
+  hereWho: string;
   hereFrom: string;
   us: string;
   usFrom: string;
@@ -38,7 +40,6 @@ type Car = {
 };
 
 type Texts = Record<
-  | "here"
   | "us"
   | "usShort"
   | "length"
@@ -125,7 +126,7 @@ export function Finding({
             <span className="text-muted">{searched && car.notYet[searched]}</span>
           </p>
           <div data-testid="here-price" aria-live={live} aria-atomic="true">
-            <Price amount={car.here} who={texts.here} from={car.hereFrom} />
+            <Price amount={car.here} who={car.hereWho} from={car.hereFrom} />
             <span className="sr-only">{car.apart}</span>
           </div>
           <StretchCar
