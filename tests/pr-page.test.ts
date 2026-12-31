@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { problems } from "../scripts/pr-page";
 
@@ -6,7 +7,9 @@ const inside = `**Who merges:** by itself\n\n## What you get\nFaster checks.\n\n
 const forOwner = `${inside.replace("by itself", "you")}\n## Before and after\nBelow.\n\n## Try it\n1. Open it.\n\n## You decide\nNothing.\n`;
 
 test("complete pages pass", () => {
-  expect(problems(inside, ["tests/a.test.ts", ".github/workflows/ci.yml"])).toEqual([]);
+  expect(problems(inside, ["tests/a.test.ts", "docs/past-bugs.md", "scripts/pictures.ts"])).toEqual(
+    [],
+  );
   expect(problems(forOwner, ["src/app/globals.css"])).toEqual([]);
   expect(problems(forOwner.replaceAll("\n", "\r\n"), ["messages/es.json"])).toEqual([]);
 });
@@ -20,6 +23,10 @@ test.each([
   "package.json",
   "a-new-folder/file.ts",
   "docs/decisions.md",
+  ".github/workflows/ci.yml",
+  ".agents/hooks/guard.py",
+  "scripts/pr-page.ts",
+  "scripts/upload.ts",
 ])("a change to %s can't merge by itself", (file) => {
   expect(problems(inside, ["docs/a.md", file]).join()).toContain(file);
 });
@@ -38,4 +45,10 @@ test("proof without a table, and a page that doesn't say who merges, are reporte
     "Who merges",
   );
   expect(problems("", []).length).toBeGreaterThan(3);
+});
+
+test("the untouched template counts as an empty page", () => {
+  const template = readFileSync(".github/pull_request_template.md", "utf8");
+  const filled = template.replace(/<!-- "you".*-->/, "you");
+  expect(problems(filled, [])).toHaveLength(6);
 });

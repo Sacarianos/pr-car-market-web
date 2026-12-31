@@ -22,7 +22,8 @@ Run the steps in order. If one can't run, say so in the PR.
    | Change | Who merges |
    |---|---|
    | A visitor can see it, or it touches data, money, privacy, or AI | you |
-   | Tests, docs, tools, and other insides | by itself |
+   | It decides what gets checked: `.github/`, the guard, `scripts/pr-page.ts` | you |
+   | Tests, docs, and other insides | by itself |
 
 6. **Open it.** `git push -u origin HEAD`, then `gh pr create --body-file .scratch/pr.md`.
 7. **Wait for the checks**, then read the pictures comment yourself. After 2 failed attempts at

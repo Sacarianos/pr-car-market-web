@@ -10,3 +10,6 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   accessibility tool can't see that, so look at the page after pressing Tab. (#1)
 - Wrong addresses with a dot, such as `/toyota-3.5`, got a bare English error page. Test odd
   addresses too. (#1)
+- Text in the same color as its background passed the accessibility check: axe calls it "not sure",
+  and we only read "wrong". Break a new check on purpose before trusting it. (#1)
+- An untouched PR template passed as a complete page. Test a check with an empty input. (#1)

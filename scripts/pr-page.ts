@@ -9,19 +9,26 @@ import { readFileSync } from "node:fs";
 const FOR_EVERY_PR = ["What you get", "Risk and undo", "Proof"];
 const FOR_THE_OWNER = ["Before and after", "Try it", "You decide"];
 
-/** Only these can merge by themselves. Everything else reaches visitors, data, money, or privacy. */
+/**
+ * Only these can merge by themselves. Everything else reaches visitors, data, money, or privacy,
+ * or decides what gets checked.
+ */
 const INSIDE_ONLY = [
   /^docs\/(?!decisions\.md$)/,
-  /^(e2e|tests|scripts|\.agents|\.claude|\.codex|\.github)\//,
+  /^(e2e|tests|\.agents\/skills)\//,
+  /^scripts\/pictures\.ts$/,
   /^(AGENTS|CLAUDE|README)\.md$/,
   /^(biome|knip|tsconfig)\.json$/,
   /^(playwright|vitest)\.config\.ts$/,
   /^\.gitignore$/,
 ];
 
-/** The text under each "## Title", without the template's hidden hints. */
+/** The text under each "## Title", without the template's hidden hints and folded details. */
 function sections(body: string): Map<string, string> {
-  const parts = body.replace(/<!--[\s\S]*?-->/g, "").split(/^## +/m);
+  const parts = body
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<details>[\s\S]*?<\/details>/g, "")
+    .split(/^## +/m);
   return new Map(
     parts.slice(1).map((part) => {
       const [title, ...text] = part.split("\n");
@@ -44,9 +51,9 @@ export function problems(body: string, changedFiles: string[]): string[] {
   for (const title of owner ? [...FOR_EVERY_PR, ...FOR_THE_OWNER] : FOR_EVERY_PR)
     if (!page.get(title)) found.push(`The section "${title}" is missing or empty.`);
 
-  const proof = page.get("Proof") ?? "";
-  if (page.get("Proof") && !/^\|.+\|.+\|/m.test(proof))
-    found.push('"Proof" needs a table: what was checked, and what happened.');
+  const proof = page.get("Proof");
+  if (proof && !/^\|[-| :]+\|\n\|.*\w.*\|.*\w.*\|/m.test(proof))
+    found.push('"Proof" needs a filled table: what was checked, and what happened.');
   return found;
 }
 

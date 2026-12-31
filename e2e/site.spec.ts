@@ -22,8 +22,14 @@ test("every page opens, fits the screen, and works for everyone", async ({ page,
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(extra, "pixels wider than the screen").toBeLessThanOrEqual(0);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
+      const { violations, incomplete } = await new AxeBuilder({ page }).analyze();
+      // axe isn't sure about text in the same color as its background. We are: nobody can read it.
+      const invisible = incomplete.filter(({ nodes }) =>
+        nodes.some(({ any }) => any.some(({ data }) => data?.messageKey === "equalRatio")),
+      );
+      expect(
+        [...violations, ...invisible].map(({ id, nodes }) => `${id}: ${nodes[0].html}`),
+      ).toEqual([]);
     });
   }
   expect(problems).toEqual([]);
