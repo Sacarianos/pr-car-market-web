@@ -7,8 +7,8 @@ description: Look at every changed page the way a visitor would, on a phone and 
 
 A page isn't done until you have seen it.
 
-1. Build and start the site, then take pictures with
-   `node scripts/pictures.ts take http://localhost:3000 .scratch/after`.
+1. Take pictures of what changed: 
+   `scripts/before-and-after.sh "$(git merge-base origin/main HEAD)" .scratch/pictures`. Use a new folder each time.
 2. Open every picture of a changed page. For each one, write down what you see: the first thing
    the eye lands on, anything cut off, crowded, misaligned, or hard to read.
 3. Try it as a visitor: click everything new, use only the keyboard, and turn on reduced motion.

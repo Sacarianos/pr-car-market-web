@@ -1,4 +1,4 @@
-# Each job runs one `pnpm check:...` command and nothing else, so a laptop and GitHub can't disagree.
+# Each job runs one `pnpm check:...` command, or one script that also runs on a laptop, so a laptop and GitHub can't disagree.
 # No secrets: the site is built and checked with made-up data only.
 name: CI
 
@@ -73,11 +73,31 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:speed
 
+  pictures:
+    name: Pictures
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # the merge, and `main` as it was right before it
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: scripts/before-and-after.sh HEAD^1 pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
+          retention-days: 7
+
   # `main` waits for this and for "PR page". A new job only has to be added here.
   ready:
     name: Ready
     if: always()
-    needs: [code, browser, speed]
+    needs: [code, browser, speed, pictures]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -86,4 +106,6 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS" | jq 'map_values(.result)'
-          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
+          echo "$RESULTS" | jq -e '
+            if env.GITHUB_EVENT_NAME == "pull_request" then . else del(.pictures) end
+            | all(.[]; .result == "success")' > /dev/null

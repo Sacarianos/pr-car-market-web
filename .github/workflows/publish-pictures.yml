@@ -1,0 +1,51 @@
+# Puts the before-and-after pictures on the pull request.
+#
+# This job can write to the repo, so it never runs code from the pull request. GitHub starts it from
+# `main`, and it takes nothing from the pull request but picture files, which it checks first.
+name: Publish pictures
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  publish:
+    name: Publish pictures
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0]
+    concurrency:
+      group: publish-pictures-${{ github.event.workflow_run.head_branch }}
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: ${{ github.event.workflow_run.id }}
+      PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post them, unless the pictures job itself failed
+        run: |
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs" \
+            --jq '.jobs[] | select(.name == "Pictures") | .conclusion')
+          if [ "$result" != success ]; then echo "Pictures job: $result"; exit 0; fi
+          newest=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          if [ "$newest" != "$SHA" ]; then echo "A newer commit has its own pictures"; exit 0; fi
+          mkdir "$RUNNER_TEMP/pictures"
+          # Asked first and read after, so that an error here can't look like "nothing changed".
+          saved=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/artifacts" --jq '.artifacts[].name')
+          if grep -qx pictures <<< "$saved"; then
+            gh run download "$RUN" --name pictures --dir "$RUNNER_TEMP/pictures"
+          fi
+          scripts/publish-pictures.sh "$RUNNER_TEMP/pictures"
