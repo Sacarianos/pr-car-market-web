@@ -11,7 +11,7 @@ and does the math.
 pnpm install
 pnpm exec playwright install chromium
 pnpm dev      # http://localhost:3000
-pnpm check    # everything GitHub runs
+pnpm check    # every check GitHub runs
 ```
 
 You need Node 26, pnpm, and [gitleaks](https://github.com/gitleaks/gitleaks).

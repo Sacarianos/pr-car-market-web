@@ -13,3 +13,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - Text in the same color as its background passed the accessibility check: axe calls it "not sure",
   and we only read "wrong". Break a new check on purpose before trusting it. (#1)
 - An untouched PR template passed as a complete page. Test a check with an empty input. (#1)
+- The "before" pictures were taken from the newest `main`, not from the version the change started
+  from, so other people's changes would have looked like this one's. (#3)

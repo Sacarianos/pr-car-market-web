@@ -1,4 +1,4 @@
-# Each job runs one `pnpm check:...` command and nothing else, so a laptop and GitHub can't disagree.
+# Each job runs one `pnpm check:...` command, or one script that also runs on a laptop, so a laptop and GitHub can't disagree.
 # No secrets: the site is built and checked with made-up data only.
 name: CI
 
@@ -81,11 +81,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the site as it was is needed too
+          fetch-depth: 2 # the merge, and `main` as it was right before it
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps chromium
-      - run: scripts/before-and-after.sh "origin/$GITHUB_BASE_REF" pictures
+      - run: scripts/before-and-after.sh HEAD^1 pictures
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pictures

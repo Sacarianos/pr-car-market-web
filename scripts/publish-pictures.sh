@@ -8,6 +8,7 @@ set -euo pipefail
 
 pictures=$(realpath "$1")
 marker="<!-- before-and-after -->"
+MOST=40 # a GitHub comment holds 65,536 characters
 [[ "$PR" =~ ^[0-9]+$ && "$SHA" =~ ^[0-9a-f]+$ ]]
 folder="pr-$PR/${SHA:0:12}"
 
@@ -44,7 +45,7 @@ if [ -z "$names" ]; then
   comment+="Every page looks exactly the same as before, on a phone and on a computer."
 else
   comment+="Only pages that look different are here. Click a picture to see it full size."$'\n'
-  for name in $names; do
+  for name in $(head -n "$MOST" <<< "$names"); do
     page=${name%.*}
     screen=${name##*.}
     width=$([ "$screen" = phone ] && echo 260 || echo 440)
@@ -52,6 +53,10 @@ else
     comment+="| $(cell "$name.before.png" "$width" "This page is new") "
     comment+="| $(cell "$name.after.png" "$width" "This page is gone") |"$'\n'
   done
+  left_out=$(($(wc -l <<< "$names") - MOST))
+  if [ "$left_out" -gt 0 ]; then
+    comment+=$'\n'"$left_out more changed too. GitHub can't fit them all here: see [every picture](https://github.com/$GITHUB_REPOSITORY/tree/pr-evidence/$folder)."
+  fi
 fi
 comment+=$'\n\n'"<sub>Taken from commit ${SHA:0:7}.</sub>"
 
@@ -60,24 +65,30 @@ if [ -n "${DRY_RUN:-}" ]; then
   exit 0
 fi
 
-if [ -n "$names" ]; then
-  gh auth setup-git
+# The branch is always one commit with the pictures of the last 30 pull requests, so it stays small.
+publish() {
+  local work last url="https://github.com/$GITHUB_REPOSITORY.git"
   work=$(mktemp -d)
-  url="https://github.com/$GITHUB_REPOSITORY.git"
-  git clone --quiet --depth 1 --branch pr-evidence "$url" "$work" 2>/dev/null ||
-    { git init --quiet -b pr-evidence "$work" && git -C "$work" remote add origin "$url"; }
+  last=$(git ls-remote "$url" refs/heads/pr-evidence | cut -f1)
+  git init --quiet -b pr-evidence "$work"
+  if [ -n "$last" ]; then
+    git -C "$work" fetch --quiet --depth 1 "$url" "$last"
+    git -C "$work" read-tree -u --reset FETCH_HEAD
+  fi
   mkdir -p "$work/$folder"
   cp "$pictures"/*.png "$work/$folder/"
+  (cd "$work" && find . -maxdepth 1 -name 'pr-*' | sort -t- -k2 -rn | tail -n +31 | xargs -r rm -r)
   git -C "$work" add -A
   git -C "$work" -c user.name="github-actions[bot]" \
     -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet --allow-empty -m "Pictures for #$PR at ${SHA:0:7}"
-  # Another pull request may have added its pictures in the meantime.
-  for _ in 1 2 3; do
-    if git -C "$work" push --quiet origin pr-evidence; then break; fi
-    git -C "$work" pull --quiet --rebase origin pr-evidence
-  done
-  [ "$(git -C "$work" ls-remote origin pr-evidence | cut -f1)" = "$(git -C "$work" rev-parse HEAD)" ]
+    commit --quiet -m "Pictures of the latest pull requests"
+  # Refused if another pull request added its pictures in the meantime. Then start over.
+  git -C "$work" push --quiet --force-with-lease="pr-evidence:$last" "$url" pr-evidence
+}
+
+if [ -n "$names" ]; then
+  gh auth setup-git
+  publish || publish || publish
 fi
 
 old=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
