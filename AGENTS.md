@@ -18,6 +18,7 @@ decided. Read `docs/past-bugs.md` before you start.
 | The same on the real site | `SITE_URL=https://pr-car-market.vercel.app pnpm exec playwright test --project phone` |
 | Fix formatting            | `pnpm format`                                                                         |
 | Pictures of what changed  | `scripts/before-and-after.sh "$(git merge-base origin/main HEAD)" .scratch/pictures`  |
+| Change the real database  | `node scripts/database.ts`, after the PR merges                                       |
 | Pictures of every page    | `node scripts/pictures.ts take http://localhost:3000 .scratch/after`                  |
 
 GitHub runs these checks and pictures, and nothing else. Never add a step there that a laptop can't run.
