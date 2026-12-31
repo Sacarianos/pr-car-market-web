@@ -1,5 +1,6 @@
 # Opens the real site the way a visitor would: after every merge, and once a day.
-# GitHub emails the owner when it fails.
+# GitHub emails the owner when it fails. It also turns the daily run off after 60 days without a
+# change in this repo: turn it on again in the Actions tab.
 name: Live site
 
 on:
@@ -48,4 +49,6 @@ jobs:
           done
           echo "::error::Vercel took more than 10 minutes"
           exit 1
-      - run: pnpm exec playwright test
+      - run: pnpm exec playwright test --project computer --project phone
+      # By itself, so nothing else slows down the computer that measures it.
+      - run: pnpm exec playwright test --project speed

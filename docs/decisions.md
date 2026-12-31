@@ -36,18 +36,18 @@ The owner wants it to look amazing, so design gets the most effort.
 - **Fair price:** the middle half of similar ads, adjusted for year and miles. Fewer than 8 similar
   ads means no verdict.
 - **Used, here vs. US:** the asking price here against the US asking price for the same version,
-  year, and miles. Nothing added. No score without a matching version and 8 local ads.
+  year, and miles. Dealers only on both sides: Auto.dev has no private sellers, and ours ask less.
+  Nothing added. No score without a matching version and 8 local ads.
 - **New, here vs. US:** the asking price here against the US sticker price plus Puerto Rico's tax.
   No shipping.
 - **Deals** show year, make, model, miles, price, town, dealer or private, the link, and the day it
   was last checked. An ad 40% or more under the middle says "check it carefully". An ad not checked
   for 10 days is hidden.
-- Both sides are dealers only. Auto.dev has no private sellers, and ours ask less.
 - US prices come from Auto.dev once a month.
 
 ### Credit for Auto.dev
 
-[Its rules](https://www.auto.dev/attribution), read on December 31, 2026, cover its prices and
+[Its rules](https://www.auto.dev/attribution), read on December 30, 2026, cover its prices and
 anything we work out from them, such as "28% más aquí."
 
 - Show its badge once on every page with a US number: in the same block, right after the number,
