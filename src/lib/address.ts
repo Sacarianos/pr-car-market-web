@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 /** Writes what a visitor picked in the address, so that it survives a reload and can be sent. */
 export function remember(name: "carro" | "pueblo", value: string) {
   const address = new URL(window.location.href);
@@ -16,4 +18,17 @@ export function addressOf(car: string) {
   const address = new URL(window.location.pathname, window.location.origin);
   address.searchParams.set("carro", car);
   return address.href;
+}
+
+/** Back can lead to an address without what the page still shows. This puts it there again. */
+export function useInAddress(name: "carro" | "pueblo", value: string | undefined) {
+  useEffect(() => {
+    if (!value) return;
+    const page = window.location.pathname;
+    const keep = () => {
+      if (window.location.pathname === page) remember(name, value);
+    };
+    window.addEventListener("popstate", keep);
+    return () => window.removeEventListener("popstate", keep);
+  }, [name, value]);
 }

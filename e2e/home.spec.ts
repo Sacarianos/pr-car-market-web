@@ -359,10 +359,12 @@ test("the lists give each number of ads, and the date", async ({ page, isMobile 
   });
   await expect(top.getByRole("listitem")).toHaveCount(5);
   await expect(top.getByRole("listitem").first()).toHaveText("Coquí 640 anuncios");
+  await expect(top).toContainText("80 de los 16,650 anuncios");
   await expect(top).toContainText("28 de diciembre de 2026");
   const towns = page.locator("section", { hasText: "Los pueblos con más" });
   await expect(towns.getByRole("listitem")).toHaveCount(isMobile ? 3 : 6);
   await expect(towns.getByRole("listitem").first()).toHaveText("San Juan2,710 anuncios");
+  await expect(towns).toContainText("De 16,650 anuncios");
   await expect(towns).toContainText("28 de diciembre de 2026");
 });
 
@@ -432,6 +434,27 @@ test("a browser that doesn't let the page copy shows the address", async ({ page
   await expect(address).toHaveValue(/\/\?carro=coqui-2021$/);
   await expect(address).toBeFocused();
   await expect(page.getByRole("button", { name: "Copiado" })).toHaveCount(0);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
+  await expect(address).toHaveCount(2);
+  for (const each of await address.all()) {
+    const box = await each.boundingBox();
+    expect(box?.x, "starts on the screen").toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0), "ends on the screen").toBeLessThanOrEqual(360);
+  }
+});
+
+test("Back inside the page keeps the picked car and town in the address", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await expect(page).toHaveURL(/#towns-es$/);
+  await page.getByLabel("Busca tu pueblo").selectOption("Ponce");
+  await page.getByLabel("Modelo").selectOption("Reinita");
+  await page.goBack();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+  await expect(page).toHaveURL(/carro=reinita-2021/);
+  await expect(page).toHaveURL(/pueblo=ponce/);
 });
 
 test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {

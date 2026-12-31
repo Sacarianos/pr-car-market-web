@@ -2,7 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { remember, remembered } from "@/lib/address";
+import { remember, remembered, useInAddress } from "@/lib/address";
 import { slugOf } from "@/lib/slug";
 import { Field } from "./field";
 
@@ -42,6 +42,7 @@ export function TownPicker({
 }) {
   const locale = useLocale();
   const [picked, setPicked] = useState(start);
+  useInAddress("pueblo", picked === start ? undefined : slugOf(towns[picked].name));
   const pick = (town: number) => {
     setPicked(town);
     remember("pueblo", slugOf(towns[town].name));

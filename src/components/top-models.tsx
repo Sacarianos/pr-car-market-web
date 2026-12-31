@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { models, mostListed, updated, type Year } from "@/data/sample";
+import { allAds, models, mostListed, updated, type Year } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { slugOf } from "@/lib/slug";
 import { LookUp } from "./look-up";
@@ -32,7 +32,7 @@ export function TopModels() {
         {t("title", mostListed)}
       </h2>
       <p className="mt-4 text-lg leading-snug">
-        {t("note", { unit: UNIT, date: day(updated.here, "long") })}
+        {t("note", { unit: UNIT, all: number(allAds), date: day(updated.here, "long") })}
       </p>
       <ol className="mt-10">
         {top.map(({ model, body, ads, years }) => {

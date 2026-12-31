@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
-import { remember } from "@/lib/address";
+import { remember, useInAddress } from "@/lib/address";
 
 /** A part of the page where a visitor can pick a car. The last one used says the answer out loud. */
 type Part = "search" | "chart";
@@ -19,6 +19,7 @@ const Context = createContext<Shown>({ from: "search", show: () => {}, speak: ()
 /** One car for the whole page. The address has it too, so it can be sent and survives a reload. */
 export function ShownCar({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState<{ car?: string; from: Part }>({ from: "search" });
+  useInAddress("carro", shown.car);
   const value = useMemo(
     () => ({
       ...shown,

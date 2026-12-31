@@ -48,7 +48,7 @@
   },
   "Top": {
     "title": "Los {models} más anunciados son 1 de cada {of} anuncios.",
-    "note": "Anuncios, no ventas. Cada carro son {unit} anuncios. Al {date}. Escoge uno para ver su precio.",
+    "note": "Anuncios, no ventas. Cada carro son {unit} de los {all} anuncios. Al {date}. Escoge uno para ver su precio.",
     "ads": "{ads} anuncios"
   },
   "Gap": {
@@ -76,7 +76,7 @@
   },
   "Towns": {
     "title": "El {share}% de los anuncios está en {first} y {second}.",
-    "note": "Carros usados por pueblo. Al {date}.",
+    "note": "De {all} anuncios de carros usados. Al {date}.",
     "ads": "{count, plural, one {{ads} anuncio} other {{ads} anuncios}}",
     "pick": "Busca tu pueblo",
     "scale": "Anuncios por pueblo",

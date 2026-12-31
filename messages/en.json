@@ -48,7 +48,7 @@
   },
   "Top": {
     "title": "The {models} most listed are 1 in {of} ads.",
-    "note": "Ads, not sales. Each car is {unit} ads. As of {date}. Pick one to see its price.",
+    "note": "Ads, not sales. Each car is {unit} of the {all} ads. As of {date}. Pick one to see its price.",
     "ads": "{ads} ads"
   },
   "Gap": {
@@ -76,7 +76,7 @@
   },
   "Towns": {
     "title": "{share}% of the ads are in {first} and {second}.",
-    "note": "Used cars by town. As of {date}.",
+    "note": "Out of {all} used car ads. As of {date}.",
     "ads": "{count, plural, one {{ads} ad} other {{ads} ads}}",
     "pick": "Find your town",
     "scale": "Ads per town",

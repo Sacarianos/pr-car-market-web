@@ -19,7 +19,7 @@ export function SendShown({
 }) {
   const { car = start } = useShownCar();
   return (
-    <SendCar car={car} text={sent[car] ?? sent[start]} {...rest}>
+    <SendCar side="left" car={car} text={sent[car] ?? sent[start]} {...rest}>
       {label}
     </SendCar>
   );

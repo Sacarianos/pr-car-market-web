@@ -11,6 +11,7 @@ export function SendCar({
   text,
   texts,
   className,
+  side,
   children,
 }: {
   /** As in the address: "reinita-2021" */
@@ -19,6 +20,8 @@ export function SendCar({
   text?: string;
   texts: Texts;
   className: string;
+  /** The side of the screen it is on, so its box stays inside. */
+  side: "left" | "right";
   children: ReactNode;
 }) {
   const [last, setLast] = useState<{ car: string; copied: boolean }>();
@@ -61,7 +64,9 @@ export function SendCar({
         {now?.copied && texts.copied}
       </span>
       {now && !now.copied && (
-        <label className="absolute top-full right-0 z-10 w-72 max-w-[80vw] border-2 border-paper bg-ink p-3 text-base leading-snug font-bold font-stretch-[100%] text-paper">
+        <label
+          className={`${side === "left" ? "left-0" : "right-0"} absolute top-full z-10 w-72 max-w-[80vw] border-2 border-paper bg-ink p-3 text-base leading-snug font-bold font-stretch-[100%] text-paper`}
+        >
           {texts.copyHere}
           <input
             readOnly

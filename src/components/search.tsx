@@ -275,7 +275,7 @@ export function Search({
         {/* With large letters, the link goes under the title. */}
         <div className="-my-2.5 flex flex-wrap items-center justify-between gap-x-4">
           <p className="font-bold">{year.title}</p>
-          <SendCar car={`${model.slug}-${year.year}`} texts={texts} className="">
+          <SendCar side="right" car={`${model.slug}-${year.year}`} texts={texts} className="">
             {texts.copy}
           </SendCar>
         </div>

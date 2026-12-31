@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import { adsByTown, mostAds, placeByTown, updated } from "@/data/sample";
+import { adsByTown, allAds, mostAds, placeByTown, updated } from "@/data/sample";
 import { towns } from "@/data/towns";
 import { useFormats } from "@/lib/formats";
 import { TownPicker } from "./town-picker";
@@ -32,7 +32,9 @@ export function TownMap() {
       <h2 id={`towns-${locale}`} className="title max-w-[18em]">
         {t("title", { first, second, share: mostAds.share })}
       </h2>
-      <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
+      <p className="mt-4 text-lg leading-snug">
+        {t("note", { all: number(allAds), date: day(updated.here, "long") })}
+      </p>
       <TownPicker
         towns={byName.map(({ name, x, y }) => ({
           name,
