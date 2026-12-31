@@ -1,6 +1,6 @@
 ---
 name: design-loop
-description: Improve a page's design with fresh UI/UX experts until every category has at least an 8 and nothing must be fixed, in 3 rounds at most. Use for a new page or a redesign, before opening its PR.
+description: Improve a page's design with rounds of fresh UI/UX experts. For whoever made the page. Use for a new page or a redesign, before opening its PR.
 ---
 
 # design-loop
@@ -17,14 +17,15 @@ its report.
    - what is out of scope, such as made-up numbers or pages that don't exist;
    - a new folder in `.scratch/` for its pictures.
 
-   Never tell it the round, earlier scores, what you changed, or the bar. Don't write the bar in a
-   file it reads, such as `docs/decisions.md`.
+   Never tell it the round, earlier scores, what you changed, or the bar. Don't write the bar where
+   it can see it, such as `docs/decisions.md` or the description of this skill.
 3. **Does it pass?** Yes, when every category has at least an 8 and there is no MUST.
 4. **If not, fix** every MUST, then each SHOULD in a category under 8. See each problem yourself
    first: the expert can be wrong. A behavior fix needs a failing test first. Leave TASTE alone.
    Never undo something the owner asked for.
-5. **Go again** with a new expert, up to 3 rounds. Then stop, also without a pass, and let the owner
-   look. A page never waits for a perfect score.
+5. **Go again** with a new expert, up to 3 rounds. First stop your server by its process ID, build
+   again, and start it, so nobody scores the old page. Then stop, also without a pass, and let the owner
+   look. A page never waits for a perfect score. Stop your server at the end.
 
 Scores move about half a point by themselves. Don't chase a half point, and don't add things to
 raise a score: if two experts ask for opposite things, keep what you have.

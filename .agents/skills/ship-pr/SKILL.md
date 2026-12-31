@@ -11,7 +11,8 @@ Run the steps in order. If one can't run, say so in the PR.
 2. **Check.** `pnpm check`. Fix the cause, never the check. After 2 failed attempts, stop and
    report.
 3. **Look.** If a visitor could notice the change, follow the `look-at-it` skill. For a new
-   page or a redesign, follow `design-loop` too.
+   page or a redesign, follow `design-loop` too. If this step changed anything, commit it and run
+   `pnpm check` again.
 4. **Review.** Give the branch name, and nothing else, to a fresh agent that follows the
    `review-branch` skill. In Claude Code that is the `reviewer` agent; pass `model: opus` for data,
    money, privacy, AI, or `.github/`. Fix every P0 and P1, check again, then review once more. Skip
