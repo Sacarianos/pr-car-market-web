@@ -97,6 +97,7 @@ test("the slider works with only a keyboard, and is read out loud", async ({ pag
   await expect(miles(page)).toHaveAttribute("aria-valuetext", "60,000 millas");
   await expect(painted(page)).toHaveText("$20,100");
   await expect(glass(page).locator("[aria-live=polite]")).toContainText("$20,100");
+  await expect(page).toHaveURL(/anio=2021&millas=60000$/);
 });
 
 test("a keyboard can be seen on the year and on the miles", async ({ page }) => {
@@ -161,6 +162,7 @@ test("scrolling a phone over the slider doesn't change the miles", async ({ page
     });
   await touch("touchEnd");
   await expect(miles(page)).toHaveValue("150000");
+  await expect(page).toHaveURL(/millas=150000$/);
 });
 
 test("the price can be read while the miles change", async ({ page }) => {
@@ -310,6 +312,31 @@ test("the chosen miles stay for the other cars", async ({ page }) => {
   await ceiba.click();
   await expect(page).toHaveURL(/cordillera-ceiba\?millas=60000/);
   await expect(painted(page)).toHaveText(price);
+});
+
+test("a quick tap on another car doesn't take the year along", async ({ page }) => {
+  // Coquí starts with 2021 and Ceiba with 2022.
+  await page.goto(COQUI[0]);
+  await page.waitForLoadState("networkidle");
+  for (const wait of [0, 60, 120, 160, 180, 190, 200, 220]) {
+    await page.evaluate(async (pause) => {
+      const seen = (selector: string) =>
+        [...document.querySelectorAll<HTMLElement>(selector)].find((one) => one.checkVisibility());
+      const slider = seen("input[type=range]") as HTMLInputElement;
+      slider.value === "150000" ? slider.stepDown() : slider.stepUp();
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      slider.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise((done) => setTimeout(done, pause));
+      seen("a[href*=cordillera-ceiba]")?.click();
+    }, wait);
+    await expect(page).toHaveURL(/cordillera-ceiba/);
+    // Long enough for anything the last page left behind.
+    await page.waitForTimeout(400);
+    expect(page.url(), `${wait} ms later`).not.toContain("anio=2021");
+    await expect(year(page).locator("option:checked"), `${wait} ms later`).toHaveText("2022");
+    await page.goto(COQUI[0]);
+    await page.waitForLoadState("networkidle");
+  }
 });
 
 test("on a computer, the same price is as tall in both pictures", async ({ page, isMobile }) => {

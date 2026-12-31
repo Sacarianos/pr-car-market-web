@@ -77,3 +77,6 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   the color behind it. Test the color of the ring on each background. (#29)
 - With six years instead of five, prices ran into each other. Letters that share a row get their size
   from the room each one has. (#29)
+- A quick tap on another car after sliding the miles did nothing, or gave that car the old one's year:
+  the page wrote its address 0.2 seconds later, over the tap. An address that changes while another page
+  loads makes Next.js forget that page. Write it right away, never with a timer. (#29)

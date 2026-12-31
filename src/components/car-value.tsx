@@ -102,19 +102,24 @@ export function CarValue({
   const [inYear, inMiles] = [String(year.year), String(miles[at].amount)];
   useInAddress("anio", picked && inYear);
   useInAddress("millas", picked && inMiles);
-  // Someone who slides through all the miles changes the address once, at the end. Safari stops a
-  // page that changes it too often.
-  useEffect(() => {
-    if (!picked) return;
-    const later = setTimeout(() => {
-      remember("anio", inYear);
-      remember("millas", inMiles);
-    }, 200);
-    return () => clearTimeout(later);
-  }, [picked, inYear, inMiles]);
-
   const yearList = useRef<HTMLSelectElement>(null);
   const slider = useRef<HTMLInputElement>(null);
+  const save = (next: Pick) => {
+    remember("anio", String(years[next.year].year));
+    remember("millas", String(miles[next.at].amount));
+  };
+  // While someone slides, the address waits until they let go: Safari stops a page that changes it
+  // too often. "change" is that moment, and React has no name for it. Never wait with a timer: an
+  // address that changes while another page loads makes Next.js forget that page.
+  useEffect(() => {
+    const letGo = () => {
+      remember("anio", inYear);
+      remember("millas", slider.current?.value ?? inMiles);
+    };
+    const input = slider.current;
+    input?.addEventListener("change", letGo);
+    return () => input?.removeEventListener("change", letGo);
+  }, [inYear, inMiles]);
   // Where the slider was when a finger landed on it.
   const landed = useRef(at);
   // Both can be used before this code arrives. Then show what is already picked. If nobody touched
@@ -130,14 +135,18 @@ export function CarValue({
       at: (Number(slider.current.value) - fewest.amount) / step,
     };
     const touched = now.year !== start.year || now.at !== start.at;
-    if (!arrived.current && touched) setPicked(now);
+    const show = (next: Pick) => {
+      setPicked(next);
+      save(next);
+    };
+    if (!arrived.current && touched) show(now);
     else {
       const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
       const place = years.findIndex((other) => String(other.year) === asked);
       const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
       setUnknown(asked !== null && place < 0);
       if (place >= 0 || !Number.isNaN(closest))
-        setPicked({
+        show({
           year: place < 0 ? start.year : place,
           at: Number.isNaN(closest) ? start.at : closest,
         });
@@ -145,9 +154,13 @@ export function CarValue({
     arrived.current = true;
   }, []);
 
-  const pick = (next: Partial<Pick>) => {
+  const slide = (next: Partial<Pick>) => {
     setUnknown(false);
     setPicked({ year: yearAt, at, ...next });
+  };
+  const pick = (next: Partial<Pick>) => {
+    slide(next);
+    save({ year: yearAt, at, ...next });
   };
 
   const road: Road = year.found.map((one) => (isPrice(one) ? one : undefined));
@@ -256,7 +269,7 @@ export function CarValue({
                   // The finger was only scrolling the page.
                   onPointerCancel={() => pick({ at: landed.current })}
                   onChange={({ target }) =>
-                    pick({ at: (Number(target.value) - fewest.amount) / step })
+                    slide({ at: (Number(target.value) - fewest.amount) / step })
                   }
                 />
               </span>
