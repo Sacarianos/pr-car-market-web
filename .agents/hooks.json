@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if [ -f hooks/guard.py ]; then python3 hooks/guard.py; else python3 .agents/hooks/guard.py; fi",
+            "command": "if [ -f scripts/guard.ts ]; then node scripts/guard.ts; else node ../scripts/guard.ts; fi || echo '{\"decision\":\"deny\",\"reason\":\"The guard could not start. It needs Node.\"}'",
             "timeout": 10
           }
         ]

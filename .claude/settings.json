@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.agents/hooks/guard.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/guard.ts\" || exit 2"
           }
         ]
       }
