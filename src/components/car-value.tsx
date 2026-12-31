@@ -20,8 +20,10 @@ type Year = {
   ads: string;
   /** One for each number of miles a visitor can pick, from the fewest to the most. */
   found: (Price | Nothing)[];
-  /** "Con más millas, pide $8,800 menos.", and which car and miles that is about. */
-  worth: { title: string; about?: string };
+  /** "De 10,000 a 140,000 millas, baja $8,800." */
+  worth: string;
+  /** "Del 2020 todavía no hay comparación. Esta es del 2021.", when that is so. */
+  notCompared?: string;
   /** "Coquí 2021, por millas" */
   byMiles: string;
 };
@@ -34,10 +36,17 @@ export type Price = {
   price: string;
   /** "Precio justo: $19,500 a $22,600" */
   fair: string;
+  /** "La mitad de los anuncios parecidos: $19,500 a $22,600" */
+  band: string;
 };
 
 /** No price: why, and the closest pick that has one. */
-type Nothing = { why: string; instead: Pick & { text: string } };
+type Nothing = {
+  why: string;
+  /** Under a year in the picture: "solo 4 anuncios", or "hasta 88,000 millas" */
+  short: string;
+  instead: Pick & { text: string };
+};
 
 /** A year by its place in the list, and miles by their place on the slider. */
 export type Pick = { year: number; at: number };
@@ -54,7 +63,10 @@ type Miles = {
   byYear: string;
 };
 
-type Texts = Record<"year" | "miles" | "noPrice" | "band" | "similar" | "otherYear", string>;
+type Texts = Record<
+  "year" | "miles" | "noPrice" | "band" | "tap" | "similar" | "otherYear",
+  string
+>;
 
 /** The price of one model on a windshield, and how the year and the miles change it. */
 export function CarValue({
@@ -64,6 +76,7 @@ export function CarValue({
   years,
   start,
   texts,
+  children,
 }: {
   body: Body;
   title: ReactNode;
@@ -71,6 +84,8 @@ export function CarValue({
   years: [Year, ...Year[]];
   start: Pick;
   texts: Texts;
+  /** The comparison with the US. It is about one year only. */
+  children: ReactNode;
 }) {
   const [picked, setPicked] = useState<Pick>();
   const { year: yearAt, at } = picked ?? start;
@@ -96,6 +111,8 @@ export function CarValue({
 
   const yearList = useRef<HTMLSelectElement>(null);
   const slider = useRef<HTMLInputElement>(null);
+  // Where the slider was when a finger landed on it.
+  const landed = useRef(at);
   // Both can be used before this code arrives. Then show what is already picked. If nobody touched
   // them, show the car in the address. It also wins when a visitor comes back to this page, because
   // Next.js kept it as it was.
@@ -152,8 +169,8 @@ export function CarValue({
             </p>
             {isPrice(found) ? (
               <>
-                <p className="paint">
-                  <span key={found.price} data-testid="painted" className="paint-stroke">
+                <p className="paint" style={{ "--letters": found.price.length } as CSSProperties}>
+                  <span key={year.year} data-testid="painted" className="paint-stroke">
                     {found.price}
                   </span>
                 </p>
@@ -228,6 +245,11 @@ export function CarValue({
                   max={miles[last].amount}
                   step={step}
                   value={miles[at].amount}
+                  onPointerDown={() => {
+                    landed.current = at;
+                  }}
+                  // The finger was only scrolling the page.
+                  onPointerCancel={() => pick({ at: landed.current })}
                   onChange={({ target }) =>
                     pick({ at: (Number(target.value) - fewest.amount) / step })
                   }
@@ -243,10 +265,8 @@ export function CarValue({
       </section>
 
       <section className="gutter py-14 lg:py-24">
-        <h2 className="title max-w-[16em]">{year.worth.title}</h2>
-        <p className="mt-4 min-h-[2lh] max-w-[40em] leading-snug text-pretty lg:min-h-[1lh] lg:text-lg">
-          {year.worth.about}
-        </p>
+        <h2 className="title max-w-[16em]">{year.worth}</h2>
+        <p className="mt-4 leading-snug lg:text-lg">{texts.tap}</p>
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <RoadOfPrices
             title={year.byMiles}
@@ -262,21 +282,28 @@ export function CarValue({
             title={miles[at].byYear}
             body={body}
             picked={year.year}
+            onPick={(index) => pick({ year: years.length - 1 - index })}
             years={years
               .map((other) => {
                 const one = other.found[at];
                 return {
                   year: other.year,
-                  ads: other.ads,
                   ...(isPrice(one)
-                    ? { amount: one.middle, price: one.price }
-                    : { price: texts.noPrice }),
+                    ? { amount: one.middle, price: one.price, ads: other.ads }
+                    : { price: texts.noPrice, ads: one.short }),
                 };
               })
               .reverse()}
           />
         </div>
         <p className="mt-10 max-w-[60em] text-sm leading-snug text-muted">{texts.similar}</p>
+      </section>
+
+      <section className="gutter here-or-there py-14 lg:py-24">
+        {year.notCompared && (
+          <p className="mb-5 leading-snug font-bold lg:text-lg">{year.notCompared}</p>
+        )}
+        {children}
       </section>
     </>
   );

@@ -16,59 +16,59 @@ export function VersusUs({ make, model, body, gap, example, ads }: Comparison) {
   const name = nameOf({ make, model });
   const year = String(example.year);
   return (
-    <section className="gutter here-or-there py-14 lg:py-24">
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 lg:grid-cols-2">
-        <div>
-          <h2 className="title">
-            {car.rich("us", {
-              body,
-              model: name,
-              year,
-              direction,
-              percent: Math.abs(gap),
-              more: (text) => <span className="text-more">{text}</span>,
-              less: (text) => <span className="text-less">{text}</span>,
-            })}
-          </h2>
-          <p className="mt-5 max-w-[34em] leading-snug text-pretty lg:text-lg">{t("compared")}</p>
-        </div>
-        <div>
-          <p className="mb-2 font-semibold">{t("example", { model: name, year })}</p>
-          <Price
-            amount={dollars(example.here)}
-            who={t("here", { miles: number(example.miles) })}
-            from={t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") })}
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-8 lg:grid-cols-2">
+      <div>
+        <h2 className="title">
+          {car.rich("us", {
+            body,
+            model: name,
+            year,
+            direction,
+            percent: Math.abs(gap),
+            more: (text) => <span className="text-more">{text}</span>,
+            less: (text) => <span className="text-less">{text}</span>,
+          })}
+        </h2>
+        <p className="mt-5 max-w-[34em] leading-snug text-pretty lg:text-lg">{t("compared")}</p>
+      </div>
+      <div>
+        <p className="mb-2 font-semibold">
+          {car("version", { model: name, year, version: example.version })}
+        </p>
+        <Price
+          amount={dollars(example.here)}
+          who={t("here", { miles: number(example.miles) })}
+          from={t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") })}
+        />
+        <p className="sr-only">{t("apart", { direction, amount: dollars(example.apart) })}</p>
+        <div className="border-ink border-b-4">
+          <StretchCar
+            body={body}
+            gap={gap}
+            longest={gap}
+            apart={gap === 0 ? "" : `${sign}${dollars(example.apart)}`}
+            us={{ name: t("usShort"), price: dollars(example.us) }}
           />
-          <p className="sr-only">{t("apart", { direction, amount: dollars(example.apart) })}</p>
-          <div className="border-ink border-b-4">
-            <StretchCar
-              body={body}
-              gap={gap}
-              longest={gap}
-              apart={gap === 0 ? "" : `${sign}${dollars(example.apart)}`}
-              us={{ name: t("usShort"), price: dollars(example.us) }}
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4">
+          <div data-testid="us-price">
+            <Price
+              amount={dollars(example.us)}
+              who={t("us")}
+              from={t("from", { ads: number(ads.us), date: day(updated.us, "medium") })}
             />
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4">
-            <div data-testid="us-price">
-              <Price
-                amount={dollars(example.us)}
-                who={t("us")}
-                from={t("from", { ads: number(ads.us), date: day(updated.us, "medium") })}
-              />
-            </div>
-            <div className="-ml-[10px]">
-              <AutoDevBadge />
-            </div>
-          </div>
-          <div className="us-car">
-            <div className="border-current border-b-4 text-[#7f8ca3]">
-              <StretchCar body={body} gap={0} longest={gap} />
-            </div>
-            <p className="mt-3 text-sm text-muted">{t("length")}</p>
+          <div className="-ml-[10px]">
+            <AutoDevBadge />
           </div>
         </div>
+        <div className="us-car">
+          <div className="border-current border-b-4 text-[#7f8ca3]">
+            <StretchCar body={body} gap={0} longest={gap} />
+          </div>
+          <p className="mt-3 text-sm text-muted">{t("length")}</p>
+        </div>
       </div>
-    </section>
+    </div>
   );
 }

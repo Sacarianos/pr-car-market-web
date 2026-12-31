@@ -42,6 +42,14 @@ const everyMiles = Array.from(
   (_, at) => MILES.fewest + at * MILES.step,
 );
 
+/** Every page starts with these miles, and with the year that is compared with the US. */
+const START = everyMiles.indexOf(50_000);
+const startOf = (name: string) => {
+  const compared = comparisons.find((other) => nameOf(other) === name)?.example.year;
+  const place = pricesByModel[slugOf(name)].findIndex(({ year }) => year === compared);
+  return Math.max(place, 0);
+};
+
 /** The place of a price in its list, or nothing when there is none for those miles. */
 function priceAt({ prices }: YearPrices, at: number) {
   const place = prices ? at - (prices.from - MILES.fewest) / MILES.step : -1;
@@ -66,6 +74,8 @@ function TheValue({ make, model, body }: Model) {
   const name = nameOf({ make, model });
   const date = day(updated.here, "medium");
   const years = pricesByModel[slugOf(name)];
+  const comparison = comparisons.find((other) => nameOf(other) === name);
+  const compared = comparison?.example.year;
   const [firstMiles, ...otherMiles] = everyMiles.map((amount) => ({
     amount,
     short: number(amount),
@@ -76,27 +86,36 @@ function TheValue({ make, model, body }: Model) {
   const write = (one: YearPrices, index: number) => {
     const { year, similar, prices } = one;
     const ads = t("ads", { ads: similar });
-    const values = { body, year: String(year) };
     const nothing = (at: number) => {
       const instead = closestTo(years, { year: index, at });
       if (!instead) throw new Error(`${name} has no price at all`);
-      const why = !prices
-        ? t("few", { ads: similar, date })
-        : at * MILES.step + MILES.fewest > prices.most
-          ? t("past", { miles: number(prices.most), ads, date })
-          : t("under", { miles: number(prices.fewest), ads, date });
+      const reason = () => {
+        if (!prices)
+          return { why: t("few", { ads: similar, date }), short: t("only", { ads: similar }) };
+        const past = everyMiles[at] > prices.most;
+        const end = number(past ? prices.most : prices.fewest);
+        return {
+          why: t(past ? "past" : "under", { miles: end, ads, date }),
+          short: t(past ? "upTo" : "startAt", { miles: end }),
+        };
+      };
       const text =
         instead.year === index
           ? t("seeMiles", { miles: number(everyMiles[instead.at]) })
           : t("seeYear", { body, year: String(years[instead.year].year) });
-      return { why, instead: { ...instead, text } };
+      return { ...reason(), instead: { ...instead, text } };
     };
     const found = everyMiles.map((_, at) => {
       const price = priceAt(one, at);
       if (!price) return nothing(at);
       const { low, middle, high } = price;
-      const fair = t("fair", { low: dollars(low), high: dollars(high) });
-      return { ...price, price: dollars(middle), fair } satisfies Price;
+      const half = { low: dollars(low), high: dollars(high) };
+      return {
+        ...price,
+        price: dollars(middle),
+        fair: t("fair", half),
+        band: t("bandHere", half),
+      } satisfies Price;
     });
     const priced = everyMiles.filter((_, at) => priceAt(one, at));
     return {
@@ -107,23 +126,20 @@ function TheValue({ make, model, body }: Model) {
       found,
       byMiles: t("byMiles", { model: name, year: String(year) }),
       worth: prices
-        ? {
-            title: t("worth", { amount: dollars(prices.drop) }),
-            about: t("worthAbout", {
-              ...values,
-              from: number(priced[0]),
-              to: number(priced[priced.length - 1]),
-            }),
-          }
-        : { title: t("worthNone") },
+        ? t("worth", {
+            amount: dollars(prices.drop),
+            from: number(priced[0]),
+            to: number(priced[priced.length - 1]),
+          })
+        : t("worthNone"),
+      notCompared:
+        compared === undefined || compared === year
+          ? undefined
+          : t("otherCompared", { year: String(year), compared: String(compared) }),
     };
   };
   const [first, ...others] = years;
-  const compared = comparisons.find((other) => nameOf(other) === name)?.example.year;
-  const startYear = Math.max(
-    years.findIndex(({ year }) => year === compared),
-    0,
-  );
+  const startYear = startOf(name);
 
   return (
     <CarValue
@@ -131,34 +147,47 @@ function TheValue({ make, model, body }: Model) {
       title={t("title", { body, make, model })}
       miles={[firstMiles, ...otherMiles]}
       years={[write(first, 0), ...others.map((year, index) => write(year, index + 1))]}
-      start={{ year: startYear, at: everyMiles.indexOf(50_000) }}
+      start={{ year: startYear, at: START }}
       texts={{
         year: t("year"),
         miles: t("miles"),
         noPrice: t("noPrice"),
         band: t("band"),
+        tap: t("tap"),
         similar: t("similar", { date: day(updated.here, "long") }),
         otherYear: t("otherYear", { body, year: String(years[startYear].year) }),
       }}
-    />
+    >
+      {comparison && <VersusUs {...comparison} />}
+    </CarValue>
   );
 }
 
-/** The way to every other car. */
-function OtherCars({ name }: { name: string }) {
+/** The way to every other car. The same kind goes first. */
+function OtherCars({ than }: { than: Model }) {
   const t = useTranslations("Car");
-  const { number } = useFormats();
-  const top = useTranslations("Top");
+  const { number, dollars, day } = useFormats();
+  const others = models
+    .filter((other) => nameOf(other) !== nameOf(than))
+    .sort((a, b) => Number(b.body === than.body) - Number(a.body === than.body));
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-20">
       <h2 className="title">{t("others")}</h2>
+      <p className="mt-4 leading-snug lg:text-lg">
+        {t("othersAbout", {
+          miles: number(everyMiles[START]),
+          date: day(updated.here, "medium"),
+        })}
+      </p>
       <ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
-        {models
-          .filter((other) => nameOf(other) !== name)
-          .map((other) => (
-            <li key={nameOf(other)}>
+        {others.map((other) => {
+          const name = nameOf(other);
+          const year = pricesByModel[slugOf(name)][startOf(name)];
+          const price = priceAt(year, START);
+          return (
+            <li key={name}>
               <Link
-                href={{ pathname: "/carro/[car]", params: { car: slugOf(nameOf(other)) } }}
+                href={{ pathname: "/carro/[car]", params: { car: slugOf(name) } }}
                 className="other-car"
               >
                 <svg
@@ -170,18 +199,25 @@ function OtherCars({ name }: { name: string }) {
                   <MiniCar body={other.body} x={0} y={0} />
                 </svg>
                 <span className="min-w-0 leading-tight wrap-anywhere">
-                  <b className="block font-bold">{nameOf(other)}</b>
-                  <span className="text-sm">{top("ads", { ads: number(other.ads) })}</span>
+                  <b className="block font-bold">
+                    {t("car", { model: name, year: String(year.year) })}
+                  </b>
+                  <span className="figure mr-2 text-2xl">
+                    {price ? dollars(price.middle) : t("noPrice")}
+                  </span>
+                  <span className="text-sm">{t("ads", { ads: year.similar })}</span>
                 </span>
               </Link>
             </li>
-          ))}
-        <li>
-          <Link href="/" className="other-car font-bold">
-            {useTranslations("Next")("again")}
-          </Link>
-        </li>
+          );
+        })}
       </ul>
+      <Link
+        href="/"
+        className="mt-8 inline-flex min-h-12 items-center bg-paper px-5 py-3 font-bold text-ink hover:bg-white"
+      >
+        {useTranslations("Next")("again")}
+      </Link>
     </section>
   );
 }
@@ -189,13 +225,11 @@ function OtherCars({ name }: { name: string }) {
 export default async function CarPage({ params }: PageProps<"/[locale]/carro/[car]">) {
   const model = find((await params).car);
   if (!model) notFound();
-  const comparison = comparisons.find((other) => nameOf(other) === nameOf(model));
   return (
     <div className={`${paint.variable} ${glass.variable}`}>
       <SampleNotice />
       <TheValue {...model} />
-      {comparison && <VersusUs {...comparison} />}
-      <OtherCars name={nameOf(model)} />
+      <OtherCars than={model} />
     </div>
   );
 }

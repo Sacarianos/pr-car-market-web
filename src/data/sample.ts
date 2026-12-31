@@ -49,7 +49,14 @@ export type Comparison = {
   /** How far the asking price here is from the US one, in percent. Below zero is cheaper here. */
   gap: number;
   /** One typical car of this model, to show the gap in dollars. Both prices are for its miles. */
-  example: { year: number; miles: number; here: number; us: number; apart: number };
+  example: {
+    year: number;
+    version: string;
+    miles: number;
+    here: number;
+    us: number;
+    apart: number;
+  };
   /** Of the example's year. Here, the dealers' ads that say their miles: the price needs them. */
   ads: { here: number; us: number };
 };
@@ -61,7 +68,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Coquí",
     body: "car",
     gap: 28,
-    example: { year: 2021, miles: 45_000, here: 21_500, us: 16_800, apart: 4_700 },
+    example: { year: 2021, version: "SE", miles: 45_000, here: 21_500, us: 16_800, apart: 4_700 },
     ads: { here: 33, us: 96 },
   },
   {
@@ -69,7 +76,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Guaraguao",
     body: "suv",
     gap: 21,
-    example: { year: 2022, miles: 38_000, here: 33_900, us: 28_000, apart: 5_900 },
+    example: { year: 2022, version: "XLT", miles: 38_000, here: 33_900, us: 28_000, apart: 5_900 },
     ads: { here: 25, us: 80 },
   },
   {
@@ -77,7 +84,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Pitirre",
     body: "car",
     gap: 14,
-    example: { year: 2020, miles: 52_000, here: 17_100, us: 15_000, apart: 2_100 },
+    example: { year: 2020, version: "LE", miles: 52_000, here: 17_100, us: 15_000, apart: 2_100 },
     ads: { here: 24, us: 91 },
   },
   {
@@ -85,7 +92,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Flamboyán Cross",
     body: "suv",
     gap: 9,
-    example: { year: 2021, miles: 47_000, here: 25_600, us: 23_500, apart: 2_100 },
+    example: { year: 2021, version: "SE", miles: 47_000, here: 25_600, us: 23_500, apart: 2_100 },
     ads: { here: 28, us: 100 },
   },
   {
@@ -93,7 +100,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Yagrumo",
     body: "suv",
     gap: 4,
-    example: { year: 2019, miles: 61_000, here: 20_800, us: 20_000, apart: 800 },
+    example: { year: 2019, version: "LX", miles: 61_000, here: 20_800, us: 20_000, apart: 800 },
     ads: { here: 19, us: 78 },
   },
   {
@@ -101,7 +108,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Ceiba",
     body: "suv",
     gap: 0,
-    example: { year: 2022, miles: 33_000, here: 28_900, us: 28_900, apart: 0 },
+    example: { year: 2022, version: "XLT", miles: 33_000, here: 28_900, us: 28_900, apart: 0 },
     ads: { here: 11, us: 72 },
   },
   {
@@ -109,7 +116,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Múcaro",
     body: "car",
     gap: -5,
-    example: { year: 2020, miles: 49_000, here: 17_100, us: 18_000, apart: 900 },
+    example: { year: 2020, version: "LX", miles: 49_000, here: 17_100, us: 18_000, apart: 900 },
     ads: { here: 13, us: 85 },
   },
   {
@@ -117,7 +124,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
     model: "Reinita",
     body: "car",
     gap: -12,
-    example: { year: 2021, miles: 40_000, here: 13_200, us: 15_000, apart: 1_800 },
+    example: { year: 2021, version: "LE", miles: 40_000, here: 13_200, us: 15_000, apart: 1_800 },
     ads: { here: 16, us: 88 },
   },
 ];
@@ -642,7 +649,8 @@ export const models: [Model, ...Model[]] = [
         },
         lot: [0, 1, 1, 1, 2, 2, 2, 1, 2, 1, 1, 0],
       },
-      { year: 2018, ads: 4 },
+      { year: 2019, ads: 2 },
+      { year: 2018, ads: 3 },
     ],
   },
 ];

@@ -2,7 +2,10 @@ import { MINI, MiniCar } from "./mini-car";
 import type { Body } from "./stretch-car";
 
 /** One place for each number of miles, and nothing where there is no price. */
-export type Road = ({ middle: number; low: number; high: number; price: string } | undefined)[];
+export type Road = (
+  | { middle: number; low: number; high: number; price: string; band: string }
+  | undefined
+)[];
 
 const STEP = 40;
 const HEIGHT = 270;
@@ -60,7 +63,14 @@ export function RoadOfPrices({
   return (
     <div data-testid="by-miles" className="flex h-full flex-col">
       <p className="font-bold lg:text-lg">{title}</p>
-      <p className="mb-auto min-h-[1lh] text-sm text-muted">{spots.length > 0 && texts.band}</p>
+      <p className="mt-1 mb-auto flex min-h-[1lh] items-center gap-2 text-sm">
+        {spots.length > 0 && (
+          <>
+            <span aria-hidden="true" className="h-3 w-5 shrink-0 bg-[#a9b6c9]" />
+            {car?.band ?? texts.band}
+          </>
+        )}
+      </p>
       <ul className="sr-only">
         {spots.map(({ place, price }) => (
           <li key={place}>{`${miles[place].text}: ${price}`}</li>
@@ -86,7 +96,7 @@ export function RoadOfPrices({
         >
           {spots.length > 0 && (
             <>
-              <path d={`M${band}Z`} className="fill-white" />
+              <path d={`M${band}Z`} className="fill-[#a9b6c9]" />
               {/* The picked one goes over the others, and is the only dark one. */}
               {spots
                 .filter(({ place }) => place % 2 === 0 || place === at)
@@ -134,10 +144,10 @@ export function RoadOfPrices({
             return (
               <b
                 key={place}
-                className={`figure absolute -translate-y-full ${edge} ${place === at ? "text-[1.375rem] max-[25rem]:text-xl max-[25rem]:font-stretch-[62%] sm:text-3xl" : "text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"}`}
+                className={`figure absolute -translate-y-full ${edge} ${place === at ? "yours text-[1.375rem] max-[25rem]:text-xl max-[25rem]:font-stretch-[62%] sm:text-3xl" : "text-[0.9375rem] max-[25rem]:text-[0.8125rem] max-[25rem]:font-stretch-[62%] sm:text-xl"}`}
                 style={{
                   left: `${(left / width) * 100}%`,
-                  top: `${((y - (place === at ? 38 : 14)) / HEIGHT) * 100}%`,
+                  top: `${((y - (place === at ? 40 : 14)) / HEIGHT) * 100}%`,
                 }}
               >
                 {price}

@@ -182,12 +182,12 @@
     margin-block: 0.12em 0.16em;
     color: #ffe838;
     font-family: var(--font-paint), cursive;
-    font-size: min(23.5cqi, 13rem);
+    font-size: min(164cqi / var(--letters), 13rem);
     line-height: 1;
     white-space: nowrap;
     rotate: -4deg;
     @media (width >= 64rem) {
-      font-size: min(22.5cqi, 22vh, 13rem);
+      font-size: min(157cqi / var(--letters), 22vh, 13rem);
     }
   }
   .paint-words {
@@ -204,6 +204,26 @@
     font-size: clamp(min(1.125rem, 6cqi), 2.4cqi, 1.5rem);
     font-weight: 700;
     line-height: 1.25;
+  }
+  /* The prices by year. Their letters are never wider than the room of a year. */
+  .year-price {
+    --most: 0.9375rem;
+    --wide: 4;
+    width: min-content;
+    font-size: min(var(--most), (100cqi / var(--years) - 5px) / var(--wide));
+    text-align: center;
+    @media (width < 25rem) {
+      --most: 0.8125rem;
+      --wide: 3.2;
+    }
+    @media (width >= 40rem) {
+      --most: 1.25rem;
+    }
+  }
+  /* The price of the picked car, in the pictures too. */
+  .yours {
+    padding: 0.08em 0.25em 0.1em;
+    background: #ffe838;
   }
   /* The hood starts wider than the glass, like the shoulders of a car. */
   .hood {
@@ -245,6 +265,7 @@
     margin: 0;
     opacity: 0;
     cursor: grab;
+    touch-action: pan-y;
   }
   .slider input::-webkit-slider-thumb {
     width: var(--car);

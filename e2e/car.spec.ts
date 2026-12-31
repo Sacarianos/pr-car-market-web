@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { touching } from "./touching";
 
 const COQUI = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
 const CEIBA = ["/carro/cordillera-ceiba", "/en/car/cordillera-ceiba"];
@@ -55,7 +56,7 @@ test("a car with too few ads says so and shows no price", async ({ page }) => {
     await expect(page.getByTestId("by-miles")).not.toContainText("$");
     // One tap leads to the closest year that has a price.
     await glass(page).getByRole("button").click();
-    await expect(year(page).locator("option:checked")).toHaveText("2020");
+    await expect(year(page).locator("option:checked")).toHaveText("2019");
     await expect(painted(page)).toContainText("$");
     // The button is gone, so a keyboard goes on from the list.
     await expect(year(page)).toBeFocused();
@@ -105,6 +106,83 @@ test("a tap on the road of prices picks those miles", async ({ page }) => {
   await road.click({ position: { x: box.width * 0.9, y: box.height / 2 } });
   await expect(miles(page)).toHaveValue("140000");
   await expect(painted(page)).toHaveText("$15,200");
+});
+
+test("scrolling a phone over the slider doesn't change the miles", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "only a finger scrolls this way");
+  await page.goto(COQUI[0]);
+  await miles(page).fill("60000");
+  await expect(page).toHaveURL(/millas=60000/);
+  const box = await miles(page).boundingBox();
+  if (!box) throw new Error("No slider");
+  const finger = await page.context().newCDPSession(page);
+  const x = box.x + box.width * 0.9;
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) =>
+    finger.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: y === undefined ? [] : [{ x, y }],
+    });
+  const start = box.y + box.height / 2;
+  await touch("touchStart", start);
+  for (let y = start; y > start - 300; y -= 10) await touch("touchMove", y);
+  await touch("touchEnd");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expect(miles(page)).toHaveValue("60000");
+  await expect(painted(page)).toHaveText("$20,100");
+  // A finger that goes sideways still moves it.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await finger.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: box.x + box.width * 0.4, y: start }],
+  });
+  for (let part = 0.4; part <= 1; part += 0.05)
+    await finger.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [{ x: box.x + box.width * part, y: start }],
+    });
+  await touch("touchEnd");
+  await expect(miles(page)).toHaveValue("150000");
+});
+
+test("the price can be read while the miles change", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  await page.waitForLoadState("networkidle");
+  await expect(painted(page)).toHaveCSS("clip-path", "none");
+  await miles(page).focus();
+  // How much of the price is painted, right after each step.
+  const whole = await page.evaluate(async () => {
+    const slider = document.querySelector("input[type=range]") as HTMLInputElement;
+    const found: string[] = [];
+    for (let at = 0; at < 5; at++) {
+      slider.stepUp();
+      slider.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((done) => setTimeout(done, 60));
+      const price = document.querySelector("[data-testid=painted]") as HTMLElement;
+      found.push(getComputedStyle(price).clipPath);
+    }
+    return found;
+  });
+  expect(whole).toEqual(Array(5).fill("none"));
+});
+
+test("a tap on the prices by year picks that year", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  const road = page.getByTestId("years-road");
+  await road.scrollIntoViewIfNeeded();
+  const box = await road.boundingBox();
+  if (!box) throw new Error("No road");
+  await road.click({ position: { x: box.width * 0.9, y: box.height * 0.6 } });
+  await expect(year(page).locator("option:checked")).toHaveText("2023");
+  await expect(painted(page)).toHaveText("$24,200");
+});
+
+test("the comparison says so when it is about another year", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  const section = page.locator("section").filter({ has: page.getByTestId("us-price") });
+  await expect(section).toContainText("El Yunque Coquí 2021");
+  await expect(section).not.toContainText("todavía");
+  await year(page).selectOption("2020");
+  await expect(section).toContainText("Del 2020 todavía no hay comparación. Esta es del 2021.");
 });
 
 test("a year or miles picked before the page finishes loading are the ones it shows", async ({
@@ -254,25 +332,11 @@ test("the prices in both pictures never touch", async ({ page }) => {
       await page.goto(path);
       if (path.includes("120000")) await expect(miles(page)).toHaveValue("120000");
       await page.evaluate(() => document.fonts.ready);
-      for (const row of ["prices", "ticks"]) {
-        const boxes = await page
-          .getByTestId(row)
-          .locator("> *")
-          .evaluateAll((all) =>
-            all
-              .map((one) => {
-                const letters = document.createRange();
-                letters.selectNodeContents(one);
-                const { left, right } = letters.getBoundingClientRect();
-                return { left, right };
-              })
-              .filter(({ left, right }) => right > left),
-          );
-        expect(boxes.length, `${row} on ${path}`).toBeGreaterThan(0);
-        for (const [at, { left }] of boxes.entries())
-          if (at > 0)
-            expect(left - boxes[at - 1].right, `${row} on ${path} at ${width}`).toBeGreaterThan(1);
-      }
+      for (const picture of ["by-miles", "by-year"])
+        expect(
+          await touching(page.getByTestId(picture)),
+          `${picture} on ${path}, ${width}`,
+        ).toEqual([]);
     }
   }
 });
