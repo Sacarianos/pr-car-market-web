@@ -80,5 +80,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - A quick tap on another car after sliding the miles did nothing, or gave that car the old one's year:
   the page wrote its address 0.2 seconds later, over the tap. An address that changes while another page
   loads makes Next.js forget that page. Write it right away, never with a timer. (#29)
-- Coming back to a car or to Home by a link showed the year picked before, with nothing in the address:
+- Coming back to a car or to Home by a link showed the year or town picked before, with nothing in the address:
   Next.js keeps a page as it was. Leave a page, come back by a link, and compare it with a reload. (#29)
+- The charts of a car moved up or down when a tap on them picked a year without a price, or with a longer
+  text over them. Keep room for the longest text, and test the place of what gets tapped. (#29)

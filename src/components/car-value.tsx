@@ -285,7 +285,15 @@ export function CarValue({
       </section>
 
       <section className="gutter py-14 lg:py-24">
-        <h2 className="title max-w-[16em]">{year.worth}</h2>
+        {/* As tall as the longest one, so the pictures don't move away from the finger on them. */}
+        <div className="grid *:[grid-area:1/1]">
+          <h2 className="title max-w-[16em]">{year.worth}</h2>
+          {years.map((other) => (
+            <p key={other.year} aria-hidden="true" className="title invisible max-w-[16em]">
+              {other.worth}
+            </p>
+          ))}
+        </div>
         <p className="mt-4 leading-snug lg:text-lg">{texts.tap}</p>
         <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-2">
           <RoadOfPrices

@@ -71,7 +71,7 @@ export function RoadOfPrices({
     <div data-testid="by-miles" className="flex h-full flex-col">
       <p className="font-bold lg:text-lg">{title}</p>
       {/* Its space is always there, so nothing moves when the range comes and goes. */}
-      <div className="mt-1 mb-auto min-h-[2lh] pb-3 text-sm">
+      <div className="mt-1 mb-auto box-content min-h-[3lh] pb-3 text-sm sm:min-h-[2lh]">
         {spots.length > 0 && (
           <p className="flex items-center gap-2">
             <span aria-hidden="true" className="h-3 w-5 shrink-0 bg-[#93a5be]" />
@@ -171,7 +171,7 @@ export function RoadOfPrices({
         </div>
         <div
           data-testid="ticks"
-          className="pointer-events-none relative grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-sm leading-tight lg:min-h-[4.25rem]"
+          className="pointer-events-none relative grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-sm leading-tight lg:min-h-[5.3rem]"
         >
           {miles.map(({ amount, short }, place) => (
             <span

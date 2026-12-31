@@ -53,12 +53,12 @@ export function TownPicker({
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useEffect(() => {
     // The list can be used before this code arrives. Then show the town that is already picked. If
-    // nobody touched it, show the one in the address.
+    // nobody touched it, show the one in the address, or the first one again if it has none.
     const now = list.current?.selectedIndex ?? start;
     if (now !== start && !arrived.current) pick(now);
     else {
       const asked = towns.findIndex(({ name }) => slugOf(name) === remembered("pueblo"));
-      if (asked >= 0) setPicked(asked);
+      setPicked(asked < 0 ? undefined : asked);
     }
     arrived.current = true;
   }, []);

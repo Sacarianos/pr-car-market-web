@@ -107,7 +107,7 @@ export function PriceByYear({
             </b>
           ))}
         </div>
-        <div className="pointer-events-none relative grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center lg:min-h-[4.25rem] text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]">
+        <div className="pointer-events-none relative grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center lg:min-h-[5.3rem] text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]">
           {spots.map(({ year, ads }) => (
             <p key={year}>
               <b className="block text-sm font-bold sm:text-base">{year}</b>

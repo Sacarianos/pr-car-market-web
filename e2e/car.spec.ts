@@ -356,18 +356,23 @@ test("coming back by a link shows the price that a reload shows", async ({ page 
 });
 
 test("coming back to Home by a link also shows what a reload shows", async ({ page }) => {
+  const town = page.getByLabel("Busca tu pueblo").filter({ visible: true });
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   const usual = page.getByTestId("answer").filter({ visible: true });
   const before = await usual.innerText();
   await year(page).selectOption("2023");
   await expect(page).toHaveURL(/carro=yunque-coqui-2023/);
+  const first = await town.locator("option:checked").innerText();
+  await town.selectOption("Ponce");
+  await expect(page).toHaveURL(/pueblo=ponce/);
   await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/yunque-coqui/);
   await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(year(page).locator("option:checked")).toHaveText("2021");
   await expect(usual).toHaveText(before, { useInnerText: true });
+  await expect(town.locator("option:checked")).toHaveText(first);
 });
 
 test("a quick tap on another car doesn't take the year along", async ({ page }) => {
@@ -426,8 +431,8 @@ for (const size of ["320x640", "390x800", "768x1024", "1024x768", "1280x720", "1
         await page.evaluate(() => document.fonts.ready);
         const measure = () =>
           page.evaluate(() => {
-            const inside = (name: string) => {
-              const found = document.querySelector(`[data-testid=${name}]`);
+            const inside = (name: string, part = "") => {
+              const found = document.querySelector(`[data-testid=${name}]${part}`);
               if (!found) throw new Error(`No ${name}`);
               return found.getBoundingClientRect();
             };
@@ -437,7 +442,8 @@ for (const size of ["320x640", "390x800", "768x1024", "1024x768", "1280x720", "1
               side: Math.min(paint.left - pane.left, pane.right - paint.right),
               wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
               controls: controls.top + window.scrollY,
-              bottom: inside("windshield").bottom + window.scrollY,
+              byMiles: inside("road").bottom + window.scrollY,
+              byYear: inside("by-year", " svg").bottom + window.scrollY,
             };
           });
         const start = await measure();
@@ -451,6 +457,9 @@ for (const size of ["320x640", "390x800", "768x1024", "1024x768", "1280x720", "1
             expect(now.wide, `${which}: pixels past the screen`).toBeLessThanOrEqual(0);
             expect(now.side, `${which}: room beside the price`).toBeGreaterThan(0);
             expect(now.controls, `${which}: the controls stay put`).toBeCloseTo(start.controls, 0);
+            // A tap on a chart can't move it away from the finger.
+            expect.soft(now.byMiles, `${which}: the miles stay put`).toBeCloseTo(start.byMiles, 0);
+            expect.soft(now.byYear, `${which}: the years stay put`).toBeCloseTo(start.byYear, 0);
           }
       }
   });
