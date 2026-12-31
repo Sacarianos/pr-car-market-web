@@ -287,6 +287,23 @@ for (const width of [320, 390, 1024, 1280])
     }
   });
 
+test("a keyboard keeps its place when the page finishes loading", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByLabel("Marca").selectOption("Caguana");
+  await page.getByLabel("Modelo").focus();
+  release();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Pitirre");
+  await expect(page.getByLabel("Modelo")).toBeFocused();
+});
+
 test("a make offers its own models, and starts with the most listed one", async ({ page }) => {
   await page.goto("/");
   const model = page.getByLabel("Modelo");
@@ -543,6 +560,29 @@ test("Back inside the page keeps the picked car and town in the address", async 
   await page.getByLabel("Busca tu pueblo").selectOption("San Juan");
   await page.goBack();
   await expect(page).toHaveURL(/pueblo=san-juan/);
+});
+
+test("the picked car and town are still there after leaving the site and coming back", async ({
+  page,
+}) => {
+  for (const [path, car, year, town] of [
+    ["/", "Guaraguao", "2021", "Ponce"],
+    ["/en", "Ceiba", "2021", "Caguas"],
+    ["/", "Yagrumo", "2020", "San Juan"],
+  ] as const) {
+    await page.goto(path);
+    await lookUp(page, car);
+    await page.getByLabel(/^(Año|Year)$/).selectOption(year);
+    await page.getByLabel(/^(Busca tu pueblo|Find your town)$/).selectOption(town);
+    const address = page.url();
+    await page.goto("about:blank");
+    await page.goBack();
+    // It is in the address, so wait for the code: only then can it change the car.
+    await expect(page.getByTestId("by-year")).toContainText(car);
+    await expect(page.getByLabel(/^(Modelo|Model)$/).locator("option:checked")).toHaveText(car);
+    await expect(page.getByLabel(/^(Año|Year)$/).locator("option:checked")).toHaveText(year);
+    expect(page.url(), car).toBe(address);
+  }
 });
 
 test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {

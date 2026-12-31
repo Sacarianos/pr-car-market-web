@@ -242,8 +242,6 @@ export function Search({
 
   const yearField = (
     <Field
-      // Each model has its own years, so it gets its own list.
-      key={model.slug}
       list={yearList}
       label={texts.year}
       shown={String(year.year)}
@@ -277,8 +275,6 @@ export function Search({
           </span>{" "}
           <span className="my-[0.14em] flex gap-[0.14em]">
             <Field
-              // Each make has its own models, so it gets its own list.
-              key={model.make}
               list={modelList}
               label={texts.model}
               shown={model.model}

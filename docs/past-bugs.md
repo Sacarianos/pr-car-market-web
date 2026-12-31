@@ -60,3 +60,6 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   another one was picked, and look at the address too. (#23)
 - A tap on a most listed car didn't go up to the search when the address already led there: a browser
   doesn't move for an address that stays the same. Test a link twice in a row. (#23)
+- After leaving the site and pressing Back, the page showed another year: the browser fills in lists and
+  buttons by itself, and the page took that for a visitor's choice. Turn it off with
+  `autoComplete="off"`, and test leaving and coming back. (#23)

@@ -122,7 +122,7 @@ export function StretchCar({
   gap: number;
   /** The biggest gap the page shows, so that every car is drawn at the same scale. */
   longest: number;
-  /** "+$4,700", written over the red or blue piece. */
+  /** "+$4,700", written beside the line where the US car ends. */
   apart?: string;
   /** "EE. UU." and "$16,800", beside the line where the US car ends. */
   us?: { name: string; price: string };

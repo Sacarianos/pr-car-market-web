@@ -36,6 +36,8 @@ export function Field({
         id={id}
         ref={list}
         aria-label={label}
+        // After "Back", a browser fills in lists by itself. The address knows which car it was.
+        autoComplete="off"
         value={value}
         onChange={(event) => onPick(event.target.selectedIndex)}
       >

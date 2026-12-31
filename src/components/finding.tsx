@@ -174,6 +174,7 @@ export function Finding({
             <label key={slug} className="chart-row chart-car">
               <input
                 type="radio"
+                autoComplete="off"
                 name={group}
                 checked={index === picked}
                 onChange={() => pick(cars[index])}
