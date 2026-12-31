@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { adsByTown, allAds, comparisons, models } from "@/data/sample";
+import { adsByTown, allAds, comparisons, models, mostAds, previews } from "@/data/sample";
 import { towns } from "@/data/towns";
 
 test("the made-up numbers agree with each other and follow the rules", () => {
@@ -24,8 +24,12 @@ test("no price comes from fewer than 8 ads, and every ad is counted once", () =>
       expect(Boolean(lot), which).toBe(ads >= 8);
       if (!price || !lot) continue;
       expect(price.low, which).toBeLessThan(price.high);
-      expect(sum(lot.cars), which).toBe(ads);
-      expect(lot.cars, which).toHaveLength(12);
+      expect(sum(lot), which).toBe(ads);
+      expect(lot, which).toHaveLength(12);
+      const usual = sum(lot.slice(4, 8)) / ads;
+      expect(Math.abs(usual - 0.5), `${which}: the usual price is half of the ads`).toBeLessThan(
+        0.1,
+      );
       expect(price.dealers.ads + price.owners.ads, which).toBe(ads);
       for (const seller of [price.dealers, price.owners])
         expect(Boolean(seller.price), which).toBe(seller.ads >= 8);
@@ -47,4 +51,35 @@ test("a car has the same price and ads in the search and in the comparison", () 
 test("every town on the map has its ads, and they add up", () => {
   expect(Object.keys(adsByTown).sort()).toEqual(towns.map(({ name }) => name).sort());
   expect(sum(Object.values(adsByTown))).toBe(allAds);
+  const most = Object.keys(adsByTown).sort((a, b) => adsByTown[b] - adsByTown[a]);
+  expect(mostAds.towns).toEqual(most.slice(0, 2));
+  const together = sum(mostAds.towns.map((town) => adsByTown[town]));
+  expect(mostAds.share).toBe(Math.round((together / allAds) * 100));
+});
+
+test("a seller's typical price could be the middle one of the ads in the picture", () => {
+  for (const { model, years } of models)
+    for (const { year, price, lot } of years) {
+      if (!price || !lot) continue;
+      const step = (price.high - price.low) / 4;
+      for (const seller of [price.dealers, price.owners]) {
+        if (!seller.price) continue;
+        const column = Math.floor((seller.price - price.low) / step) + 4;
+        const at = Math.min(Math.max(column, 0), 11);
+        const half = Math.floor(seller.ads / 2);
+        const which = `${model} ${year}: ${seller.price}`;
+        expect(sum(lot.slice(0, at + 1)), `${which}, ads up to it`).toBeGreaterThanOrEqual(half);
+        expect(sum(lot.slice(at)), `${which}, ads from it on`).toBeGreaterThanOrEqual(half);
+      }
+    }
+});
+
+test("the previews of the next pages agree with the rest", () => {
+  const yearOf = ({ model, year }: { model: string; year: number }) =>
+    models.find((one) => one.model === model)?.years.find((one) => one.year === year);
+  expect(previews.check.price, "a good price").toBeLessThan(
+    yearOf(previews.check)?.price?.low ?? 0,
+  );
+  expect(yearOf(previews.helper)?.ads).toBe(previews.helper.ads);
+  expect(previews.budget.car, "a tenth of the pay").toBe(previews.budget.pay / 10);
 });

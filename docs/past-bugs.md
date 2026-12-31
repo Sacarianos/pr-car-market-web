@@ -33,3 +33,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   moment of a movement, not only its end. (#23)
 - The same made-up price said 40 ads in one place and 142 in another. When two parts of a page show
   the same number, a test compares its ads too. (#23)
+- After a language change, a tap on a car did nothing. Next.js keeps the page you left alive, and both
+  pages had buttons with the same `name`. Names that group things come from `useId`. (#23)

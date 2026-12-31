@@ -1,29 +1,37 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
+import { Coming } from "@/components/coming";
 import { Finding } from "@/components/finding";
 import { MiniCarDrawings } from "@/components/mini-car";
 import { Search } from "@/components/search";
+import { ShownCar } from "@/components/shown-car";
 import { TopModels } from "@/components/top-models";
 import { TownMap } from "@/components/town-map";
-import { allAds, type Comparison, comparisons, type Model, models, updated } from "@/data/sample";
+import {
+  allAds,
+  type Comparison,
+  comparisons,
+  type Model,
+  models,
+  updated,
+  type Year,
+} from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.7, wide: 17.5 };
 
-/** The pages still to come, in the order of the plan. Each one becomes a link when it exists. */
-const PAGES = [
-  "car",
-  "us",
-  "deals",
-  "check",
-  "trend",
-  "budget",
-  "helper",
-  "method",
-  "about",
-] as const;
+/** The search starts with the most listed model, and with its third year: 2021. */
+const START_YEAR = 2;
+
+/** "Flamboyán Cross" is "flamboyan-cross" in the address. */
+const slugOf = (model: string) =>
+  model
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-");
 
 function TheFinding() {
   const t = useTranslations("Gap");
@@ -87,6 +95,7 @@ function TheFinding() {
         chartHelp: t("chartHelp"),
         cheaper: t("cheaper"),
         pricier: t("pricier"),
+        more: t("more"),
         chartFrom: t("chartFrom", { here: day(updated.here, "long"), us: day(updated.us, "long") }),
       }}
     />
@@ -101,42 +110,60 @@ function TheSearch() {
     price: price ? dollars(price) : t("missing"),
     ads: t("ads", { ads }),
   });
+  /** The closest year that has a price, for a year without one. */
+  const instead = (years: Year[], year: number) => {
+    const [closest] = years
+      .filter(({ price }) => price)
+      .sort((a, b) => Math.abs(a.year - year) - Math.abs(b.year - year));
+    return (
+      closest && {
+        year: closest.year,
+        text: t("instead", { year: String(closest.year), ads: closest.ads }),
+      }
+    );
+  };
   const write = ({ model, body, years }: Model) => ({
     model,
+    slug: slugOf(model),
     body,
     before: t("before", { body }),
     years: years.map(({ year, ads, price, lot }) => ({
       year,
+      ads,
+      title: price ? t("usual") : t("notUsual"),
       answer: price
         ? t("range", { low: dollars(price.low), high: dollars(price.high) })
         : t("few", { ads }),
-      from: price ? t("from", { ads: number(ads), date }) : t("fewWhy"),
+      from: price ? t("from", { ads: number(ads), date }) : t("fewWhy", { date }),
       price: price && {
-        ...price,
+        low: dollars(price.low),
+        high: dollars(price.high),
         dealers: seller(price.dealers),
         owners: seller(price.owners),
       },
-      lot: lot && {
-        ...lot,
-        prices: [0, 0.5, 1].map((part) => dollars(lot.from + part * lot.step * lot.cars.length)),
-      },
+      lot,
+      instead: price ? undefined : instead(years, year),
     })),
   });
-  const [first, ...others] = models;
+  const [first, ...others] = [...models].sort((a, b) => a.model.localeCompare(b.model, "es"));
+  const start = [first, ...others].findIndex(({ model }) => model === models[0].model);
   return (
     <Search
       models={[write(first), ...others.map(write)]}
-      start={2}
+      start={{ model: start, year: START_YEAR }}
       yearFirst={useLocale() === "en"}
       texts={{
         after: t("after"),
         model: t("model"),
         year: t("year"),
-        usual: t("usual"),
+        below: t("below"),
+        usual: t("middle"),
+        above: t("above"),
         lot: t("lot"),
+        typical: t("typical"),
         dealers: t("dealers"),
         owners: t("owners"),
-        about: t("about", { ads: number(allAds), date: day(updated.here, "long") }),
+        about: t("about", { ads: number(allAds), date }),
       }}
     />
   );
@@ -144,7 +171,6 @@ function TheSearch() {
 
 export default function Home() {
   const sample = useTranslations("Sample");
-  const next = useTranslations("Next");
   return (
     <>
       {/* It stays on top while you scroll, so every screenshot of this page has it. */}
@@ -153,23 +179,14 @@ export default function Home() {
         <span className="max-sm:hidden">{sample("more")}</span>
       </p>
       <MiniCarDrawings />
-      <TheSearch />
+      <ShownCar>
+        <TheSearch />
+        <div className="road" />
+        <TheFinding />
+      </ShownCar>
       <TopModels />
-      <TheFinding />
       <TownMap />
-      <section className="gutter bg-ink py-16 text-paper lg:py-24">
-        <h2 className="title">{next("title")}</h2>
-        <ul className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
-          {PAGES.map((page) => (
-            <li key={page} className="border-t border-paper/30 py-5">
-              <h3 className="text-2xl leading-none font-extrabold font-stretch-[78%] sm:text-3xl">
-                {next(page)}
-              </h3>
-              <p className="mt-2 leading-normal text-pretty">{next(`${page}About`)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Coming />
     </>
   );
 }

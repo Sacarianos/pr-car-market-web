@@ -1,66 +1,86 @@
 import { useTranslations } from "next-intl";
-import { adsByTown, updated } from "@/data/sample";
+import { adsByTown, mostAds, updated } from "@/data/sample";
 import { towns } from "@/data/towns";
 import { useFormats } from "@/lib/formats";
+import { TownPicker } from "./town-picker";
 
 /** From this many ads on, a town gets this much ink. */
 const SHADES = [
-  [1500, 1],
-  [600, 0.78],
-  [250, 0.55],
+  [0, 0.07],
+  [1, 0.18],
   [100, 0.34],
-  [1, 0.17],
-  [0, 0.06],
+  [250, 0.55],
+  [600, 0.78],
+  [1500, 1],
 ];
-const shadeOf = (ads: number) => SHADES.find(([least]) => ads >= least)?.[1];
+const shadeOf = (ads: number) => SHADES.findLast(([least]) => ads >= least)?.[1];
 
-/** Where the ads are: a darker town has more. The list beside it says the same for the top six. */
+const MAP = { left: 4, top: -22, width: 958, height: 332 };
+
+/** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
 export function TownMap() {
   const t = useTranslations("Towns");
   const { number, day } = useFormats();
+  const byName = [...towns].sort((a, b) => a.name.localeCompare(b.name, "es"));
   const top = [...towns].sort((a, b) => adsByTown[b.name] - adsByTown[a.name]).slice(0, 6);
+  const [first, second] = mostAds.towns;
+  const ads = (name: string) => t("ads", { count: adsByTown[name], ads: number(adsByTown[name]) });
   return (
-    <section className="gutter bg-white py-16 lg:py-24">
-      <h2 className="title">{t("title")}</h2>
+    <section className="gutter py-16 lg:py-24">
+      <h2 className="title max-w-[18em]">{t("title", { first, second, share: mostAds.share })}</h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
-      <div className="mt-10 grid items-center gap-x-16 gap-y-8 lg:grid-cols-[2.4fr_1fr]">
-        <svg viewBox="4 8 958 302" className="block w-full" aria-hidden="true">
-          {towns.map(({ name, d }) => (
-            <path
+      <TownPicker
+        towns={byName.map(({ name, x, y }) => ({
+          name,
+          ads: ads(name),
+          x: ((x - MAP.left) / MAP.width) * 100,
+          y: ((y - MAP.top) / MAP.height) * 100,
+        }))}
+        start={byName.findIndex(({ name }) => name === top[0].name)}
+        label={t("pick")}
+        viewBox={`${MAP.left} ${MAP.top} ${MAP.width} ${MAP.height}`}
+        map={byName.map(({ name, d }, index) => (
+          <g key={name} className="fill-ink stroke-paper" strokeWidth="1.5">
+            {/* The outline of the picked town is a copy of its shape, so the shape has no color. */}
+            <defs>
+              <path id={`town-${index}`} d={d} />
+            </defs>
+            <use href={`#town-${index}`} data-town={index} fillOpacity={shadeOf(adsByTown[name])} />
+          </g>
+        ))}
+        scale={
+          <div className="mt-4 text-sm" aria-hidden="true">
+            <p>{t("scale")}</p>
+            <ol className="mt-1.5 flex max-w-md tabular-nums">
+              {SHADES.map(([least, ink]) => (
+                <li key={least} className="flex-1">
+                  <span
+                    className="mb-1 block h-3 border border-ink/25"
+                    style={{
+                      background: `color-mix(in srgb, var(--color-ink) ${ink * 100}%, transparent)`,
+                    }}
+                  />
+                  {number(least)}
+                  {least === SHADES.at(-1)?.[0] && "+"}
+                </li>
+              ))}
+            </ol>
+          </div>
+        }
+      >
+        <h3 className="mt-8 font-bold">{t("top")}</h3>
+        <ol className="mt-1">
+          {top.map(({ name }) => (
+            <li
               key={name}
-              d={d}
-              className="fill-ink stroke-white"
-              fillOpacity={shadeOf(adsByTown[name])}
-              strokeWidth="1.5"
-            />
-          ))}
-          {top.map(({ name, x, y }, place) => (
-            <g key={name} transform={`translate(${x} ${y})`}>
-              <circle r="15" className="fill-white max-sm:[r:22px]" />
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                className="fill-ink text-[20px] font-extrabold max-sm:text-[32px]"
-              >
-                {place + 1}
-              </text>
-            </g>
-          ))}
-        </svg>
-        <ol className="grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-8 gap-y-4 lg:grid-cols-1">
-          {top.map(({ name }, place) => (
-            <li key={name} className="flex items-baseline gap-3">
-              <span className="figure w-[1ch] text-muted" aria-hidden="true">
-                {place + 1}
-              </span>
-              <span>
-                <b className="block text-xl leading-tight font-bold">{name}</b>
-                <span className="text-sm">{t("ads", { ads: number(adsByTown[name]) })}</span>
-              </span>
+              className="flex items-baseline justify-between gap-3 border-ink/20 border-t py-1.5"
+            >
+              <span>{name}</span>
+              <span className="tabular-nums">{ads(name)}</span>
             </li>
           ))}
         </ol>
-      </div>
+      </TownPicker>
     </section>
   );
 }

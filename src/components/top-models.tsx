@@ -18,15 +18,17 @@ function lengthOf(ads: number) {
 export function TopModels() {
   const t = useTranslations("Top");
   const { number, day } = useFormats();
-  const longest = lengthOf(models[0].ads);
+  const top = models.slice(0, 5);
+  const [{ model: first, body, ads: most }] = top;
+  const longest = lengthOf(most);
   return (
     <section className="gutter bg-ink py-16 text-paper lg:py-24">
-      <h2 className="title">{t("title")}</h2>
+      <h2 className="title">{t("title", { model: first, body })}</h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, date: day(updated.here, "long") })}
       </p>
       <ol className="mt-10">
-        {models.map(({ model, body, ads }) => {
+        {top.map(({ model, body, ads }) => {
           const width = lengthOf(ads);
           return (
             <li key={model} className="lane">

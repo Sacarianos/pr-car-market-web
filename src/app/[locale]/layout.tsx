@@ -52,6 +52,15 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
           <main id="content" className="flex flex-1 flex-col">
             {children}
           </main>
+          <footer className="gutter on-ink flex flex-wrap items-baseline gap-x-10 gap-y-3 border-paper/30 border-t bg-ink py-8 text-paper">
+            <p className="grow leading-snug">
+              <b className="font-bold">{t("name")}</b>
+              <span className="block text-paper/80">{t("description")}</span>
+            </p>
+            <a href="https://github.com/Sacarianos/pr-car-market-web" className="py-2 underline">
+              {t("code")}
+            </a>
+          </footer>
         </NextIntlClientProvider>
       </body>
     </html>

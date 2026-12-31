@@ -1,6 +1,7 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
+import { useShownCar } from "./shown-car";
 import { type Body, StretchCar } from "./stretch-car";
 
 /** One car with every text already written, so the browser gets no translations. */
@@ -28,7 +29,7 @@ type Car = {
 };
 
 type Texts = Record<
-  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom",
+  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "more",
   string
 >;
 
@@ -58,13 +59,23 @@ export function Finding({
   compared: string;
   badge: ReactNode;
 }) {
-  const [picked, pick] = useState(0);
+  const { model, quiet, show } = useShownCar();
+  // A searched car without a comparison leaves the first one.
+  const picked = Math.max(
+    cars.findIndex((car) => car.model === model),
+    0,
+  );
+  // Next.js keeps the page in the other language alive, so each one needs its own group of buttons.
+  const group = useId();
+  const live = quiet ? "off" : "polite";
   const chart = useRef<HTMLFieldSetElement>(null);
   // The chart can be tapped before this code arrives. Then show the car that is already picked.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, right after it arrives
   useEffect(() => {
+    if (model) return;
     const radios = chart.current?.querySelectorAll<HTMLInputElement>("input[type=radio]");
     const already = [...(radios ?? [])].findIndex(({ checked }) => checked);
-    if (already > 0) pick(already);
+    if (already > 0) show(cars[already].model);
   }, []);
   const car = cars[picked];
   const gaps = cars.map(({ gap }) => gap);
@@ -86,7 +97,7 @@ export function Finding({
         <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
           {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
           <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
-          <div data-testid="here-price" aria-live="polite" aria-atomic="true">
+          <div data-testid="here-price" aria-live={live} aria-atomic="true">
             <Price amount={car.here} who={texts.here} from={car.hereFrom} />
             <span className="sr-only">{car.apart}</span>
           </div>
@@ -100,12 +111,12 @@ export function Finding({
 
         <div className="pt-5">
           <div className="flex flex-wrap items-center gap-x-4">
-            <div data-testid="us-price" aria-live="polite" aria-atomic="true">
+            <div data-testid="us-price" aria-live={live} aria-atomic="true">
               <Price amount={car.us} who={texts.us} from={car.usFrom} />
             </div>
             <div className="max-sm:-ml-[10px]">{badge}</div>
           </div>
-          <div className="border-current border-b-4 text-[#8d99ae]">
+          <div className="us-car border-current border-b-4 text-[#8d99ae]">
             <StretchCar body={car.body} gap={0} longest={highest} />
           </div>
           <p className="mt-3 text-sm text-muted">{texts.length}</p>
@@ -114,6 +125,8 @@ export function Finding({
         <fieldset
           ref={chart}
           aria-describedby="chart-help"
+          // From here on, the comparison is the one that says the new prices out loud.
+          onFocus={() => quiet && model && show(model)}
           className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
           style={{ "--us": `${place(0)}%` } as CSSProperties}
         >
@@ -131,9 +144,9 @@ export function Finding({
             <label key={model} className="chart-row chart-car">
               <input
                 type="radio"
-                name="car"
+                name={group}
                 checked={index === picked}
-                onChange={() => pick(index)}
+                onChange={() => show(model)}
                 aria-label={`${model}: ${gapLong}, ${adsLong}`}
               />
               <span className="py-1.5 leading-tight">
@@ -160,6 +173,7 @@ export function Finding({
             </label>
           ))}
           <p className="mt-4 text-sm leading-snug text-muted">{texts.chartFrom}</p>
+          <p className="mt-2 text-sm leading-snug font-bold">{texts.more}</p>
         </fieldset>
       </div>
     </section>

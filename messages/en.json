@@ -3,7 +3,8 @@
     "name": "Puerto Rico Car Market",
     "description": "Used car prices in Puerto Rico, taken from thousands of ads.",
     "otherLanguage": "Español",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "code": "Code on GitHub"
   },
   "Sample": {
     "notice": "Sample: made-up cars and numbers.",
@@ -14,20 +15,26 @@
     "after": "really worth?",
     "model": "Model",
     "year": "Year",
-    "about": "Puerto Rico's used car market, from {ads} online listings. As of {date}.",
+    "about": "{ads} online listings in Puerto Rico, as of {date}.",
     "usual": "Usual price",
     "range": "{low} to {high}",
-    "lot": "Each car is one ad. Blue: cheaper than usual. Red: pricier.",
+    "lot": "Each car is one ad.",
     "dealers": "Dealers",
     "owners": "Private sellers",
     "few": "{ads, plural, one {Only # ad} other {Only # ads}}",
-    "fewWhy": "We give a price from 8 up.",
+    "fewWhy": "We need 8. As of {date}.",
     "from": "{ads} ads, as of {date}",
     "missing": "No price",
-    "ads": "{ads, plural, one {# ad} other {# ads}}"
+    "ads": "{ads, plural, one {# ad} other {# ads}}",
+    "notUsual": "No usual price",
+    "instead": "See {year}: {ads, plural, one {# ad} other {# ads}}",
+    "below": "Cheaper",
+    "middle": "Usual price",
+    "above": "Pricier",
+    "typical": "Typical price, by seller"
   },
   "Top": {
-    "title": "Most listed",
+    "title": "The {model} {body, select, other {is the most listed}}.",
     "note": "Listings, not sales. Each car is {unit} ads. As of {date}.",
     "ads": "{ads} ads"
   },
@@ -47,25 +54,27 @@
     "gap": "{direction, select, more {{percent}% more expensive here} less {{percent}% cheaper here} other {same price here}}",
     "ads": "{here} here, {us} there",
     "adsLong": "{here} ads here and {us} in the United States",
-    "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}."
+    "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}.",
+    "more": "The full list is on the way."
   },
   "Towns": {
-    "title": "Where to look",
+    "title": "{share}% of the cars are in {first} and {second}.",
     "note": "Used cars by town. As of {date}.",
-    "ads": "{ads} ads"
+    "ads": "{count, plural, one {{ads} ad} other {{ads} ads}}",
+    "pick": "Find your town",
+    "scale": "Ads per town",
+    "top": "Towns with the most"
   },
   "Next": {
     "title": "More on the way",
     "car": "Every model",
     "carAbout": "Value by year and miles, recalls, and costs.",
-    "us": "Here or there",
-    "usAbout": "Models priced higher, or lower, than in the United States.",
     "deals": "Deals",
     "dealsAbout": "Ads priced well under similar cars.",
     "check": "Is it a good price?",
     "checkAbout": "Enter a car and a price. Get a verdict.",
     "budget": "Your budget",
-    "budgetAbout": "The car your pay can cover.",
+    "budgetAbout": "The car your pay can cover, without stretching it.",
     "helper": "Ask the helper",
     "helperAbout": "An AI to help you choose.",
     "method": "How it works",
@@ -73,7 +82,14 @@
     "about": "Why it exists",
     "aboutAbout": "The story behind the site, and suggestions for ClasificadosOnline.",
     "trend": "Ups and downs",
-    "trendAbout": "Prices month by month, after 3 months of data."
+    "trendAbout": "Prices month by month, after 3 months of data.",
+    "note": "A first look at the next pages.",
+    "checkCar": "{year} {model}",
+    "checkGood": "Good price",
+    "budgetCar": "Car: {amount}",
+    "budgetPay": "Pay: {amount} a month",
+    "helperAsk": "An SUV for five, without spending much?",
+    "helperAnswer": "Try the {year} {model}. There are {ads} ads."
   },
   "Missing": {
     "title": "This page doesn't exist",

@@ -1,12 +1,16 @@
 "use client";
 
-import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
+import { useShownCar } from "./shown-car";
 import type { Body } from "./stretch-car";
 
 /** One model with every text already written, so the browser gets no translations. */
 type Model = {
   model: string;
+  /** Its name in the address: "flamboyan-cross" */
+  slug: string;
   body: Body;
   /** "¿Cuánto vale un" */
   before: string;
@@ -15,125 +19,104 @@ type Model = {
 
 type Year = {
   year: number;
+  ads: number;
+  /** "Precio usual", or "Sin precio usual" */
+  title: string;
   /** "$19,000 a $22,800", or "Solo 5 anuncios" */
   answer: string;
-  /** "64 anuncios, al 28 dic 2026", or why there is no price */
+  /** "64 anuncios, al 28 dic 2026" */
   from: string;
-  price?: { low: number; high: number; dealers: Seller; owners: Seller };
-  lot?: { from: number; step: number; cars: number[]; prices: string[] };
+  price?: { low: string; high: string; dealers: Seller; owners: Seller };
+  lot?: number[];
+  /** With no price, the closest year that has one: "Ver 2022: 23 anuncios" */
+  instead?: { year: number; text: string };
 };
 
 /** "$21,500" and "38 anuncios" */
 type Seller = { price: string; ads: string };
 
 type Texts = Record<
-  "after" | "model" | "year" | "usual" | "lot" | "dealers" | "owners" | "about",
+  | "after"
+  | "model"
+  | "year"
+  | "below"
+  | "usual"
+  | "above"
+  | "lot"
+  | "typical"
+  | "dealers"
+  | "owners"
+  | "about",
   string
 >;
 
-/** A list the size of a headline. The real list is on top, invisible, and does all the work. */
-function Field({
-  list,
-  label,
-  shown,
-  options,
-  value,
-  onPick,
-  className,
-}: {
-  list: RefObject<HTMLSelectElement | null>;
-  label: string;
-  shown: string;
-  options: (string | number)[];
-  value: number;
-  onPick: (index: number) => void;
-  className: string;
-}) {
-  return (
-    <span className={`field ${className}`}>
-      <span
-        aria-hidden="true"
-        className="field-text"
-        style={{ "--letters": shown.length } as CSSProperties}
-      >
-        {shown}
-      </span>
-      <svg viewBox="0 0 20 12" aria-hidden="true" className="field-arrow">
-        <path d="M2 2l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
-      </svg>
-      <select
-        ref={list}
-        aria-label={label}
-        value={value}
-        onChange={(event) => onPick(event.target.selectedIndex)}
-      >
-        {options.map((option, index) => (
-          <option key={option} value={index}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </span>
-  );
-}
+/** The columns of a third: 4 under the usual price, 4 in it, and 4 over it. */
+const THIRD = 4;
+const COLORS = ["text-less", "", "text-more"];
 
 /** Every ad parked by its price: cheap at the left, expensive at the right. */
-function Lot({ body, year, tallest }: { body: Body; year: Year; tallest: number }) {
-  const { lot, price } = year;
-  const width = 12 * MINI.width;
-  const height = tallest * MINI.height + 6;
-  const place = (amount: number) => (lot ? ((amount - lot.from) / lot.step) * MINI.width : 0);
+function Lot({
+  body,
+  year,
+  tallest,
+  texts,
+}: {
+  body: Body;
+  year: Year;
+  tallest: number;
+  texts: Texts;
+}) {
+  // Too few ads to have a usual price: they park in one gray row.
+  const columns = year.lot ?? Array.from({ length: 3 * THIRD }, (_, at) => (at < year.ads ? 1 : 0));
+  const third = THIRD * MINI.width;
+  const height = tallest * MINI.height + 12;
   return (
     <div aria-hidden="true">
       <svg
-        viewBox={`0 0 ${width} ${height}`}
+        viewBox={`0 0 ${3 * third} ${height}`}
         className="block w-full"
         fill="currentColor"
         aria-hidden="true"
       >
-        {price && (
-          <rect
-            x={place(price.low)}
-            width={place(price.high) - place(price.low)}
-            height={height}
-            className="fill-white"
-          />
-        )}
-        {lot?.cars.map((count, column) => {
-          const middle = lot.from + (column + 0.5) * lot.step;
-          const color =
-            price && middle > price.high
-              ? "text-more"
-              : price && middle < price.low
-                ? "text-less"
-                : "";
-          return (
-            <g
-              // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
-              key={column}
-              className={`lot-column ${color}`}
-              style={{ "--column": column } as CSSProperties}
-            >
-              {Array.from({ length: count }, (_, row) => (
-                <MiniCar
-                  // biome-ignore lint/suspicious/noArrayIndexKey: every car in a column is the same
-                  key={row}
-                  body={body}
-                  x={column * MINI.width + 3}
-                  y={height - (row + 1) * MINI.height}
-                />
-              ))}
-            </g>
-          );
-        })}
-      </svg>
-      <div className="flex min-h-[calc(1lh+10px)] justify-between border-ink border-t-4 pt-1.5 text-sm tabular-nums">
-        {lot?.prices.map((amount) => (
-          <span key={amount}>{amount}</span>
+        {year.lot && <rect x={third} width={third} height={height} className="fill-white" />}
+        {columns.map((count, column) => (
+          <g
+            // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
+            key={column}
+            className={`lot-column ${year.lot ? COLORS[Math.floor(column / THIRD)] : "text-[#8d99ae]"}`}
+            style={{ "--column": column } as CSSProperties}
+          >
+            {Array.from({ length: count }, (_, row) => (
+              <MiniCar
+                // biome-ignore lint/suspicious/noArrayIndexKey: every car in a column is the same
+                key={row}
+                body={body}
+                x={column * MINI.width + 3}
+                y={height - (row + 1) * MINI.height}
+              />
+            ))}
+          </g>
         ))}
+      </svg>
+      <div className="relative border-ink border-t-4 pt-1.5 text-center leading-tight max-sm:text-sm">
+        <div className={`grid grid-cols-3 ${year.price ? "" : "invisible"}`}>
+          <span>{texts.below}</span>
+          <b className="font-bold">{texts.usual}</b>
+          <span>{texts.above}</span>
+        </div>
       </div>
     </div>
   );
+}
+
+/** The car in the address: "?carro=reinita-2021". It survives a language change and can be sent. */
+function carInAddress(models: Model[]) {
+  const asked = new URLSearchParams(window.location.search).get("carro") ?? "";
+  const model = models.findIndex(({ slug }) => asked.startsWith(`${slug}-`));
+  const year = models[model]?.years.findIndex(
+    (other) => asked === `${models[model].slug}-${other.year}`,
+  );
+  return year === undefined || year < 0 ? undefined : { model, year };
 }
 
 /** The headline is the search. Under it, or beside it on a computer, the price it finds. */
@@ -144,31 +127,51 @@ export function Search({
   texts,
 }: {
   models: [Model, ...Model[]];
-  start: number;
+  start: { model: number; year: number };
   /** "2021 Coquí" in English, "Coquí 2021" in Spanish. */
   yearFirst: boolean;
   texts: Texts;
 }) {
-  const [picked, pick] = useState({ model: 0, year: start });
+  const [picked, setPicked] = useState(start);
+  const { show } = useShownCar();
   const model = models[picked.model];
   const year = model.years[picked.year];
-  const tallest = Math.max(
-    ...models.flatMap(({ years }) => years.flatMap(({ lot }) => lot?.cars ?? [])),
-  );
+  const tallest = Math.max(...models.flatMap(({ years }) => years.flatMap(({ lot }) => lot ?? [])));
 
+  const pick = (next: { model: number; year: number }) => {
+    const { slug, model, years } = models[next.model];
+    setPicked(next);
+    show(model, true);
+    const address = new URL(window.location.href);
+    address.searchParams.set("carro", `${slug}-${years[next.year].year}`);
+    // It takes the place of the one before, so "Back" still leaves the page.
+    window.history.replaceState(null, "", address);
+  };
   /** Keeps the year when the model has it. */
   const pickModel = (index: number, wanted = year.year) => {
     const same = models[index].years.findIndex((other) => other.year === wanted);
     pick({ model: index, year: Math.max(same, 0) });
   };
 
-  // The lists can be used before this code arrives. Then show the car that is already picked.
   const modelList = useRef<HTMLSelectElement>(null);
   const yearList = useRef<HTMLSelectElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only once, right after it arrives
+  // The lists can be used before this code arrives. Then show the car that is already picked.
+  // If nobody touched them, show the car in the address. The address also wins when a visitor comes
+  // back to this page, because Next.js kept it as it was.
+  const arrived = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useEffect(() => {
     if (!modelList.current || !yearList.current) return;
-    pickModel(modelList.current.selectedIndex, model.years[yearList.current.selectedIndex].year);
+    const [modelNow, yearNow] = [modelList.current.selectedIndex, yearList.current.selectedIndex];
+    const touched = modelNow !== start.model || yearNow !== start.year;
+    if (touched && !arrived.current) {
+      arrived.current = true;
+      pickModel(modelNow, model.years[yearNow].year);
+      return;
+    }
+    arrived.current = true;
+    const asked = carInAddress(models);
+    if (asked) pick(asked);
   }, []);
 
   const yearField = (
@@ -186,7 +189,7 @@ export function Search({
   );
 
   return (
-    <section className="gutter grid items-center gap-x-16 gap-y-10 pt-8 pb-14 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:pt-14 lg:pb-20">
+    <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-7 pt-7 pb-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:pt-10">
       <div>
         <h1 className="headline search">
           <span className="block">{model.before}</span>{" "}
@@ -205,36 +208,57 @@ export function Search({
           </span>{" "}
           <span className="block">{texts.after}</span>
         </h1>
-        <p className="mt-8 max-w-[30em] text-lg leading-snug text-pretty">{texts.about}</p>
+        <p className="mt-5 max-w-[30em] leading-snug text-pretty lg:mt-8 lg:text-lg">
+          {texts.about}
+        </p>
       </div>
 
       <div data-testid="answer">
         <div aria-live="polite" aria-atomic="true">
-          <p className="font-bold">{texts.usual}</p>
+          <p className="font-bold">{year.title}</p>
           <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">
             {year.answer}
           </p>
           <p className="mt-1.5">{year.from}</p>
         </div>
-        <div className="mt-6">
+        <div className="mt-5">
           <Lot
             key={`${model.model} ${year.year}`}
             body={model.body}
             year={year}
             tallest={tallest}
+            texts={texts}
           />
         </div>
-        <p className={`mt-3 text-muted text-sm ${year.lot ? "" : "invisible"}`}>{texts.lot}</p>
-        <dl className="mt-5 flex min-h-[4.75rem] flex-wrap gap-x-10 gap-y-3">
-          {year.price &&
-            (["dealers", "owners"] as const).map((seller) => (
-              <div key={seller}>
-                <dt className="text-sm font-bold">{texts[seller]}</dt>
-                <dd className="figure text-3xl">{year.price?.[seller].price}</dd>
-                <dd className="text-sm">{year.price?.[seller].ads}</dd>
-              </div>
-            ))}
-        </dl>
+        <p className="mt-2 text-center text-muted text-sm">{texts.lot}</p>
+        <div className="mt-5 min-h-[6.5rem]">
+          {year.instead && (
+            <button
+              type="button"
+              className="min-h-12 cursor-pointer bg-ink px-5 py-3 font-bold text-paper hover:bg-muted"
+              onClick={() => {
+                pickModel(picked.model, year.instead?.year);
+                yearList.current?.focus();
+              }}
+            >
+              {year.instead.text}
+            </button>
+          )}
+          {year.price && (
+            <>
+              <p className="text-sm font-bold">{texts.typical}</p>
+              <dl className="mt-2 flex flex-wrap gap-x-10 gap-y-3">
+                {(["dealers", "owners"] as const).map((seller) => (
+                  <div key={seller}>
+                    <dt className="text-sm">{texts[seller]}</dt>
+                    <dd className="figure text-3xl">{year.price?.[seller].price}</dd>
+                    <dd className="text-sm">{year.price?.[seller].ads}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+        </div>
       </div>
     </section>
   );

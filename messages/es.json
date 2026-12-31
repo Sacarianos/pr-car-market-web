@@ -3,7 +3,8 @@
     "name": "Puerto Rico Car Market",
     "description": "Precios de carros usados en Puerto Rico, sacados de miles de anuncios.",
     "otherLanguage": "English",
-    "skip": "Ir al contenido"
+    "skip": "Ir al contenido",
+    "code": "Código en GitHub"
   },
   "Sample": {
     "notice": "Muestra: carros y números inventados.",
@@ -14,20 +15,26 @@
     "after": "de verdad?",
     "model": "Modelo",
     "year": "Año",
-    "about": "El mercado de carros usados de Puerto Rico, según {ads} anuncios en línea. Al {date}.",
+    "about": "{ads} anuncios en línea de Puerto Rico, al {date}.",
     "usual": "Precio usual",
     "range": "{low} a {high}",
-    "lot": "Cada carro es un anuncio. Azul: más barato de lo usual. Rojo: más caro.",
+    "lot": "Cada carro es un anuncio.",
     "dealers": "Dealers",
     "owners": "Dueños",
     "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
-    "fewWhy": "Damos precio desde 8.",
+    "fewWhy": "Damos precio desde 8. Al {date}.",
     "from": "{ads} anuncios, al {date}",
     "missing": "Sin precio",
-    "ads": "{ads, plural, one {# anuncio} other {# anuncios}}"
+    "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
+    "notUsual": "Sin precio usual",
+    "instead": "Ver {year}: {ads, plural, one {# anuncio} other {# anuncios}}",
+    "below": "Más baratos",
+    "middle": "Precio usual",
+    "above": "Más caros",
+    "typical": "Precio típico, según quién vende"
   },
   "Top": {
-    "title": "Los más anunciados",
+    "title": "{body, select, suv {La} other {El}} {model} es {body, select, suv {la más anunciada} other {el más anunciado}}.",
     "note": "Anuncios, no ventas. Cada carro son {unit} anuncios. Al {date}.",
     "ads": "{ads} anuncios"
   },
@@ -47,25 +54,27 @@
     "gap": "{direction, select, more {{percent}% más caro aquí} less {{percent}% más barato aquí} other {mismo precio aquí}}",
     "ads": "{here} aquí, {us} allá",
     "adsLong": "{here} anuncios aquí y {us} en Estados Unidos",
-    "chartFrom": "Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}."
+    "chartFrom": "Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
+    "more": "La lista completa viene en camino."
   },
   "Towns": {
-    "title": "Dónde buscar",
+    "title": "El {share}% de los carros está en {first} y {second}.",
     "note": "Carros usados por pueblo. Al {date}.",
-    "ads": "{ads} anuncios"
+    "ads": "{count, plural, one {{ads} anuncio} other {{ads} anuncios}}",
+    "pick": "Busca tu pueblo",
+    "scale": "Anuncios por pueblo",
+    "top": "Los pueblos con más"
   },
   "Next": {
     "title": "Más en camino",
     "car": "Cada modelo",
     "carAbout": "Valor por año y millas, recalls y costos.",
-    "us": "Aquí o allá",
-    "usAbout": "Modelos más caros, o más baratos, que en Estados Unidos.",
     "deals": "Gangas",
     "dealsAbout": "Anuncios muy por debajo de carros parecidos.",
     "check": "¿Es buen precio?",
     "checkAbout": "Escribe el carro y el precio. Te damos el veredicto.",
     "budget": "Tu presupuesto",
-    "budgetAbout": "El carro que cabe en tu sueldo.",
+    "budgetAbout": "El carro que cabe en tu sueldo, sin pasarte.",
     "helper": "Pregúntale",
     "helperAbout": "Una inteligencia artificial para ayudarte a escoger.",
     "method": "Cómo funciona",
@@ -73,7 +82,14 @@
     "about": "Por qué existe",
     "aboutAbout": "La historia de la página, y sugerencias para ClasificadosOnline.",
     "trend": "Subidas y bajadas",
-    "trendAbout": "Precios mes a mes, con 3 meses de datos."
+    "trendAbout": "Precios mes a mes, con 3 meses de datos.",
+    "note": "Así se verán las próximas páginas.",
+    "checkCar": "{model} {year}",
+    "checkGood": "Buen precio",
+    "budgetCar": "Carro: {amount}",
+    "budgetPay": "Sueldo: {amount} al mes",
+    "helperAsk": "¿Una guagua para cinco, sin gastar mucho?",
+    "helperAnswer": "Mira la {model} {year}. Hay {ads} anuncios."
   },
   "Missing": {
     "title": "Esta página no existe",
