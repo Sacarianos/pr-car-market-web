@@ -17,7 +17,7 @@
     "about": "El mercado de carros usados de Puerto Rico, según {ads} anuncios en línea. Al {date}.",
     "usual": "Precio usual",
     "range": "{low} a {high}",
-    "lot": "Cada carro es un anuncio. En blanco, el precio usual.",
+    "lot": "Cada carro es un anuncio. Azul: más barato de lo usual. Rojo: más caro.",
     "dealers": "Dealers",
     "owners": "Dueños",
     "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",

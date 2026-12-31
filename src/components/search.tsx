@@ -101,12 +101,17 @@ function Lot({ body, year, tallest }: { body: Body; year: Year; tallest: number 
         )}
         {lot?.cars.map((count, column) => {
           const middle = lot.from + (column + 0.5) * lot.step;
-          const usual = price && middle >= price.low && middle <= price.high;
+          const color =
+            price && middle > price.high
+              ? "text-more"
+              : price && middle < price.low
+                ? "text-less"
+                : "";
           return (
             <g
               // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
               key={column}
-              className={`lot-column ${usual ? "" : "text-[#8d99ae]"}`}
+              className={`lot-column ${color}`}
               style={{ "--column": column } as CSSProperties}
             >
               {Array.from({ length: count }, (_, row) => (
@@ -114,7 +119,7 @@ function Lot({ body, year, tallest }: { body: Body; year: Year; tallest: number 
                   // biome-ignore lint/suspicious/noArrayIndexKey: every car in a column is the same
                   key={row}
                   body={body}
-                  x={column * MINI.width + 2}
+                  x={column * MINI.width + 3}
                   y={height - (row + 1) * MINI.height}
                 />
               ))}

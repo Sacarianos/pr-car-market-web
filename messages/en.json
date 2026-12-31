@@ -17,7 +17,7 @@
     "about": "Puerto Rico's used car market, from {ads} online listings. As of {date}.",
     "usual": "Usual price",
     "range": "{low} to {high}",
-    "lot": "Each car is one ad. In white, the usual price.",
+    "lot": "Each car is one ad. Blue: cheaper than usual. Red: pricier.",
     "dealers": "Dealers",
     "owners": "Private sellers",
     "few": "{ads, plural, one {Only # ad} other {Only # ads}}",

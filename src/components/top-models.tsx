@@ -6,11 +6,19 @@ import { MINI, MiniCar } from "./mini-car";
 /** How many ads one small car stands for. */
 const UNIT = 80;
 
+/** How long a line of cars is. Half of the ads of a car is half a car, cut at its right. */
+function lengthOf(ads: number) {
+  const whole = Math.floor(ads / UNIT);
+  const part = ads / UNIT - whole;
+  // Less than a fifth of a car doesn't look like one. It's left out.
+  return whole * MINI.width + (part < 0.2 ? 0 : part * MINI.car);
+}
+
 /** The most listed models, as lanes of traffic: the longer the line of cars, the more ads. */
 export function TopModels() {
   const t = useTranslations("Top");
   const { number, day } = useFormats();
-  const most = models[0].ads;
+  const longest = lengthOf(models[0].ads);
   return (
     <section className="gutter bg-ink py-16 text-paper lg:py-24">
       <h2 className="title">{t("title")}</h2>
@@ -19,7 +27,7 @@ export function TopModels() {
       </p>
       <ol className="mt-10">
         {models.map(({ model, body, ads }) => {
-          const width = (ads / UNIT) * MINI.width;
+          const width = lengthOf(ads);
           return (
             <li key={model} className="lane">
               <p className="flex items-baseline justify-between gap-3 lg:block">
@@ -27,19 +35,18 @@ export function TopModels() {
                 <span className="text-sm lg:block">{t("ads", { ads: number(ads) })}</span>
               </p>
               <svg
-                // The last car is cut where the line starts, so the length is exact. A sliver is left out.
-                viewBox={`${-width} 0 ${width} ${MINI.height}`}
-                style={{ width: `${(ads / most) * 100}%` }}
+                viewBox={`0 0 ${width} ${MINI.height}`}
+                style={{ width: `${(width / longest) * 100}%` }}
                 className="mini-on-ink block max-lg:mt-1.5"
                 fill="currentColor"
                 aria-hidden="true"
               >
-                {Array.from({ length: Math.ceil(ads / UNIT - 0.2) }, (_, place) => (
+                {Array.from({ length: Math.ceil(width / MINI.width) }, (_, place) => (
                   <MiniCar
                     // biome-ignore lint/suspicious/noArrayIndexKey: every car in a lane is the same
                     key={place}
                     body={body}
-                    x={-(place + 1) * MINI.width + 2}
+                    x={place * MINI.width}
                     y={0}
                   />
                 ))}

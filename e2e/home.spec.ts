@@ -267,6 +267,28 @@ test("the lists give each number of ads, and the date", async ({ page }) => {
   await expect(towns).toContainText("28 de diciembre de 2026");
 });
 
+test("every line of cars starts at the same place, with a whole car", async ({ page }) => {
+  await page.goto("/");
+  const lanes = await page.locator(".lane svg").evaluateAll((all) =>
+    all.map((lane) => {
+      const [line, first] = [lane, lane.querySelector("use") as Element].map((part) =>
+        part.getBoundingClientRect(),
+      );
+      return {
+        start: line.left,
+        gap: Math.abs(first.left - line.left),
+        cut: first.right > line.right,
+      };
+    }),
+  );
+  expect(lanes).toHaveLength(8);
+  for (const { start, gap, cut } of lanes) {
+    expect(start).toBe(lanes[0].start);
+    expect(gap, "pixels before the first car").toBeLessThan(1);
+    expect(cut, "the first car is whole").toBe(false);
+  }
+});
+
 test("the car stretches from its US price on the way down", async ({ page }) => {
   await page.goto("/");
   const stretch = (part: number) =>

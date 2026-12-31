@@ -27,6 +27,7 @@ The owner wants it to look amazing, so design gets the most effort.
   finding, such as "Un Civic usado pide 28% más aquí." On Home, the headline is the search. Charts are
   made of small cars where they can be. Red `#e2341d` means more expensive, blue
   `#1467d8` means cheaper. Never use those two for anything else, and never color alone.
+  One exception, asked for by the owner: red lines and arrows on the search boxes of Home.
 - **"Windshield"** once per car page: the price painted on dark glass like at a car lot. Knewave
   in yellow `#ffe838` on `#123842`, with sky `#a9dcee` and Figtree for the text around it.
 

@@ -1,7 +1,10 @@
 import { type Body, shapes } from "./stretch-car";
 
-/** The small car every other chart is made of. Its size, with a little room behind it. */
-export const MINI = { width: 34, car: 30, height: 12 };
+/** The small car every other chart is made of. "width" is the car and the room after it. */
+export const MINI = { width: 34, car: 28, height: 12 };
+
+/** Where each drawing starts and how long it is, so that every car starts right at its "x". */
+const FRAMES = { car: "1 -24 400 156", suv: "20 -24 380 156" };
 
 /** Goes on the page once. Every small car is a copy of one of these two drawings. */
 export function MiniCarDrawings() {
@@ -10,7 +13,12 @@ export function MiniCarDrawings() {
       {(Object.keys(shapes) as Body[]).map((body) => {
         const { rear, front, rearGlass, frontGlass, roof, sill, glass, wheels } = shapes[body];
         return (
-          <symbol key={body} id={`mini-${body}`} viewBox="0 -24 400 156">
+          <symbol
+            key={body}
+            id={`mini-${body}`}
+            viewBox={FRAMES[body]}
+            preserveAspectRatio="xMinYMax"
+          >
             <path d={`${rear}${front}M155 ${roof}H225V${sill}H155Z`} />
             <g className="mini-glass">
               <path d={`${rearGlass}${frontGlass}`} />
