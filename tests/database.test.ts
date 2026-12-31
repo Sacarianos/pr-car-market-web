@@ -288,6 +288,19 @@ test("prices that are far apart, or change their number of ads, get in", async (
   expect(rows).toEqual([{ similar_ads: 16 }]);
 });
 
+test("a drop can be missing while the miles are known, and never the other way around", async () => {
+  const year = { slug: "yunque-coqui", year: 1997, ads: 9, dealer_ads: 9, owner_ads: 0 };
+  const miles = { similar_ads: 9, fewest_miles: 8000, most_miles: 90_000 };
+  await add("model_years", { ...year, ...miles });
+  const next = { ...year, year: 1996, similar_ads: 9 };
+  await expect(add("model_years", { ...next, miles_drop: 900 })).rejects.toThrow("violates check");
+  await expect(add("model_years", { ...next, most_miles: 900 })).rejects.toThrow("violates check");
+  // The miles of one ad aren't for everyone to see.
+  await expect(add("model_years", { ...next, ...miles, similar_ads: 7 })).rejects.toThrow(
+    "violates check",
+  );
+});
+
 test("half of a price can't get in", async () => {
   const year = { slug: "yunque-coqui", year: 1999, dealer_ads: 9, owner_ads: 0, similar_ads: 9 };
   await expect(add("model_years", { ...year, ads: 9, low: 9 })).rejects.toThrow("violates check");
