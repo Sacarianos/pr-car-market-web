@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
 import { useShownCar } from "./shown-car";
 import { type Body, StretchCar } from "./stretch-car";
@@ -11,6 +12,8 @@ type Car = {
   slug: string;
   /** The year it's compared in. */
   year: number;
+  /** For each other year: "Todavía no comparamos el del 2020." */
+  notYet: Record<string, string>;
   body: Body;
   gap: number;
   headline: ReactNode;
@@ -33,16 +36,7 @@ type Car = {
 };
 
 type Texts = Record<
-  | "here"
-  | "us"
-  | "length"
-  | "chart"
-  | "chartHelp"
-  | "cheaper"
-  | "pricier"
-  | "chartFrom"
-  | "more"
-  | "notYear",
+  "here" | "us" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "more",
   string
 >;
 
@@ -81,6 +75,7 @@ export function Finding({
   const pick = ({ slug, year }: Car) => show(`${slug}-${year}`, "chart");
   // Next.js keeps the page in the other language alive, so each one needs its own group of buttons.
   const group = useId();
+  const title = `finding-${useLocale()}`;
   const live = from === "chart" ? "polite" : "off";
   const chart = useRef<HTMLFieldSetElement>(null);
   // The chart can be tapped before this code arrives. Then show the car that is already picked.
@@ -99,26 +94,23 @@ export function Finding({
   const place = (gap: number) => ((gap - lowest) / span) * 100;
 
   return (
-    <section aria-labelledby="finding" className="gutter here-or-there py-16 lg:py-24">
+    <section aria-labelledby={title} className="gutter here-or-there py-16 lg:py-24">
       <div className="finding">
-        <h2 id="finding" className="headline" style={car.headlineSize}>
+        <h2 id={title} data-testid="finding" className="headline" style={car.headlineSize}>
           {car.headline}
         </h2>
       </div>
       <p className="mt-6 max-w-[44em] text-lg leading-snug text-pretty">{compared}</p>
+      {/* Its line is always there, so nothing moves when it comes and goes. */}
+      <p className="mt-2 min-h-[1lh] text-lg leading-snug font-bold">
+        {searched && car.notYet[searched]}
+      </p>
 
-      <div className="mt-8 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
+      <div className="mt-3 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
         {/* On a phone this car stays in sight while you go down the chart. */}
         <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
           {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
-          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">
-            {car.example}
-            {searched && searched !== String(car.year) && (
-              <span className="ml-1.5 text-sm font-normal">
-                ({texts.notYear} {searched})
-              </span>
-            )}
-          </p>
+          <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
           <div data-testid="here-price" aria-live={live} aria-atomic="true">
             <Price amount={car.here} who={texts.here} from={car.hereFrom} />
             <span className="sr-only">{car.apart}</span>
@@ -136,24 +128,26 @@ export function Finding({
             <div data-testid="us-price" aria-live={live} aria-atomic="true">
               <Price amount={car.us} who={texts.us} from={car.usFrom} />
             </div>
-            <div className="max-sm:-ml-[10px]">{badge}</div>
+            <div className="-ml-[10px]">{badge}</div>
           </div>
-          <div className="us-car border-current border-b-4 text-[#8d99ae]">
-            <StretchCar body={car.body} gap={0} longest={highest} />
+          <div className="us-car">
+            <div className="border-current border-b-4 text-[#7f8ca3]">
+              <StretchCar body={car.body} gap={0} longest={highest} />
+            </div>
+            <p className="mt-3 text-sm text-muted">{texts.length}</p>
           </div>
-          <p className="mt-3 text-sm text-muted">{texts.length}</p>
         </div>
 
         <fieldset
           ref={chart}
-          aria-describedby="chart-help"
+          aria-describedby={`${group}help`}
           // From here on, the comparison is the one that says the new prices out loud.
           onFocus={() => speak("chart")}
           className="min-w-0 max-lg:mt-14 lg:col-start-2 lg:row-span-2 lg:row-start-1"
           style={{ "--us": `${place(0)}%` } as CSSProperties}
         >
           <legend className="text-3xl font-extrabold font-stretch-[78%]">{texts.chart}</legend>
-          <p id="chart-help" className="mt-1 leading-snug">
+          <p id={`${group}help`} className="mt-1 leading-snug">
             {texts.chartHelp}
           </p>
           <div className="chart-row mt-5 text-sm font-bold" aria-hidden="true">

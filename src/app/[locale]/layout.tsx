@@ -29,13 +29,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function Layout({ children }: LayoutProps<"/[locale]">) {
   const t = useTranslations("Site");
+  // Next.js keeps the page in the other language alive, so places on a page carry the language.
+  const locale = useLocale();
   return (
-    <html lang={useLocale()} className={archivo.variable}>
+    <html lang={locale} className={archivo.variable}>
       <body className="flex min-h-dvh flex-col">
         {/* Links need the language in the browser. The texts stay on the server. */}
         <NextIntlClientProvider messages={null}>
           <a
-            href="#content"
+            href={`#content-${locale}`}
             className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-ink focus:p-4 focus:text-paper"
           >
             {t("skip")}
@@ -49,7 +51,7 @@ export default function Layout({ children }: LayoutProps<"/[locale]">) {
             </Link>
             <LanguageLink label={t("otherLanguage")} />
           </header>
-          <main id="content" className="flex flex-1 flex-col">
+          <main id={`content-${locale}`} className="flex flex-1 flex-col">
             {children}
           </main>
           <footer className="gutter on-ink flex flex-wrap items-baseline gap-x-10 gap-y-3 border-paper/30 border-t bg-ink py-8 text-paper">

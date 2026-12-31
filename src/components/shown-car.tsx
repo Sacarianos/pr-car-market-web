@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, type ReactNode, useContext, useMemo, useState } from "react";
+import { remember } from "@/lib/address";
 
 /** A part of the page where a visitor can pick a car. The last one used says the answer out loud. */
 type Part = "search" | "chart";
@@ -23,10 +24,7 @@ export function ShownCar({ children }: { children: ReactNode }) {
       ...shown,
       show: (car: string, from: Part) => {
         setShown({ car, from });
-        const address = new URL(window.location.href);
-        address.searchParams.set("carro", car);
-        // It takes the place of the one before, so "Back" still leaves the page.
-        window.history.replaceState(null, "", address);
+        remember("carro", car);
       },
       speak: (from: Part) => setShown((now) => (now.from === from ? now : { ...now, from })),
     }),

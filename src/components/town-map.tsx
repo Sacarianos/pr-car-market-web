@@ -40,7 +40,11 @@ export function TownMap() {
         label={t("pick")}
         frame={MAP}
         map={byName.map(({ name, d }, index) => (
-          <g key={name} className="fill-ink stroke-paper" strokeWidth="1.5">
+          <g
+            key={name}
+            className={`fill-ink ${adsByTown[name] ? "stroke-paper" : "stroke-[#7f8ca3]"}`}
+            strokeWidth="1.5"
+          >
             {/* The outline of the picked town is a copy of its shape, so the shape has no color. */}
             <defs>
               <path id={`town-${index}`} d={d} />
@@ -76,7 +80,7 @@ export function TownMap() {
           {top.map(({ name }) => (
             <li
               key={name}
-              className="flex items-baseline justify-between gap-3 border-ink/20 border-t py-1.5"
+              className="flex items-baseline justify-between gap-3 border-ink/20 border-t py-1.5 max-sm:nth-[n+4]:hidden"
             >
               <span>{name}</span>
               <span className="tabular-nums">{ads(name)}</span>

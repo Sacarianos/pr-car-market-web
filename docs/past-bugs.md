@@ -37,3 +37,9 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   pages had buttons with the same `name`. Names that group things come from `useId`. (#23)
 - Picking a car in one part of the page left another part on a different car. One page has one picked
   car, and the address has it too. (#23)
+- Picking a car made the page jump about 30 pixels, though no section changed its size: the browser
+  scrolls to make up for letters that change size. Check the scroll, not only the layout. (#23)
+- After a language change, a link inside the page led nowhere: both pages had a place with the same
+  `id`. Those carry the language, as in `finding-es`. (#23)
+- On a narrow phone, the prices in a picture ran into each other. Check that words side by side
+  never touch, not only that they fit on the screen. (#23)

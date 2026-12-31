@@ -77,7 +77,7 @@ test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
   const row = page.locator("label", { hasText: "Reinita" });
   await row.evaluate((last) => last.scrollIntoView({ block: "end" }));
   await (isMobile ? row.tap() : row.click());
-  await expect(page.locator("#finding")).toHaveText("Un Reinita usado pide 12% menos aquí.");
+  await expect(page.getByTestId("finding")).toHaveText("Un Reinita 2021 pide 12% menos aquí.");
   await expect(page.getByTestId("us-price")).toContainText("$15,000");
   // The answer is in sight right after picking the last car, even on a phone.
   await expect(page.getByTestId("here-price")).toBeInViewport({ ratio: 1 });
@@ -100,9 +100,9 @@ test("a car picked before the page finishes loading is the one it shows", async 
   await page.locator("label", { hasText: "Reinita" }).click();
   const reinita = page.getByRole("radio", { name: /^Reinita/ });
   await expect(reinita).toBeChecked();
-  await expect(page.locator("#finding")).toContainText("Coquí");
+  await expect(page.getByTestId("finding")).toContainText("Coquí");
   release();
-  await expect(page.locator("#finding")).toContainText("Reinita");
+  await expect(page.getByTestId("finding")).toContainText("Reinita");
   await expect(reinita).toBeChecked();
 });
 
@@ -267,7 +267,7 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await page.goto("/");
   await page.getByLabel("Modelo").selectOption("Reinita");
   await page.getByLabel("Año").selectOption("2020");
-  await expect(page.getByRole("heading", { name: /used Reinita|Reinita usado/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /A 2021 Reinita|Un Reinita 2021/ })).toBeVisible();
   await expect(page).toHaveURL("/?carro=reinita-2020");
 
   await page.getByRole("link", { name: "English" }).click();
@@ -276,7 +276,7 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(page.getByLabel("Model", { exact: true }).locator("option:checked")).toHaveText(
     "Reinita",
   );
-  await expect(page.getByRole("heading", { name: /used Reinita|Reinita usado/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /A 2021 Reinita|Un Reinita 2021/ })).toBeVisible();
 
   // Next.js keeps the Spanish page as it was, so the new car must get there too.
   await page.getByLabel("Model", { exact: true }).selectOption("Flamboyán Cross");
@@ -286,16 +286,30 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
 
   // Picking a car in the comparison changes the search and the address too.
-  await expect(page.getByText("(no 2020)")).toBeVisible();
+  await expect(page.getByText("Todavía no comparamos la del 2020.")).toBeVisible();
   await page.getByRole("radio", { name: /^Ceiba/ }).check({ force: true });
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Ceiba");
   await expect(page).toHaveURL(/\?carro=ceiba-2022$/);
-  await expect(page.getByText("(no 2020)")).toHaveCount(0);
+  await expect(page.getByText("Todavía no comparamos la del 2020.")).toHaveCount(0);
   await page.reload();
-  await expect(page.locator("#finding")).toContainText("Ceiba");
+  await expect(page.getByTestId("finding")).toContainText("Ceiba");
   // An address that isn't a car changes nothing.
   await page.goto("/?carro=corolla-2021");
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
+});
+
+test("the links inside the page lead to the right place, in both languages", async ({ page }) => {
+  await page.goto("/");
+  // The Spanish page stays alive behind the English one.
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  await page.getByRole("link", { name: "Compare it with the US" }).click();
+  await expect(page.getByRole("heading", { name: /^A 2021 Coquí/ })).toBeInViewport({ ratio: 1 });
+  await page.getByRole("link", { name: "Look up another car" }).click();
+  await expect(page.getByLabel("Model", { exact: true })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("Year").selectOption("2019");
+  await expect(page.getByRole("link", { name: "Compare the 2021 with the US" })).toBeVisible();
 });
 
 test("the map tells how many ads any town has", async ({ page, isMobile }) => {
@@ -315,16 +329,18 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await (isMobile ? ponce.tap() : ponce.click());
   await expect(list.locator("option:checked")).toHaveText("Ponce");
   await expect(page.getByTestId("town-ads")).toHaveText("690 anuncios");
+  await page.reload();
+  await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
 });
 
-test("the lists give each number of ads, and the date", async ({ page }) => {
+test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
   const top = page.locator("section", { hasText: "el más anunciado" });
   await expect(top.getByRole("listitem")).toHaveCount(5);
   await expect(top.getByRole("listitem").first()).toHaveText("Coquí640 anuncios");
   await expect(top).toContainText("28 de diciembre de 2026");
   const towns = page.locator("section", { hasText: "Los pueblos con más" });
-  await expect(towns.getByRole("listitem")).toHaveCount(6);
+  await expect(towns.getByRole("listitem")).toHaveCount(isMobile ? 3 : 6);
   await expect(towns.getByRole("listitem").first()).toHaveText("San Juan2,710 anuncios");
   await expect(towns).toContainText("28 de diciembre de 2026");
 });
@@ -369,6 +385,53 @@ test("the car stretches from its US price on the way down", async ({ page }) => 
   expect(await stretch(0.98), "already long without motion").toBeGreaterThan(0.5);
 });
 
+test("picking a car doesn't scroll the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/");
+  const cars = page.getByRole("radio");
+  await cars.first().focus();
+  const start = await page.evaluate(() => window.scrollY);
+  // These rows are already in sight, so there is no reason to move.
+  for (let row = 1; row < 6; row++) {
+    await page.keyboard.press("ArrowDown");
+    await expect(cars.nth(row)).toBeChecked();
+    expect(await page.evaluate(() => window.scrollY), `row ${row + 1}`).toBe(start);
+  }
+});
+
+test("the words in the picture of every year never touch", async ({ page }) => {
+  await page.goto("/");
+  const picture = page.getByTestId("by-year");
+  for (const width of [320, 375, 390, 401, 430, 640, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const touching = await picture.evaluate((all) => {
+      // The letters themselves: the box of a line is as wide as its column.
+      const texts = document.createTreeWalker(all, NodeFilter.SHOW_TEXT);
+      const boxes: { says: string | null; box: DOMRect }[] = [];
+      while (texts.nextNode()) {
+        const text = texts.currentNode;
+        if (!text.parentElement?.checkVisibility({ visibilityProperty: true })) continue;
+        const letters = document.createRange();
+        letters.selectNodeContents(text);
+        for (const box of letters.getClientRects()) boxes.push({ says: text.textContent, box });
+      }
+      return boxes.flatMap((a, at) =>
+        boxes
+          .slice(at + 1)
+          .filter(
+            (b) =>
+              a.box.left < b.box.right + 2 &&
+              b.box.left < a.box.right + 2 &&
+              a.box.top < b.box.bottom - 2 &&
+              b.box.top < a.box.bottom - 2,
+          )
+          .map((b) => `${a.says} and ${b.says}`),
+      );
+    });
+    expect(touching, `${width} wide`).toEqual([]);
+  }
+});
+
 test("nothing is cut off with large letters", async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 800 });
@@ -394,7 +457,7 @@ test("the chart works with only a keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   const second = page.getByRole("radio", { name: /^Guaraguao/ });
   await expect(second).toBeChecked();
-  await expect(page.locator("#finding")).toHaveText("A used Guaraguao runs 21% more here.");
+  await expect(page.getByTestId("finding")).toHaveText("A 2022 Guaraguao runs 21% more here.");
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
 });
@@ -471,7 +534,7 @@ for (const width of [320, 390, 768, 1024, 1280, 1920])
       for (let i = 0; i < (await cars.count()); i++) {
         await cars.nth(i).check({ force: true });
         const { text, room, top } = await page.evaluate(() => {
-          const title = document.querySelector("#finding") as HTMLElement;
+          const title = document.querySelector("[data-testid=finding]") as HTMLElement;
           const range = document.createRange();
           range.selectNodeContents(title);
           const chart = document.querySelector("fieldset") as HTMLElement;

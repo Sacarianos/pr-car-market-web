@@ -1,6 +1,8 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
+import { remember, remembered } from "@/lib/address";
+import { slugOf } from "@/lib/slug";
 import { Field } from "./field";
 
 /** A town by its place in the list, and its middle on the map. */
@@ -26,7 +28,15 @@ export function TownPicker({
   frame: { left: number; top: number; width: number; height: number };
   children: ReactNode;
 }) {
-  const [picked, pick] = useState(start);
+  const [picked, setPicked] = useState(start);
+  const pick = (town: number) => {
+    setPicked(town);
+    remember("pueblo", slugOf(towns[town].name));
+  };
+  useEffect(() => {
+    const asked = towns.findIndex(({ name }) => slugOf(name) === remembered("pueblo"));
+    if (asked >= 0) setPicked(asked);
+  }, [towns]);
   const [pointed, point] = useState<number>();
   const shown = pointed ?? picked;
   const { name, ads, ...at } = towns[shown];
@@ -44,7 +54,10 @@ export function TownPicker({
             viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
             className="block w-full cursor-pointer"
             aria-hidden="true"
-            onClick={({ target }) => pick(townAt(target) ?? picked)}
+            onClick={({ target }) => {
+              const town = townAt(target);
+              if (town !== undefined) pick(town);
+            }}
             onPointerMove={({ target, pointerType }) =>
               pointerType === "mouse" && point(townAt(target))
             }

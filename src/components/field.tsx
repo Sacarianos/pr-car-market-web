@@ -2,6 +2,7 @@ import type { CSSProperties, RefObject } from "react";
 
 /** A list that looks like big text. The real list is on top, invisible, and does all the work. */
 export function Field({
+  id,
   list,
   label,
   shown,
@@ -10,6 +11,7 @@ export function Field({
   onPick,
   className = "",
 }: {
+  id?: string;
   list?: RefObject<HTMLSelectElement | null>;
   label: string;
   shown: string;
@@ -31,6 +33,7 @@ export function Field({
         <path d="M2 2l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
       </svg>
       <select
+        id={id}
         ref={list}
         aria-label={label}
         value={value}

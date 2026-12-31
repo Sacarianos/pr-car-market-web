@@ -18,6 +18,9 @@
   /* The notice on top of the page never covers the thing a keyboard is on. */
   html {
     scroll-padding-top: 4rem;
+    /* Picking a car changes the size of letters, never of a section. The browser took that for
+       something that moved, and scrolled a little to make up for it. */
+    overflow-anchor: none;
   }
 
   body {
@@ -136,6 +139,8 @@
     letter-spacing: normal;
     opacity: 0;
     cursor: pointer;
+    /* Room for the first line of the headline, and for what goes before a list. */
+    scroll-margin-top: 12rem;
   }
   .field:hover {
     box-shadow: inset 0 -0.15em var(--color-more);

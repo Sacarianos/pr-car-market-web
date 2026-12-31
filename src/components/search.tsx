@@ -1,6 +1,8 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { type CSSProperties, useEffect, useRef } from "react";
+import { remembered } from "@/lib/address";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
 import { useShownCar } from "./shown-car";
@@ -28,6 +30,8 @@ type Year = {
   from: string;
   price?: { low: string; high: string; dealers: Seller; owners: Seller };
   lot?: number[];
+  /** "Compáralo con Estados Unidos" */
+  next: string;
   /** With no price, the closest year that has one: "Ver 2022: 23 anuncios" */
   instead?: { year: number; text: string };
 };
@@ -36,18 +40,7 @@ type Year = {
 type Seller = { price: string; ads: string };
 
 type Texts = Record<
-  | "after"
-  | "model"
-  | "year"
-  | "below"
-  | "usual"
-  | "above"
-  | "lot"
-  | "typical"
-  | "dealers"
-  | "owners"
-  | "about"
-  | "next",
+  "after" | "model" | "year" | "below" | "usual" | "above" | "lot" | "dealers" | "owners" | "about",
   string
 >;
 
@@ -67,8 +60,9 @@ function Lot({
   tallest: number;
   texts: Texts;
 }) {
-  // Too few ads to have a usual price: they park in one gray row.
-  const columns = year.lot ?? Array.from({ length: 3 * THIRD }, (_, at) => (at < year.ads ? 1 : 0));
+  // Too few ads to have a usual price: they park in one gray row, a bit bigger.
+  const columns = year.lot ?? Array.from({ length: year.ads }, () => 1);
+  const size = year.lot ? 1 : 1.6;
   const third = THIRD * MINI.width;
   const height = tallest * MINI.height + 12;
   return (
@@ -80,24 +74,26 @@ function Lot({
         aria-hidden="true"
       >
         {year.lot && <rect x={third} width={third} height={height} className="fill-white" />}
-        {columns.map((count, column) => (
-          <g
-            // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
-            key={column}
-            className={`lot-column ${year.lot ? COLORS[Math.floor(column / THIRD)] : "text-[#8d99ae]"}`}
-            style={{ "--column": column } as CSSProperties}
-          >
-            {Array.from({ length: count }, (_, row) => (
-              <MiniCar
-                // biome-ignore lint/suspicious/noArrayIndexKey: every car in a column is the same
-                key={row}
-                body={body}
-                x={column * MINI.width + 3}
-                y={height - (row + 1) * MINI.height}
-              />
-            ))}
-          </g>
-        ))}
+        <g transform={`scale(${size})`}>
+          {columns.map((count, column) => (
+            <g
+              // biome-ignore lint/suspicious/noArrayIndexKey: a column is its place
+              key={column}
+              className={`lot-column ${year.lot ? COLORS[Math.floor(column / THIRD)] : "text-[#8d99ae]"}`}
+              style={{ "--column": column } as CSSProperties}
+            >
+              {Array.from({ length: count }, (_, row) => (
+                <MiniCar
+                  // biome-ignore lint/suspicious/noArrayIndexKey: every car in a column is the same
+                  key={row}
+                  body={body}
+                  x={column * MINI.width + 3}
+                  y={height / size - (row + 1) * MINI.height}
+                />
+              ))}
+            </g>
+          ))}
+        </g>
       </svg>
       <div className="relative border-ink border-t-4 pt-1.5 text-center leading-tight max-sm:text-sm">
         <div className={`grid grid-cols-3 ${year.price ? "" : "invisible"}`}>
@@ -144,6 +140,7 @@ export function Search({
 }) {
   const { car, from, show, speak } = useShownCar();
   const picked = find(models, car) ?? start;
+  const locale = useLocale();
   const model = models[picked.model];
   const year = model.years[picked.year];
   const tallest = Math.max(...models.flatMap(({ years }) => years.flatMap(({ lot }) => lot ?? [])));
@@ -175,7 +172,7 @@ export function Search({
       return;
     }
     arrived.current = true;
-    const asked = find(models, new URLSearchParams(window.location.search).get("carro"));
+    const asked = find(models, remembered("carro"));
     if (asked) pick(asked);
   }, []);
 
@@ -201,6 +198,7 @@ export function Search({
           <span className="my-[0.14em] flex gap-[0.14em]">
             {yearFirst && yearField}
             <Field
+              id={`model-${locale}`}
               list={modelList}
               label={texts.model}
               shown={model.model}
@@ -238,7 +236,7 @@ export function Search({
           />
         </div>
         <p className="mt-2 text-center text-muted text-sm">{texts.lot}</p>
-        <div className="mt-4 min-h-[6.5rem]">
+        <div className="mt-4 min-h-[4.75rem]">
           {year.instead && (
             <button
               type="button"
@@ -252,26 +250,23 @@ export function Search({
             </button>
           )}
           {year.price && (
-            <>
-              <p className="text-sm font-bold">{texts.typical}</p>
-              <dl className="mt-2 flex flex-wrap gap-x-10 gap-y-3">
-                {(["dealers", "owners"] as const).map((seller) => (
-                  <div key={seller}>
-                    <dt className="text-sm">{texts[seller]}</dt>
-                    <dd className="figure text-3xl">{year.price?.[seller].price}</dd>
-                    <dd className="text-sm">{year.price?.[seller].ads}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
+            <dl className="flex flex-wrap gap-x-10 gap-y-3">
+              {(["dealers", "owners"] as const).map((seller) => (
+                <div key={seller}>
+                  <dt className="text-sm">{texts[seller]}</dt>
+                  <dd className="figure text-3xl">{year.price?.[seller].price}</dd>
+                  <dd className="text-sm">{year.price?.[seller].ads}</dd>
+                </div>
+              ))}
+            </dl>
           )}
         </div>
         <a
-          href="#finding"
-          className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 decoration-more underline-offset-4"
+          href={`#finding-${locale}`}
+          className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4"
         >
-          {texts.next}
-          <svg viewBox="0 0 20 24" aria-hidden="true" className="h-4 text-more">
+          {year.next}
+          <svg viewBox="0 0 20 24" aria-hidden="true" className="h-4">
             <path d="M10 2v18M2 13l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
           </svg>
         </a>

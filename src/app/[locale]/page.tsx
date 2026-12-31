@@ -18,20 +18,13 @@ import {
   type Year,
 } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { slugOf } from "@/lib/slug";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.5, wide: 17.5 };
 
 /** The search starts with the most listed model, and with its third year: 2021. */
 const START_YEAR = 2;
-
-/** "Flamboyán Cross" is "flamboyan-cross" in the address. */
-const slugOf = (model: string) =>
-  model
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
 
 function TheFinding() {
   const t = useTranslations("Gap");
@@ -41,7 +34,7 @@ function TheFinding() {
     const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
     const sign = { more: "+", less: "−", same: "" }[direction];
     const percent = Math.abs(gap);
-    const values = { model, body, direction, percent };
+    const values = { model, body, direction, percent, year: String(example.year) };
     // A headline with a longer line gets smaller letters. That way every headline takes the same
     // space, and nothing moves when a visitor picks another car.
     const size = (breaks: keyof typeof LETTERS) => {
@@ -59,6 +52,12 @@ function TheFinding() {
       model,
       slug: slugOf(model),
       year: example.year,
+      // Someone can search a year that has no comparison. Then the page says so.
+      notYet: Object.fromEntries(
+        (models.find((other) => other.model === model)?.years ?? [])
+          .filter(({ year }) => year !== example.year)
+          .map(({ year }) => [year, t("notYet", { body, year: String(year) })]),
+      ),
       body,
       gap,
       headlineSize: { "--narrow": size("narrow"), "--wide": size("wide") } as CSSProperties,
@@ -98,7 +97,6 @@ function TheFinding() {
         cheaper: t("cheaper"),
         pricier: t("pricier"),
         more: t("more"),
-        notYear: t("notYear"),
         chartFrom: t("chartFrom", { here: day(updated.here, "long"), us: day(updated.us, "long") }),
       }}
     />
@@ -113,6 +111,11 @@ function TheSearch() {
     price: price ? dollars(price) : t("missing"),
     ads: t("ads", { ads }),
   });
+  /** The way down to the comparison. It says which year is there, when it isn't the searched one. */
+  const next = (model: string, body: Model["body"], year: number) => {
+    const compared = comparisons.find((other) => other.model === model)?.example.year ?? year;
+    return t("next", { same: String(compared === year), body, year: String(compared) });
+  };
   /** The closest year that has a price, for a year without one. */
   const instead = (years: Year[], year: number) => {
     const [closest] = years
@@ -145,6 +148,7 @@ function TheSearch() {
         owners: seller(price.owners),
       },
       lot,
+      next: next(model, body, year),
       instead: price ? undefined : instead(years, year),
     })),
   });
@@ -163,10 +167,8 @@ function TheSearch() {
         usual: t("middle"),
         above: t("above"),
         lot: t("lot"),
-        typical: t("typical"),
         dealers: t("dealers"),
         owners: t("owners"),
-        next: t("next"),
         about: t("about", { ads: number(allAds), date }),
       }}
     />

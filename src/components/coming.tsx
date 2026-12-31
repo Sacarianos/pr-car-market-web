@@ -1,14 +1,14 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { models, previews } from "@/data/sample";
+import { models, previews, updated } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { MINI, MiniCar } from "./mini-car";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
 const OTHERS = ["trend", "method", "about"] as const;
 
-/** What dealers ask for one model, year by year: the older, the lower on the road. */
-function PriceByYear({ step, className }: { step: number; className: string }) {
+/** The middle price of the dealers for one model, by year: a road on pillars that start at $0. */
+function PriceByYear() {
   const t = useTranslations("Next");
   const { dollars } = useFormats();
   const [{ body, years }] = models;
@@ -17,53 +17,67 @@ function PriceByYear({ step, className }: { step: number; className: string }) {
       price?.dealers.price ? [{ year, price: price.dealers.price, ads: price.dealers.ads }] : [],
     )
     .sort((a, b) => a.year - b.year);
-  const prices = cars.map(({ price }) => price);
-  const [lowest, highest] = [Math.min(...prices), Math.max(...prices)];
-  const [top, bottom] = [46, 118];
+  const highest = Math.max(...cars.map(({ price }) => price));
+  const [step, flat, ground, tallest] = [100, 58, 160, 108];
+  const [width, size] = [step * cars.length, 1.8];
   const spots = cars.map((car, at) => ({
     ...car,
     x: step * (at + 0.5),
-    y: bottom - ((car.price - lowest) / (highest - lowest)) * (bottom - top),
+    y: ground - (car.price / highest) * tallest,
   }));
-  const road = spots.map(({ x, y }) => `${x} ${y}`).join("L");
+  // Flat under each car, and a ramp up to the next one.
+  const road = spots.map(({ x, y }) => `${x - flat / 2} ${y}H${x + flat / 2}`).join("L");
   return (
-    <svg
-      viewBox={`0 0 ${step * cars.length} 165`}
-      className={`w-full ${className}`}
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path
-        d={`M${road}`}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      <path
-        d={`M${road}`}
-        fill="none"
-        className="stroke-paper"
-        strokeWidth="1.2"
-        strokeDasharray="7 6"
-      />
-      {spots.map(({ year, price, ads, x, y }) => (
-        <g key={year} textAnchor="middle">
-          <g transform={`translate(${x - 25} ${y - 24}) scale(1.8)`}>
-            <MiniCar body={body} x={0} y={0} />
-          </g>
-          <text x={x} y={y - 29} className="text-[14px] font-extrabold">
+    <div data-testid="by-year">
+      <div className="relative">
+        <svg
+          viewBox={`0 0 ${width} ${ground}`}
+          className="block w-full"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          {spots.map(({ year, x, y }) => (
+            <g key={year}>
+              <path
+                d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
+                className="fill-[#7f8ca3]"
+              />
+              <g
+                transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
+              >
+                <MiniCar body={body} x={0} y={0} />
+              </g>
+            </g>
+          ))}
+          <path d={`M${road}`} fill="none" stroke="currentColor" strokeWidth="8" />
+          <path
+            d={`M${road}`}
+            fill="none"
+            className="stroke-paper"
+            strokeWidth="1.2"
+            strokeDasharray="7 6"
+          />
+        </svg>
+        {spots.map(({ year, price, x, y }, at) => (
+          <b
+            key={year}
+            className={`${at % 2 ? "max-[25rem]:hidden" : ""} figure absolute -translate-x-1/2 -translate-y-full text-[0.9375rem] sm:text-xl`}
+            style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
+          >
             {dollars(price)}
-          </text>
-          <text x={x} y="148" className="text-[13px] font-bold">
-            {year}
-          </text>
-          <text x={x} y="161" className="fill-muted text-[10.5px]">
+          </b>
+        ))}
+      </div>
+      <div className="grid grid-flow-col auto-cols-fr border-ink border-t-2 pt-1.5 text-center text-xs leading-tight font-stretch-[85%] sm:text-sm sm:font-stretch-[100%]">
+        {/* A narrow phone has room for every other year. */}
+        {spots.map(({ year, ads }, at) => (
+          <p key={year} className={at % 2 ? "max-[25rem]:invisible" : ""}>
+            <b className="block text-sm font-bold sm:text-base">{year}</b>
             {t("ads", { ads })}
-          </text>
-        </g>
-      ))}
-    </svg>
+          </p>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -111,6 +125,8 @@ function Preview({
   title,
   about,
   car,
+  usual,
+  soon,
   wide = false,
   children,
 }: {
@@ -118,6 +134,10 @@ function Preview({
   about: string;
   /** The car in the picture: "Coquí 2021" */
   car?: string;
+  /** Its usual price, how many ads, all in one line. */
+  usual?: string;
+  /** "Pronto" */
+  soon: string;
   wide?: boolean;
   children: ReactNode;
 }) {
@@ -129,14 +149,19 @@ function Preview({
         className={`flex flex-1 flex-col justify-center ${wide ? "lg:order-2" : ""}`}
         aria-hidden="true"
       >
-        {car && <p className="mb-2 font-bold lg:text-lg">{car}</p>}
+        {car && <p className="font-bold lg:text-lg">{car}</p>}
+        {usual && <p className="text-sm">{usual}</p>}
+        {car && <div className="h-3" />}
         {children}
       </div>
       <div>
         <h3
           className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : "text-3xl"}`}
         >
-          {title}
+          {title}{" "}
+          <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-sm font-bold font-stretch-[100%]">
+            {soon}
+          </span>
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
       </div>
@@ -147,29 +172,46 @@ function Preview({
 /** The pages that come next: a small picture of the big ones, and a line for the rest. */
 export function Coming() {
   const t = useTranslations("Next");
-  const { number, dollars } = useFormats();
+  const { number, dollars, day } = useFormats();
   const { deal, check, budget, helper } = previews;
   const carOf = ({ model, year }: { model: string; year: number }) =>
     t("oneCar", { model, year: String(year) });
+  const usualOf = ({ model, year }: { model: string; year: number }) => {
+    const found = models.find((one) => one.model === model)?.years.find((one) => one.year === year);
+    if (!found?.price) return;
+    const [low, high] = [dollars(found.price.low), dollars(found.price.high)];
+    return t("usualPrice", { low, high, ads: found.ads });
+  };
   return (
-    <section className="gutter bg-ink py-16 text-paper lg:py-24">
+    <section className="gutter on-ink bg-ink py-16 text-paper lg:py-24">
       <h2 className="title">{t("title")}</h2>
-      <p className="mt-4 text-lg leading-snug">{t("note")}</p>
+      <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
       <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:gap-6">
         <Preview
           title={t("car")}
+          soon={t("soon")}
           about={t("carAbout")}
           car={t("carByYear", { model: models[0].model })}
           wide
         >
-          {/* On a phone the years are closer together, so that their letters are bigger. */}
-          <PriceByYear step={64} className="sm:hidden" />
-          <PriceByYear step={100} className="max-sm:hidden" />
+          <PriceByYear />
         </Preview>
-        <Preview title={t("deals")} about={t("dealsAbout")} car={carOf(deal)}>
+        <Preview
+          title={t("deals")}
+          soon={t("soon")}
+          about={t("dealsAbout")}
+          car={carOf(deal)}
+          usual={usualOf(deal)}
+        >
           <Deal price={dollars(deal.price)} usual={t("usual")} />
         </Preview>
-        <Preview title={t("check")} about={t("checkAbout")} car={carOf(check)}>
+        <Preview
+          title={t("check")}
+          soon={t("soon")}
+          about={t("checkAbout")}
+          car={carOf(check)}
+          usual={usualOf(check)}
+        >
           <div className="flex items-center">
             <p className="figure bg-white py-3 pr-8 pl-3 text-[min(2.75rem,10vw)] lg:py-5 lg:pr-10 lg:pl-5 lg:text-5xl xl:text-7xl">
               {dollars(check.price)}
@@ -179,7 +221,7 @@ export function Coming() {
             </p>
           </div>
         </Preview>
-        <Preview title={t("budget")} about={t("budgetAbout")}>
+        <Preview title={t("budget")} soon={t("soon")} about={t("budgetAbout")}>
           <p className="figure text-[min(2.75rem,11vw)] xl:text-6xl">
             {t("budgetCar", { amount: dollars(budget.car) })}
           </p>
@@ -200,7 +242,7 @@ export function Coming() {
             ))}
           </ul>
         </Preview>
-        <Preview title={t("helper")} about={t("helperAbout")}>
+        <Preview title={t("helper")} soon={t("soon")} about={t("helperAbout")}>
           <div className="flex w-full flex-col gap-2 leading-snug lg:text-xl">
             <p className="self-end bg-ink px-4 py-2 text-paper">{t("helperAsk")}</p>
             <p className="self-start bg-white px-4 py-2">
@@ -221,6 +263,14 @@ export function Coming() {
           </li>
         ))}
       </ul>
+      <a href={`#model-${useLocale()}`} className="title mt-16 inline-block lg:mt-24">
+        <span className="underline decoration-[0.09em] decoration-more underline-offset-[0.12em]">
+          {t("again")}
+        </span>{" "}
+        <svg viewBox="0 0 20 24" aria-hidden="true" className="inline-block h-[0.6em]">
+          <path d="M10 22V4M2 11l8-8 8 8" fill="none" stroke="currentColor" strokeWidth="4" />
+        </svg>
+      </a>
     </section>
   );
 }

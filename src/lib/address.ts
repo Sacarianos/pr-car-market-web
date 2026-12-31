@@ -1,0 +1,10 @@
+/** Writes what a visitor picked in the address, so that it survives a reload and can be sent. */
+export function remember(name: "carro" | "pueblo", value: string) {
+  const address = new URL(window.location.href);
+  address.searchParams.set(name, value);
+  // It takes the place of the one before, so "Back" still leaves the page.
+  window.history.replaceState(null, "", address);
+}
+
+export const remembered = (name: "carro" | "pueblo") =>
+  new URLSearchParams(window.location.search).get(name);

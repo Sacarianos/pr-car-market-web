@@ -15,10 +15,10 @@
     "after": "really worth?",
     "model": "Model",
     "year": "Year",
-    "about": "{ads} online ads, as of {date}.",
+    "about": "{ads} used car ads in Puerto Rico, as of {date}.",
     "usual": "Usual price",
     "range": "{low} to {high}",
-    "lot": "Each car is one ad, with any mileage.",
+    "lot": "Each car is one ad, with any mileage. The ends include the most extreme.",
     "dealers": "Dealers ask",
     "owners": "Private sellers ask",
     "few": "{ads, plural, one {Only # ad} other {Only # ads}}",
@@ -30,9 +30,8 @@
     "below": "Cheaper",
     "middle": "Usual price",
     "above": "Pricier",
-    "typical": "By seller",
     "half": "Half of the {ads} ads ask this. As of {date}.",
-    "next": "Compare it with the US"
+    "next": "{same, select, true {Compare it with the US} other {{body, select, other {Compare the {year} with the US}}}}"
   },
   "Top": {
     "title": "The {model} {body, select, other {is the most listed}}.",
@@ -40,7 +39,7 @@
     "ads": "{ads} ads"
   },
   "Gap": {
-    "finding": "{body, select, other {A used}} {model}<narrow></narrow><wide></wide> {direction, select, more {runs <more>{percent}%<narrow></narrow> more</more> here} less {runs <less>{percent}%<narrow></narrow> less</less> here} other {runs the<narrow></narrow> same here}}.",
+    "finding": "{body, select, other {A {year}}} {model}<narrow></narrow><wide></wide> {direction, select, more {runs <more>{percent}%<narrow></narrow> more</more> here} less {runs <less>{percent}%<narrow></narrow> less</less> here} other {runs the<narrow></narrow> same here}}.",
     "compared": "Dealer asking prices in Puerto Rico and the United States, without shipping or import tax. One year per model, with the same version and miles.",
     "length": "Length shows the price. The dotted line marks the US price.",
     "example": "{year} {model} with {miles} miles",
@@ -49,7 +48,7 @@
     "from": "{ads} ads, as of {date}",
     "apart": "{direction, select, more {{amount} more than there} less {{amount} less than there} other {Same as there}}",
     "chart": "Pick another car",
-    "chartHelp": "Difference from the US price. Made-up cars.",
+    "chartHelp": "Difference from the US price.",
     "cheaper": "Cheaper here",
     "pricier": "Pricier here",
     "gap": "{direction, select, more {{percent}% more expensive here} less {{percent}% cheaper here} other {same price here}}",
@@ -57,7 +56,7 @@
     "adsLong": "{here} ads here and {us} in the United States",
     "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}.",
     "more": "The full list is on the way.",
-    "notYear": "not"
+    "notYet": "{body, select, other {We don't compare the {year} yet.}}"
   },
   "Towns": {
     "title": "{share}% of the cars are in {first} and {second}.",
@@ -74,7 +73,7 @@
     "deals": "Deals",
     "dealsAbout": "Ads priced well under similar cars.",
     "check": "Is it a good price?",
-    "checkAbout": "Enter a car and a price. Get a verdict.",
+    "checkAbout": "A verdict for any car and price.",
     "budget": "Your budget",
     "budgetAbout": "The car your pay can cover, without stretching it.",
     "helper": "Ask the helper",
@@ -84,17 +83,20 @@
     "about": "Why it exists",
     "aboutAbout": "The story behind the site, and suggestions for ClasificadosOnline.",
     "trend": "Ups and downs",
-    "trendAbout": "Prices month by month, after 3 months of data.",
-    "note": "A first look at the next pages.",
+    "trendAbout": "Prices month by month, once there are 3 months of data.",
+    "note": "A first look at the next pages. Numbers as of {date}.",
     "checkGood": "Good price",
     "budgetCar": "{amount} a month",
-    "budgetPay": "for the car, on {amount} of pay",
+    "budgetPay": "for the car, on {amount} a month take-home",
     "helperAsk": "An SUV for five, without spending much?",
     "helperAnswer": "Try the {year} {model}. There are {ads} ads.",
     "oneCar": "{year} {model}",
-    "carByYear": "{model}, by its year",
+    "carByYear": "{model} by year: dealer prices",
     "ads": "{ads, plural, one {# ad} other {# ads}}",
-    "usual": "Usual price"
+    "usual": "Usual price",
+    "soon": "Soon",
+    "usualPrice": "Usual price: {low} to {high}, {ads, plural, one {# ad} other {# ads}}",
+    "again": "Look up another car"
   },
   "Missing": {
     "title": "This page doesn't exist",
