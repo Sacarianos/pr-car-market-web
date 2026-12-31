@@ -20,8 +20,8 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - Two shades of a color counted as "exactly the same". Test a check with the smallest change it
   should notice. (#3)
 - Auto.dev's own badge code leaves a cookie on every visitor. Load it from `www.auto.dev` with
-  `crossOrigin="anonymous"`, and run the cookie test after adding anything from another site. (#22)
+  `crossOrigin="anonymous"`, and run the cookie test after adding anything from another site. (#23)
 - The big headline ran off the side of the phone with one car and fit with another. Test every car, at
-  every width. (#22)
+  every width. (#23)
 - On tablets, the car that stays on top covered the row a keyboard was on. Test anything that sticks
-  to the screen at tablet sizes too. (#22)
+  to the screen at tablet sizes too. (#23)
