@@ -295,6 +295,10 @@ test("a drop can be missing while the miles are known, and never the other way a
   const next = { ...year, year: 1996, similar_ads: 9 };
   await expect(add("model_years", { ...next, miles_drop: 900 })).rejects.toThrow("violates check");
   await expect(add("model_years", { ...next, most_miles: 900 })).rejects.toThrow("violates check");
+  // The miles of one ad aren't for everyone to see.
+  await expect(add("model_years", { ...next, ...miles, similar_ads: 7 })).rejects.toThrow(
+    "violates check",
+  );
 });
 
 test("half of a price can't get in", async () => {
