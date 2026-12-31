@@ -423,9 +423,16 @@ test("a most listed car takes the place of the picked one, also in the address",
     await page.reload();
     await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText(model);
   }
+  // Also when the address already leads to the search.
+  await page.getByRole("link", { name: "Busca otro carro" }).click();
+  await expect(page).toHaveURL(/#model-es$/);
+  await page.getByRole("link", { name: /^Guaraguao/ }).click();
+  await expect(page.getByLabel("Modelo")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/\?carro=guaraguao-\d+$/);
   // A link of the road keeps both the car and the place it leads to.
   await page.getByRole("link", { name: "Por pueblo" }).click();
-  await expect(page).toHaveURL(/\?carro=yagrumo-\d+#[a-z]+-es$/);
+  await expect(page).toHaveURL(/\?carro=guaraguao-\d+#[a-z]+-es$/);
 });
 
 test("the copied link opens the same car", async ({ page, context }) => {
@@ -473,6 +480,11 @@ test("Back inside the page keeps the picked car and town in the address", async 
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
   await expect(page).toHaveURL(/carro=reinita-2021/);
   await expect(page).toHaveURL(/pueblo=ponce/);
+  // Also the town that the page starts with, when someone picks it again.
+  await page.getByRole("link", { name: "Por pueblo" }).click();
+  await page.getByLabel("Busca tu pueblo").selectOption("San Juan");
+  await page.goBack();
+  await expect(page).toHaveURL(/pueblo=san-juan/);
 });
 
 test("a phone can send the picked car with its own menu", async ({ page, isMobile }) => {

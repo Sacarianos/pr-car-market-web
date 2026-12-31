@@ -58,3 +58,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - With a car already picked, a tap on a most listed car showed the new one and left the old one in the
   address, because following a link writes the old one again. Test each way to pick a car after
   another one was picked, and look at the address too. (#23)
+- A tap on a most listed car didn't go up to the search when the address already led there: a browser
+  doesn't move for an address that stays the same. Test a link twice in a row. (#23)

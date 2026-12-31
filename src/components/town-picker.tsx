@@ -41,8 +41,9 @@ export function TownPicker({
   second: number;
 }) {
   const locale = useLocale();
-  const [picked, setPicked] = useState(start);
-  useInAddress("pueblo", picked === start ? undefined : slugOf(towns[picked].name));
+  const [chosen, setPicked] = useState<number>();
+  const picked = chosen ?? start;
+  useInAddress("pueblo", chosen === undefined ? undefined : slugOf(towns[chosen].name));
   const pick = (town: number) => {
     setPicked(town);
     remember("pueblo", slugOf(towns[town].name));

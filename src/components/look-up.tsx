@@ -28,6 +28,10 @@ export function LookUp({
         // First the place: going there puts the car from before in the address once more.
         window.location.hash = place;
         show(car, "search");
+        // The browser doesn't move when the address already led there.
+        const search = document.getElementById(place.slice(1));
+        search?.focus({ preventScroll: true });
+        search?.scrollIntoView();
       }}
     >
       {children}
