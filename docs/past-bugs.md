@@ -15,3 +15,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - An untouched PR template passed as a complete page. Test a check with an empty input. (#1)
 - The "before" pictures were taken from the newest `main`, not from the version the change started
   from, so other people's changes would have looked like this one's. (#3)
+- `publish || publish` made bash ignore errors inside `publish`, so a network error could have deleted
+  other pull requests' pictures. Test what a script does when a step fails. (#3)
+- Two shades of a color counted as "exactly the same". Test a check with the smallest change it
+  should notice. (#3)

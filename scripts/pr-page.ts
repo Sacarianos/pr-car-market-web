@@ -16,7 +16,6 @@ const FOR_THE_OWNER = ["Before and after", "Try it", "You decide"];
 const INSIDE_ONLY = [
   /^docs\/(?!decisions\.md$)/,
   /^(e2e|tests|\.agents\/skills)\//,
-  /^scripts\/pictures\.ts$/,
   /^(AGENTS|CLAUDE|README)\.md$/,
   /^(biome|knip|tsconfig)\.json$/,
   /^(playwright|vitest)\.config\.ts$/,

@@ -44,7 +44,7 @@ async function take(site: string, folder: string) {
 function looksTheSame(before: string, after: string): boolean {
   const [a, b] = [before, after].map((file) => PNG.sync.read(readFileSync(file)));
   if (a.width !== b.width || a.height !== b.height) return false;
-  return pixelmatch(a.data, b.data, undefined, a.width, a.height, { threshold: 0.1 }) === 0;
+  return pixelmatch(a.data, b.data, undefined, a.width, a.height, { threshold: 0 }) === 0;
 }
 
 function compare(before: string, after: string, changed: string) {

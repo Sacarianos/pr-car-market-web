@@ -15,7 +15,7 @@ folder="pr-$PR/${SHA:0:12}"
 # The files come from the pull request, so take only what a picture of ours looks like.
 while IFS= read -r file; do
   name=$(basename "$file")
-  if ! [[ "$name" =~ ^[a-z0-9-]+\.(computer|phone)\.(before|after)\.png$ ]] ||
+  if [ -L "$file" ] || ! [ -f "$file" ] || ! [[ "$name" =~ ^[a-z0-9-]+\.(computer|phone)\.(before|after)\.png$ ]] ||
     [ "$(head -c 8 "$file" | od -An -tx1 | tr -d ' ')" != 89504e470d0a1a0a ] ||
     [ "$(stat -c %s "$file")" -gt 8000000 ]; then
     echo "Not one of our pictures: $name" >&2
@@ -66,24 +66,26 @@ if [ -n "${DRY_RUN:-}" ]; then
 fi
 
 # The branch is always one commit with the pictures of the last 30 pull requests, so it stays small.
+# Steps are joined with && because bash ignores `set -e` in a function that is followed by ||.
 publish() {
   local work last url="https://github.com/$GITHUB_REPOSITORY.git"
-  work=$(mktemp -d)
-  last=$(git ls-remote "$url" refs/heads/pr-evidence | cut -f1)
-  git init --quiet -b pr-evidence "$work"
-  if [ -n "$last" ]; then
-    git -C "$work" fetch --quiet --depth 1 "$url" "$last"
-    git -C "$work" read-tree -u --reset FETCH_HEAD
-  fi
-  mkdir -p "$work/$folder"
-  cp "$pictures"/*.png "$work/$folder/"
-  (cd "$work" && find . -maxdepth 1 -name 'pr-*' | sort -t- -k2 -rn | tail -n +31 | xargs -r rm -r)
-  git -C "$work" add -A
-  git -C "$work" -c user.name="github-actions[bot]" \
-    -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet -m "Pictures of the latest pull requests"
-  # Refused if another pull request added its pictures in the meantime. Then start over.
-  git -C "$work" push --quiet --force-with-lease="pr-evidence:$last" "$url" pr-evidence
+  work=$(mktemp -d) && last=$(git ls-remote "$url" refs/heads/pr-evidence) && last=${last%%$'\t'*} &&
+    git init --quiet -b pr-evidence "$work" &&
+    if [ -n "$last" ]; then
+      git -C "$work" fetch --quiet --depth 1 "$url" "$last" &&
+        git -C "$work" read-tree -u --reset FETCH_HEAD
+    fi &&
+    # Drop this pull request's older pictures, and everything but the 29 newest of the others.
+    find "$work" -maxdepth 1 -name 'pr-*' -printf '%f\n' | sort -t- -k2 -rn |
+    awk -v mine="pr-$PR" '$0 == mine || ++others > 29' | (cd "$work" && xargs rm -rf --) &&
+    mkdir -p "$work/$folder" &&
+    cp "$pictures"/*.png "$work/$folder/" &&
+    git -C "$work" add -A &&
+    git -C "$work" -c user.name="github-actions[bot]" \
+      -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+      commit --quiet --allow-empty -m "Pictures of the latest pull requests" &&
+    # Refused if another pull request added its pictures in the meantime. Then start over.
+    git -C "$work" push --quiet --force-with-lease="pr-evidence:$last" "$url" pr-evidence
 }
 
 if [ -n "$names" ]; then
