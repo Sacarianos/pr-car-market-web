@@ -40,6 +40,10 @@ GitHub runs these checks and pictures, and nothing else. Never add a step there 
 
 ## How to work here
 
+- The plan is [issue #6](https://github.com/Sacarianos/pr-car-market-web/issues/6). Take its first open
+  issue that isn't blocked. One issue per PR, with `Closes #N`, and tick its "Done when" list first.
+- Work that isn't in the plan gets an issue there before it gets code. Split anything bigger than
+  one PR into small issues, each with a goal, a "Done when" list, and what blocks it.
 - Any agent can work here. Shared rules go in this file, shared skills in `.agents/skills/`.
 - Finish the work without asking. Make the ordinary decisions and say them at the end. Ask only
   when a mistake can't be undone or the goal isn't clear.
