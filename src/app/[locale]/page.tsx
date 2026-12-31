@@ -1,25 +1,33 @@
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Finding } from "@/components/finding";
-import { type Comparison, comparisons, updated } from "@/data/sample";
-
-/** Puerto Rico writes numbers the US way in both languages: $12,500. */
-const number = (value: number) => value.toLocaleString("en-US");
-const dollars = (value: number) => `$${number(value)}`;
+import { MiniCarDrawings } from "@/components/mini-car";
+import { Search } from "@/components/search";
+import { TopModels } from "@/components/top-models";
+import { TownMap } from "@/components/town-map";
+import { allAds, type Comparison, comparisons, type Model, models, updated } from "@/data/sample";
+import { useFormats } from "@/lib/formats";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.7, wide: 17.5 };
 
-const RULES = ["dealers", "asking", "nothing", "enough"] as const;
 /** The pages still to come, in the order of the plan. Each one becomes a link when it exists. */
-const PAGES = ["car", "us", "deals", "check", "budget", "helper", "method", "about"] as const;
+const PAGES = [
+  "car",
+  "us",
+  "deals",
+  "check",
+  "trend",
+  "budget",
+  "helper",
+  "method",
+  "about",
+] as const;
 
 function TheFinding() {
-  const t = useTranslations("Home");
-  const format = useFormatter();
-  const day = (date: string, dateStyle: "long" | "medium") =>
-    format.dateTime(new Date(date), { dateStyle, timeZone: "UTC" });
+  const t = useTranslations("Gap");
+  const { number, dollars, day } = useFormats();
 
   const write = ({ model, body, gap, example, ads }: Comparison) => {
     const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
@@ -85,42 +93,79 @@ function TheFinding() {
   );
 }
 
+function TheSearch() {
+  const t = useTranslations("Search");
+  const { number, dollars, day } = useFormats();
+  const date = day(updated.here, "medium");
+  const seller = ({ price, ads }: { price?: number; ads: number }) => ({
+    price: price ? dollars(price) : t("missing"),
+    ads: t("ads", { ads }),
+  });
+  const write = ({ model, body, years }: Model) => ({
+    model,
+    body,
+    before: t("before", { body }),
+    years: years.map(({ year, ads, price, lot }) => ({
+      year,
+      answer: price
+        ? t("range", { low: dollars(price.low), high: dollars(price.high) })
+        : t("few", { ads }),
+      from: price ? t("from", { ads: number(ads), date }) : t("fewWhy"),
+      price: price && {
+        ...price,
+        dealers: seller(price.dealers),
+        owners: seller(price.owners),
+      },
+      lot: lot && {
+        ...lot,
+        prices: [0, 0.5, 1].map((part) => dollars(lot.from + part * lot.step * lot.cars.length)),
+      },
+    })),
+  });
+  const [first, ...others] = models;
+  return (
+    <Search
+      models={[write(first), ...others.map(write)]}
+      start={2}
+      yearFirst={useLocale() === "en"}
+      texts={{
+        after: t("after"),
+        model: t("model"),
+        year: t("year"),
+        usual: t("usual"),
+        lot: t("lot"),
+        dealers: t("dealers"),
+        owners: t("owners"),
+        about: t("about", { ads: number(allAds), date: day(updated.here, "long") }),
+      }}
+    />
+  );
+}
+
 export default function Home() {
-  const home = useTranslations("Home");
-  const method = useTranslations("Method");
+  const sample = useTranslations("Sample");
   const next = useTranslations("Next");
   return (
     <>
       {/* It stays on top while you scroll, so every screenshot of this page has it. */}
       <p className="gutter sticky top-0 z-20 flex min-h-10 flex-wrap items-center gap-x-2 bg-ink py-1 text-paper max-[24rem]:text-[0.8125rem]">
-        <b className="font-bold">{home("sample")}</b>
-        <span className="max-sm:hidden">{home("sampleMore")}</span>
+        <b className="font-bold">{sample("notice")}</b>
+        <span className="max-sm:hidden">{sample("more")}</span>
       </p>
-
+      <MiniCarDrawings />
+      <TheSearch />
+      <TopModels />
       <TheFinding />
-
-      <section className="gutter border-t-2 border-ink py-16 lg:grid lg:grid-cols-[1fr_1.6fr] lg:gap-16 lg:py-24">
-        <h2 className="title max-w-[8em]">{method("title")}</h2>
-        <dl className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:mt-1">
-          {RULES.map((rule) => (
-            <div key={rule}>
-              <dt className="text-xl leading-tight font-bold">{method(rule)}</dt>
-              <dd className="mt-2 leading-normal text-pretty">{method(`${rule}Why`)}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
+      <TownMap />
       <section className="gutter bg-ink py-16 text-paper lg:py-24">
-        <h2 className="headline max-w-[9em]">{next("title")}</h2>
-        <p className="mt-6 max-w-[34em] text-xl">{next("soon")}</p>
-        <ul className="mt-12 grid gap-x-16 md:grid-cols-2">
+        <h2 className="title">{next("title")}</h2>
+        <ul className="mt-10 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
           {PAGES.map((page) => (
             <li key={page} className="border-t border-paper/30 py-5">
-              <h3 className="text-3xl leading-none font-extrabold font-stretch-[78%] sm:text-4xl">
+              <h3 className="text-2xl leading-none font-extrabold font-stretch-[78%] sm:text-3xl">
                 {next(page)}
               </h3>
-              <p className="mt-2 max-w-[34em] leading-normal">{next(`${page}About`)}</p>
+              <p className="mt-2 leading-normal text-pretty">{next(`${page}About`)}</p>
             </li>
           ))}
         </ul>

@@ -26,8 +26,8 @@ test("the Auto.dev badge follows its rules", async ({ page }) => {
       expect(name.width * name.height, "smaller than our name").toBeGreaterThan(
         box.width * box.height,
       );
-      const screens = (box.y + box.height) / (page.viewportSize()?.height ?? 0);
-      expect(screens, "seen at the top of the page, not in the footer").toBeLessThan(1.25);
+      const together = page.locator("section").filter({ has: badge }).getByTestId("us-price");
+      await expect(together, "in the same block as the US price").toHaveCount(1);
       // Beside the US price on a computer, and right under it on a phone.
       const beside = box.y < price.y + price.height && box.y + box.height > price.y;
       const gap = beside ? box.x - (price.x + price.width) : box.y - (price.y + price.height);
@@ -77,9 +77,7 @@ test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
   const row = page.locator("label", { hasText: "Reinita" });
   await row.evaluate((last) => last.scrollIntoView({ block: "end" }));
   await (isMobile ? row.tap() : row.click());
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Un Reinita usado pide 12% menos aquí.",
-  );
+  await expect(page.locator("#finding")).toHaveText("Un Reinita usado pide 12% menos aquí.");
   await expect(page.getByTestId("us-price")).toContainText("$15,000");
   // The answer is in sight right after picking the last car, even on a phone.
   await expect(page.getByTestId("here-price")).toBeInViewport({ ratio: 1 });
@@ -102,10 +100,153 @@ test("a car picked before the page finishes loading is the one it shows", async 
   await page.locator("label", { hasText: "Reinita" }).click();
   const reinita = page.getByRole("radio", { name: /^Reinita/ });
   await expect(reinita).toBeChecked();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Coquí");
+  await expect(page.locator("#finding")).toContainText("Coquí");
   release();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Reinita");
+  await expect(page.locator("#finding")).toContainText("Reinita");
   await expect(reinita).toBeChecked();
+});
+
+test("the search finds a price, and says so when there are too few ads", async ({ page }) => {
+  for (const [path, model, year, start, few] of [
+    ["/", "Modelo", "Año", "$19,000 a $22,800", "Solo 5 anuncios"],
+    ["/en", "Model", "Year", "$19,000 to $22,800", "Only 5 ads"],
+  ]) {
+    await page.goto(path);
+    const answer = page.getByTestId("answer");
+    await expect(answer).toContainText(start);
+    await expect(answer).toContainText(/64 (ads|anuncios).*2026/);
+
+    // It keeps the year when it can, and offers only the years that car has.
+    await page.getByLabel(model).selectOption("Guaraguao");
+    await expect(answer).toContainText("$30,600");
+    await expect(answer).toContainText("48");
+    await page.getByLabel(model).selectOption("Ceiba");
+    await expect(page.getByLabel(year).locator("option:checked")).toHaveText("2021");
+    await expect(page.getByLabel(year).locator("option")).toHaveText([
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+    ]);
+    await page.getByLabel(year).selectOption("2023");
+    await expect(answer).toContainText(few);
+    await expect(answer, "no price from 5 ads").not.toContainText("$");
+  }
+});
+
+test("the search works with only a keyboard, and is read out loud", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("¿Cuánto vale un");
+  const model = page.getByRole("combobox", { name: "Modelo" });
+  for (let i = 0; i < 6; i++) {
+    if (await model.evaluate((list) => list === document.activeElement)) break;
+    await page.keyboard.press("Tab");
+  }
+  await expect(model).toBeFocused();
+  const outline = await model.evaluate(
+    (list) => getComputedStyle(list.parentElement as HTMLElement).outlineStyle,
+  );
+  expect(outline, "shows where the keyboard is").toBe("solid");
+  await page.keyboard.type("Pit");
+  await expect(model.locator("option:checked")).toHaveText("Pitirre");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("combobox", { name: "Año" })).toBeFocused();
+  const spoken = page.getByTestId("answer").locator("[aria-live=polite]");
+  await expect(spoken).toContainText("$17,700 a $21,100");
+  await expect(spoken).toContainText("45 anuncios");
+});
+
+test("a search made before the page finishes loading is the one it shows", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByLabel("Modelo").selectOption("Pitirre");
+  await page.getByLabel("Año").selectOption("2020");
+  release();
+  await expect(page.getByTestId("answer")).toContainText("$17,100");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Pitirre");
+  await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+});
+
+test("every search fits, and searching moves nothing", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of HOMES) {
+      await page.goto(path);
+      const model = page.locator("h1 select[aria-label^=Model]");
+      const year = page.locator("h1 select:not([aria-label^=Model])");
+      let start: number | undefined;
+      for (let car = 0; car < (await model.locator("option").count()); car++) {
+        await model.selectOption({ index: car });
+        await year.selectOption({ index: 0 });
+        const { tooWide, bottom } = await page.evaluate(() => {
+          const title = document.querySelector("h1") as HTMLElement;
+          const room = (title.parentElement as HTMLElement).getBoundingClientRect().right;
+          const past = (part: Element, limit: number) => {
+            const range = document.createRange();
+            range.selectNodeContents(part);
+            return range.getBoundingClientRect().right > limit + 1;
+          };
+          const lines = [...title.querySelectorAll(":scope > .block")];
+          const fields = [...title.querySelectorAll(".field")];
+          return {
+            tooWide: [
+              ...lines.filter((line) => past(line, room)),
+              ...fields.filter((field) =>
+                past(
+                  field.querySelector(".field-text") as Element,
+                  (field.querySelector(".field-arrow") as Element).getBoundingClientRect().left,
+                ),
+              ),
+            ].map((part) => part.textContent),
+            bottom:
+              (document.querySelector("section") as HTMLElement).getBoundingClientRect().bottom +
+              window.scrollY,
+          };
+        });
+        const which = `${path}, ${width} pixels wide, car ${car + 1}`;
+        expect(tooWide, `too wide: ${which}`).toEqual([]);
+        start ??= bottom;
+        expect(Math.abs(bottom - start), `the page moved: ${which}`).toBeLessThan(1);
+      }
+    }
+  }
+});
+
+test("the lists give each number of ads, and the date", async ({ page }) => {
+  await page.goto("/");
+  const top = page.locator("section", { hasText: "Los más anunciados" });
+  await expect(top.getByRole("listitem")).toHaveCount(8);
+  await expect(top.getByRole("listitem").first()).toHaveText("Coquí640 anuncios");
+  await expect(top).toContainText("28 de diciembre de 2026");
+  const towns = page.locator("section", { hasText: "Dónde buscar" });
+  await expect(towns.getByRole("listitem")).toHaveCount(6);
+  await expect(towns.getByRole("listitem").first()).toContainText("San Juan2,710 anuncios");
+  await expect(towns).toContainText("28 de diciembre de 2026");
+});
+
+test("the car stretches from its US price on the way down", async ({ page }) => {
+  await page.goto("/");
+  const stretch = (part: number) =>
+    page.evaluate(async (part) => {
+      const car = document.querySelector(".car") as SVGElement;
+      const scene = car.closest("svg") as SVGElement;
+      window.scrollTo(0, 0);
+      window.scrollTo(0, scene.getBoundingClientRect().top - window.innerHeight * part);
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return new DOMMatrix(getComputedStyle(car.querySelector(".car-extra") as Element).transform)
+        .a;
+    }, part);
+  expect(await stretch(0.98), "same as in the US at first").toBeLessThan(0.05);
+  expect(await stretch(0.3), "longer once it is in sight").toBeGreaterThan(0.5);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await stretch(0.98), "already long without motion").toBeGreaterThan(0.5);
 });
 
 test("nothing is cut off with large letters", async ({ page }) => {
@@ -133,9 +274,7 @@ test("the chart works with only a keyboard", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   const second = page.getByRole("radio", { name: /^Guaraguao/ });
   await expect(second).toBeChecked();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "A used Guaraguao asks 21% more here.",
-  );
+  await expect(page.locator("#finding")).toHaveText("A used Guaraguao asks 21% more here.");
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
 });
@@ -158,6 +297,18 @@ test("the car that stays on top never covers the row a keyboard is on", async ({
       });
       expect(covered, `${JSON.stringify(size)}, step ${step}`).toBe(false);
     }
+    // One more step back is the badge. It must not be under the car either.
+    await cars.first().focus();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("link", { name: "Powered by Auto.dev" })).toBeFocused();
+    const hidden = await page.evaluate(() => {
+      const { left, top, width, height } = (
+        document.activeElement as HTMLElement
+      ).getBoundingClientRect();
+      const seen = document.elementFromPoint(left + width / 2, top + height / 2);
+      return !document.activeElement?.contains(seen);
+    });
+    expect(hidden, `${JSON.stringify(size)}, the badge`).toBe(false);
   }
 });
 
@@ -195,7 +346,7 @@ test("every headline fits, and picking a car moves nothing", async ({ page }) =>
       for (let i = 0; i < (await cars.count()); i++) {
         await cars.nth(i).check({ force: true });
         const { text, room, top } = await page.evaluate(() => {
-          const title = document.querySelector("h1") as HTMLElement;
+          const title = document.querySelector("#finding") as HTMLElement;
           const range = document.createRange();
           range.selectNodeContents(title);
           const chart = document.querySelector("fieldset") as HTMLElement;

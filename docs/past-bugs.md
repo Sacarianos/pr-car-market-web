@@ -27,3 +27,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   to the screen at tablet sizes too. (#23)
 - A car tapped before the page finished loading stayed picked while the headline showed another one.
   Test what a visitor can touch before the code arrives. (#23)
+- Going back with Shift+Tab put the keyboard on the badge, hidden behind the car that stays on top.
+  Test the keyboard in both directions. (#23)
+- The car's first movement started with a red bar on both cars, even the US one. Look at the first
+  moment of a movement, not only its end. (#23)

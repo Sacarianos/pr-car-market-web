@@ -5,11 +5,35 @@
     "otherLanguage": "Español",
     "skip": "Skip to content"
   },
-  "Home": {
-    "sample": "Sample: made-up cars and numbers.",
-    "sampleMore": "The real ones are coming soon.",
+  "Sample": {
+    "notice": "Sample: made-up cars and numbers.",
+    "more": "The real ones are coming soon."
+  },
+  "Search": {
+    "before": "{body, select, other {How much is a}}",
+    "after": "really worth?",
+    "model": "Model",
+    "year": "Year",
+    "about": "Puerto Rico's used car market, from {ads} online listings. As of {date}.",
+    "usual": "Usual price",
+    "range": "{low} to {high}",
+    "lot": "Each car is one ad. In white, the middle half.",
+    "dealers": "Dealers",
+    "owners": "Private sellers",
+    "few": "Only {ads} ads",
+    "fewWhy": "We give a price from 8 up.",
+    "from": "{ads} ads, as of {date}",
+    "missing": "No price",
+    "ads": "{ads} ads"
+  },
+  "Top": {
+    "title": "Most listed",
+    "note": "Listings, not sales. Each car is {unit} ads. As of {date}.",
+    "ads": "{ads} ads"
+  },
+  "Gap": {
     "finding": "{body, select, other {A used}} {model}<narrow></narrow><wide></wide> {direction, select, more {asks <more>{percent}%<narrow></narrow> more</more> here} less {asks <less>{percent}%<narrow></narrow> less</less> here} other {asks the<narrow></narrow> same here}}.",
-    "compared": "Dealer prices in Puerto Rico and the United States. Same version, same year, same miles.",
+    "compared": "Dealer asking prices in Puerto Rico and the United States. Same version, same year, same miles. Without shipping or import tax.",
     "length": "Length shows the price. The dotted line marks the US price.",
     "example": "{year} {model} with {miles} miles",
     "here": "Dealers in Puerto Rico",
@@ -25,20 +49,13 @@
     "adsLong": "{here} ads here and {us} in the United States",
     "chartFrom": "Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}."
   },
-  "Method": {
-    "title": "How we compare",
-    "dealers": "Dealers only",
-    "dealersWhy": "Private sellers usually ask less, so we leave them out.",
-    "asking": "Advertised prices",
-    "askingWhy": "You negotiate the final price.",
-    "nothing": "No shipping or import tax",
-    "nothingWhy": "Bringing a car over costs extra.",
-    "enough": "At least 8 ads",
-    "enoughWhy": "With fewer, we don't publish a difference."
+  "Towns": {
+    "title": "Where to look",
+    "note": "Used cars by town. As of {date}.",
+    "ads": "{ads} ads"
   },
   "Next": {
-    "title": "How much is it really worth?",
-    "soon": "More pages on the way.",
+    "title": "More on the way",
     "car": "Every model",
     "carAbout": "Value by year and miles, recalls, and costs.",
     "us": "Here or there",
@@ -54,7 +71,9 @@
     "method": "How it works",
     "methodAbout": "Where the numbers come from, and their limits.",
     "about": "Why it exists",
-    "aboutAbout": "The story behind the site, and suggestions for ClasificadosOnline."
+    "aboutAbout": "The story behind the site, and suggestions for ClasificadosOnline.",
+    "trend": "Ups and downs",
+    "trendAbout": "Prices month by month, after 3 months of data."
   },
   "Missing": {
     "title": "This page doesn't exist",

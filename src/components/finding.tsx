@@ -73,17 +73,17 @@ export function Finding({
   const place = (gap: number) => ((gap - lowest) / span) * 100;
 
   return (
-    <section aria-labelledby="finding" className="gutter pt-6 pb-20">
+    <section aria-labelledby="finding" className="gutter here-or-there py-16 lg:py-24">
       <div className="finding">
-        <h1 id="finding" className="headline" style={car.headlineSize}>
+        <h2 id="finding" className="headline" style={car.headlineSize}>
           {car.headline}
-        </h1>
+        </h2>
       </div>
       <p className="mt-6 max-w-[44em] text-lg leading-snug text-pretty">{compared}</p>
 
       <div className="mt-8 flex flex-col lg:grid lg:grid-cols-[1.3fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16">
         {/* On a phone this car stays in sight while you go down the chart. */}
-        <div className="full-bleed top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
+        <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky lg:pt-0">
           {/* On the narrowest phones a long name takes two lines. The space for them is always there. */}
           <p className="mb-2 font-semibold max-[24rem]:min-h-[2lh]">{car.example}</p>
           <div data-testid="here-price" aria-live="polite" aria-atomic="true">

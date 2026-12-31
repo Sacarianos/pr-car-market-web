@@ -16,7 +16,7 @@ const CAN_LOSE = 52;
  * Drawn from the real measurements: a Toyota Corolla sedan (4,630 mm long, 2,700 between the
  * wheels) and a four-door Ford Bronco (4,810 and 2,949). The ground is at 132.
  */
-const shapes = {
+export const shapes = {
   car: {
     roof: 8.5,
     sill: 113,
@@ -141,7 +141,7 @@ export function StretchCar({
     <svg
       viewBox={`0 ${top} ${US_LENGTH * (1 + longest / 100) + 4} ${132 - top}`}
       // On a tablet it can't grow so tall that it covers the chart below it.
-      className="block w-full max-lg:max-w-[28rem]"
+      className="car-scene block w-full max-lg:max-w-[28rem]"
       fill="currentColor"
       aria-hidden="true"
       style={sizes as CSSProperties}

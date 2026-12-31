@@ -13,6 +13,11 @@
 @custom-variant tall (@media (min-height: 40rem));
 
 @layer base {
+  /* The notice on top of the page never covers the thing a keyboard is on. */
+  html {
+    scroll-padding-top: 4rem;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -33,21 +38,31 @@
   text-wrap: balance;
 }
 
-/* The headline of Home. Its lines are fixed: three on a phone, two on a computer. */
+/* The headline with the two lists in it. "una" and the longest name decide its size. */
+@utility search {
+  font-size: min((100vw - 2.5rem) * 0.134, 6rem);
+  line-height: 1;
+  white-space: nowrap;
+  @media (width >= 64rem) {
+    font-size: min(6.8vw, 13.5vh, 7rem);
+  }
+}
+
+/* The finding about here and the US. Its lines are fixed: three on a phone, two on a computer. */
 @utility finding {
   --size: min((100vw - 2.5rem) * 0.158, max(20vh, 4.5rem), 9rem);
   --lines: 3;
   display: grid;
   align-items: end;
   height: calc(var(--size) * 0.93 * var(--lines));
-  & h1 {
+  & h2 {
     font-size: calc(var(--size) * var(--narrow));
     white-space: nowrap;
   }
   @media (width >= 64rem) {
-    --size: min(11vw, max(15vh, 6rem), 9rem);
+    --size: min(10vw, 7.5rem);
     --lines: 2;
-    & h1 {
+    & h2 {
       font-size: calc(var(--size) * var(--wide));
     }
   }
@@ -85,33 +100,97 @@
 }
 
 @layer components {
+  .field {
+    position: relative;
+    display: block;
+    height: 1.22em;
+    container-type: inline-size;
+    background: white;
+    box-shadow: inset 0 -0.07em var(--color-ink);
+  }
+  /* A long name gets smaller letters, so the field never changes its size. */
+  .field-text {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-left: 0.16em;
+    font-size: min(1em, 100cqi / (var(--letters) * 0.5 + 0.9));
+  }
+  .field-arrow {
+    position: absolute;
+    top: 50%;
+    right: 0.18em;
+    width: 0.3em;
+    translate: 0 -50%;
+  }
+  .field select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    font-size: 1rem;
+    letter-spacing: normal;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .field:hover {
+    background: color-mix(in srgb, white, var(--color-ink) 6%);
+  }
+  .field:has(:focus-visible) {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  /* The windows of the small cars show the color behind them. */
+  .mini-glass {
+    fill: var(--color-paper);
+  }
+  .mini-on-ink {
+    --color-paper: var(--color-ink);
+  }
+  .lane {
+    padding-block: 0.875rem;
+    border-top: 2px dashed color-mix(in srgb, var(--color-paper) 45%, transparent);
+  }
+  @media (width >= 64rem) {
+    .lane {
+      display: grid;
+      grid-template-columns: 12rem 1fr;
+      align-items: center;
+    }
+  }
+
   /* The car that stretches. Its sizes come from stretch-car.tsx, in the drawing's own units. */
   .car {
-    transform: scaleX(var(--squeeze));
+    --extra-now: calc(var(--extra) * var(--grown));
+    --lost-now: calc(var(--lost) * var(--grown));
+    --straight-now: calc(1 + (var(--straight) - 1) * var(--grown));
+    --squeeze-now: calc(1 + (var(--squeeze) - 1) * var(--grown));
+    transform: scaleX(var(--squeeze-now));
   }
   .car-extra {
-    transform: translateX(calc(var(--lost) * -0.5px)) scaleX(calc(var(--extra) / 100));
+    transform: translateX(calc(var(--lost-now) * -0.5px)) scaleX(calc(var(--extra-now) / 100));
     transform-origin: 190px 0;
   }
   .car-rear-door {
-    transform: scaleX(var(--straight));
+    transform: scaleX(var(--straight-now));
     transform-origin: 156px 0;
   }
   .car-rear-pillar {
-    transform: translateX(calc(var(--lost) * -0.5px));
+    transform: translateX(calc(var(--lost-now) * -0.5px));
   }
   .car-front-door {
-    transform: translateX(calc((var(--extra) - var(--lost) / 2) * 1px)) scaleX(var(--straight));
+    transform: translateX(calc((var(--extra-now) - var(--lost-now) / 2) * 1px))
+      scaleX(var(--straight-now));
     transform-origin: 190px 0;
   }
   .car-front-pillar {
-    transform: translateX(calc((var(--extra) - var(--lost) / 2) * 1px));
+    transform: translateX(calc((var(--extra-now) - var(--lost-now) / 2) * 1px));
   }
   .car-front {
-    transform: translateX(calc((var(--extra) - var(--lost)) * 1px));
+    transform: translateX(calc((var(--extra-now) - var(--lost-now)) * 1px));
   }
   .car-front .car-spokes {
-    transform: rotate(calc((var(--extra) - var(--lost)) / 27 * 1rad));
+    transform: rotate(calc((var(--extra-now) - var(--lost-now)) / 27 * 1rad));
   }
   .car-label {
     font-size: 34px;
@@ -137,7 +216,10 @@
     inset: 0;
     appearance: none;
     cursor: pointer;
-    scroll-margin-top: 20rem;
+    /* Room for the car that stays on top. On a computer it doesn't stay. */
+    @media (width < 64rem) {
+      scroll-margin-top: 16rem;
+    }
   }
   .chart-car:hover {
     background: color-mix(in srgb, white 55%, transparent);
@@ -202,20 +284,73 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* The one thing that moves by itself: on arrival, the car stretches to its price here. */
-    .car,
-    .car [class^="car-"] {
-      animation: from-the-us-price 0.9s cubic-bezier(0.3, 1.25, 0.5, 1) 0.4s backwards;
-      transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+    .car {
+      transition: 0.7s cubic-bezier(0.3, 1.25, 0.5, 1);
+      transition-property: --extra, --lost, --straight, --squeeze;
     }
     .chart-dot {
       transition: scale 0.2s;
     }
+    /* On arrival, and with every new search, the ads drive in and park. */
+    .lot-column {
+      animation: park 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--column) * 25ms) backwards;
+    }
+    /* Going down the page stretches the car from its US price to its price here. */
+    @supports (animation-timeline: view()) {
+      .car-scene {
+        view-timeline: --car;
+      }
+      .car {
+        animation: from-the-us-price linear both;
+        animation-timeline: --car;
+        animation-range: cover 15% cover 42%;
+      }
+    }
+  }
+}
+
+/* The badge's link sits under the car that stays on top. With a keyboard on it, the car lets go.
+   Outside of the layers, so it wins over the class that makes the car stay. */
+.here-or-there:has(a:focus-visible) .stays {
+  position: relative;
+  top: 0;
+}
+
+@keyframes park {
+  from {
+    transform: translateX(110%);
   }
 }
 
 @keyframes from-the-us-price {
   from {
-    transform: none;
+    --grown: 0;
   }
+}
+
+/* A browser can only move a number smoothly when it knows that it is one. */
+@property --extra {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --lost {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --straight {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --squeeze {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --grown {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
 }

@@ -61,10 +61,10 @@ test("the language button switches both ways", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/en");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("more here");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("really worth?");
   await page.getByRole("link", { name: "Español" }).click();
   await expect(page).toHaveURL("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("más aquí");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("de verdad?");
 });
 
 test("a wrong address says so, in the right language", async ({ page }) => {

@@ -7,24 +7,25 @@ The owner decided these in December 2026. Change one only when the owner says so
 A public portfolio website, not a business. Name: **Puerto Rico Car Market**. Tagline: **¿Cuánto
 vale de verdad?** Spanish first, with an English button.
 
-| Page          | What a visitor gets                                                        |
-| ------------- | -------------------------------------------------------------------------- |
-| Home          | One surprising finding from the ads, told big, with a chart                |
-| Car           | What one model is worth by year and miles, and its safety record and costs |
-| Here vs. US   | Which cars cost more here than in the United States, and which cost less   |
-| Deals         | Ads priced well under similar cars, with a link to the ad                  |
-| Check a price | Type a car and a price, get a verdict                                      |
-| Budget        | What you can spend, from your pay                                          |
-| Helper        | An AI that helps you choose a car                                          |
-| How it works  | Where the numbers come from and what they can't tell you                   |
-| About         | Why it was built, and friendly suggestions for ClasificadosOnline          |
+| Page          | What a visitor gets                                                           |
+| ------------- | ----------------------------------------------------------------------------- |
+| Home          | A search for any car and year, then a taste of everything else the site shows |
+| Car           | What one model is worth by year and miles, and its safety record and costs    |
+| Here vs. US   | Which cars cost more here than in the United States, and which cost less      |
+| Deals         | Ads priced well under similar cars, with a link to the ad                     |
+| Check a price | Type a car and a price, get a verdict                                         |
+| Budget        | What you can spend, from your pay                                             |
+| Helper        | An AI that helps you choose a car                                             |
+| How it works  | Where the numbers come from and what they can't tell you                      |
+| About         | Why it was built, and friendly suggestions for ClasificadosOnline             |
 
 ## How it looks
 
 The owner wants it to look amazing, so design gets the most effort.
 
 - **"Data story"** everywhere: Archivo, dark blue `#101c3a` on `#eef1f4`. A big headline says the
-  finding, such as "Un Civic usado pide 28% más aquí." Red `#e2341d` means more expensive, blue
+  finding, such as "Un Civic usado pide 28% más aquí." On Home, the headline is the search. Charts are
+  made of small cars where they can be. Red `#e2341d` means more expensive, blue
   `#1467d8` means cheaper. Never use those two for anything else, and never color alone.
 - **"Windshield"** once per car page: the price painted on dark glass like at a car lot. Knewave
   in yellow `#ffe838` on `#123842`, with sky `#a9dcee` and Figtree for the text around it.
