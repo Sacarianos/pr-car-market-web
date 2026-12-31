@@ -136,7 +136,7 @@ test("the search finds a price, and says so when there are too few ads", async (
     await answer.getByRole("button", { name: /2022: 23 (ads|anuncios)/ }).click();
     await expect(page.getByLabel(year)).toBeFocused();
     await expect(page.getByLabel(year).locator("option:checked")).toHaveText("2022");
-    await expect(answer).toContainText("$28,900");
+    await expect(answer).toContainText("$28,500");
   }
 });
 
@@ -175,7 +175,7 @@ test("a search made before the page finishes loading is the one it shows", async
   await page.getByLabel("Modelo").selectOption("Pitirre");
   await page.getByLabel("Año").selectOption("2020");
   release();
-  await expect(page.getByTestId("answer")).toContainText("$17,100");
+  await expect(page.getByTestId("answer")).toContainText("$16,900");
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Pitirre");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
 });
@@ -238,13 +238,18 @@ for (const width of [320, 390, 1024, 1280])
       await model.selectOption({ index: car });
       for (let each = 0; each < (await year.locator("option").count()); each++) {
         await year.selectOption({ index: each });
-        const { text, past } = await page.getByTestId("answer").evaluate((answer) => {
+        const { text, past, apart } = await page.getByTestId("answer").evaluate((answer) => {
           const range = document.createRange();
           range.selectNodeContents(answer.querySelector(".figure") as Element);
           const past = range.getBoundingClientRect().right - answer.getBoundingClientRect().right;
-          return { text: range.toString(), past };
+          const edges = [...answer.querySelectorAll("[data-testid=edges] span")].map((one) =>
+            one.getBoundingClientRect(),
+          );
+          const apart = edges.slice(1).map((one, before) => one.left - edges[before].right);
+          return { text: range.toString(), past, apart };
         });
         expect(past, `"${text}": pixels past its place`).toBeLessThanOrEqual(1);
+        expect(Math.min(...apart), `"${text}": pixels between two prices`).toBeGreaterThan(3);
       }
     }
   });
@@ -366,6 +371,60 @@ test("every line of cars starts at the same place, with a whole car", async ({ p
     expect(cut, "the first car is whole").toBe(false);
   }
 });
+
+test("a most listed car leads to its price", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /^Yagrumo/ }).click();
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
+  await expect(page.getByLabel("Modelo")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+  await expect(page).toHaveURL(/\?carro=yagrumo-2019/);
+});
+
+test("the copied link opens the same car", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+  await page.getByLabel("Modelo").selectOption("Reinita");
+  await page.getByRole("button", { name: "Copiar enlace" }).click();
+  await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
+  await page.goto(await page.evaluate(() => navigator.clipboard.readText()));
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Reinita");
+});
+
+// The sizes of real phones, a tablet, and two computers.
+for (const size of ["320x640", "360x740", "412x732", "412x839", "768x1024", "1366x768", "1440x900"])
+  test(`the link to the comparison shows both prices and the whole car, ${size}`, async ({
+    page,
+  }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.getByRole("link", { name: "Compáralo con Estados Unidos" }).click();
+    const grown = () =>
+      page
+        .locator(".car")
+        .first()
+        .evaluate((car) => Number(getComputedStyle(car).getPropertyValue("--grown")));
+    await expect.poll(grown, "the car is at full length on arrival").toBe(1);
+    // A bit lower, both prices are in sight at once, and nothing covers them.
+    const hidden = await page.evaluate(async () => {
+      const [here, us] = ["here-price", "us-price"].map(
+        (id) => document.querySelector(`[data-testid=${id}] .figure`) as Element,
+      );
+      window.scrollBy({ top: here.getBoundingClientRect().top - 90, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return [here, us]
+        .filter((price) => {
+          const { left, top, right, bottom } = price.getBoundingClientRect();
+          return [top + 2, bottom - 2].some(
+            (y) => !price.contains(document.elementFromPoint((left + right) / 2, y)),
+          );
+        })
+        .map((price) => price.textContent);
+    });
+    expect(hidden, "prices out of sight").toEqual([]);
+    expect(await grown()).toBe(1);
+  });
 
 test("the car stretches from its US price on the way down", async ({ page }) => {
   await page.goto("/");
@@ -502,9 +561,9 @@ test("a screen reader gets every number, how many ads, and the date", async ({ p
   const chart = page.getByRole("group", { name: "Escoge otro carro" });
   await expect(chart.getByRole("radio")).toHaveCount(8);
   for (const name of [
-    "Coquí: 28% más caro aquí, 40 anuncios aquí y 96 en Estados Unidos",
-    "Ceiba: mismo precio aquí, 14 anuncios aquí y 72 en Estados Unidos",
-    "Múcaro: 5% más barato aquí, 16 anuncios aquí y 85 en Estados Unidos",
+    "Coquí: 28% más caro aquí, 33 anuncios aquí y 96 en Estados Unidos",
+    "Ceiba: mismo precio aquí, 11 anuncios aquí y 72 en Estados Unidos",
+    "Múcaro: 5% más barato aquí, 13 anuncios aquí y 85 en Estados Unidos",
   ])
     await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
   await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");

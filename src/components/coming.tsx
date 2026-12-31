@@ -81,52 +81,76 @@ function PriceByYear() {
   );
 }
 
-/** One car far under the usual price of the others. */
-function Deal({ price, usual }: { price: string; usual: string }) {
-  const parked = [0, 0, 2, 4, 3, 2];
-  const [third, height] = [2 * MINI.width, 4 * MINI.height + 22];
+function OneCar({ className }: { className: string }) {
   return (
     <svg
-      viewBox={`0 0 ${3 * third} ${height + 1}`}
-      className="block w-full"
+      viewBox={`0 0 ${MINI.car} ${MINI.height}`}
+      className={`block ${className}`}
       fill="currentColor"
       aria-hidden="true"
     >
-      <rect x={third} width={2 * third} height={height} className="fill-white" />
-      <text x={2 * third} y="13" textAnchor="middle" className="text-[9.5px] font-bold">
-        {usual}
-      </text>
-      {parked.flatMap((count, column) =>
-        Array.from({ length: count }, (_, row) => (
-          <MiniCar
-            // biome-ignore lint/suspicious/noArrayIndexKey: a parked car is its place
-            key={`${column} ${row}`}
-            body="car"
-            x={column * MINI.width + 3}
-            y={height - (row + 1) * MINI.height}
-          />
-        )),
-      )}
-      <g className="text-less">
-        <g transform={`translate(5 ${height - 22}) scale(1.9)`}>
-          <MiniCar body="car" x={0} y={0} />
-        </g>
-        <text x="5" y={height - 28} className="fill-less text-[14px] font-extrabold">
-          {price}
-        </text>
-      </g>
-      <path d={`M0 ${height}H${3 * third}`} className="stroke-ink" strokeWidth="2" />
+      <MiniCar body="car" x={0} y={1} />
     </svg>
   );
 }
 
-/** A picture and two lines. The wide one takes a whole row on a computer. */
+/** One car far to the left of the usual price. Every price is at its place on the line. */
+function Deal({ price, low, high }: { price: number; low: number; high: number }) {
+  const t = useTranslations("Next");
+  const { dollars } = useFormats();
+  const [width, height, car] = [420, 118, 3.4];
+  // From half a car before the cheap one, to the end of the usual price.
+  const half = (MINI.car * car) / 2;
+  const placeOf = (amount: number) =>
+    half + ((amount - price) / (high - price)) * (width - half - 38);
+  const [from, to] = [placeOf(low), placeOf(high)];
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height + 26}`}
+      className="block w-full"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <rect x={from} width={to - from} height={height} className="fill-white" />
+      <text
+        x={(from + to) / 2}
+        y={height / 2 + 6}
+        textAnchor="middle"
+        className="text-lg font-bold"
+      >
+        {t("usual")}
+      </text>
+      <g className="text-less">
+        <g transform={`translate(0 ${height - 11.5 * car}) scale(${car})`}>
+          <MiniCar body="car" x={0} y={0} />
+        </g>
+        <text y={height - 12 * car - 8} className="fill-less text-[32px] font-extrabold">
+          {dollars(price)}
+        </text>
+      </g>
+      <path d={`M0 ${height}H${width}`} className="stroke-ink" strokeWidth="3" />
+      {[low, high].map((amount) => (
+        <text
+          key={amount}
+          x={placeOf(amount)}
+          y={height + 21}
+          textAnchor="middle"
+          className="text-base font-bold"
+        >
+          {dollars(amount)}
+        </text>
+      ))}
+    </svg>
+  );
+}
+
+/** A picture and two lines. The first one takes a whole row on a computer. */
 function Preview({
   title,
   about,
   car,
   usual,
-  soon,
+  short,
   wide = false,
   children,
 }: {
@@ -136,32 +160,34 @@ function Preview({
   car?: string;
   /** Its usual price, how many ads, all in one line. */
   usual?: string;
-  /** "Pronto" */
-  soon: string;
+  /** On a phone, this small picture beside the text takes the place of the big one. */
+  short?: ReactNode;
   wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <li
-      className={`flex flex-col gap-5 bg-paper p-5 text-ink sm:p-6 lg:p-8 ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-12" : ""}`}
+      className={`bg-paper p-5 text-ink sm:p-6 lg:p-8 ${short ? "grid grid-cols-[min(6.5rem,28vw)_minmax(0,1fr)] items-center gap-5 sm:flex sm:flex-col sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 lg:grid lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-12" : ""}`}
     >
+      {short && (
+        <div className="sm:hidden" aria-hidden="true">
+          {short}
+        </div>
+      )}
       <div
-        className={`flex flex-1 flex-col justify-center ${wide ? "lg:order-2" : ""}`}
+        className={`flex-1 ${short ? "max-sm:hidden" : ""} ${wide ? "lg:order-2" : ""}`}
         aria-hidden="true"
       >
         {car && <p className="font-bold lg:text-lg">{car}</p>}
         {usual && <p className="text-sm">{usual}</p>}
-        {car && <div className="h-3" />}
+        {car && <div className="h-3 lg:h-5" />}
         {children}
       </div>
       <div>
         <h3
-          className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : "text-3xl"}`}
+          className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
         >
-          {title}{" "}
-          <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-sm font-bold font-stretch-[100%]">
-            {soon}
-          </span>
+          {title}
         </h3>
         <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
       </div>
@@ -172,24 +198,29 @@ function Preview({
 /** The pages that come next: a small picture of the big ones, and a line for the rest. */
 export function Coming() {
   const t = useTranslations("Next");
-  const { number, dollars, day } = useFormats();
+  const { dollars, day } = useFormats();
   const { deal, check, budget, helper } = previews;
   const carOf = ({ model, year }: { model: string; year: number }) =>
     t("oneCar", { model, year: String(year) });
-  const usualOf = ({ model, year }: { model: string; year: number }) => {
+  /** The same numbers as in the search. */
+  const foundOf = ({ model, year }: { model: string; year: number }) => {
     const found = models.find((one) => one.model === model)?.years.find((one) => one.year === year);
-    if (!found?.price) return;
-    const [low, high] = [dollars(found.price.low), dollars(found.price.high)];
-    return t("usualPrice", { low, high, ads: found.ads });
+    return { ads: found?.ads ?? 0, price: found?.price };
   };
+  const usualOf = (car: { model: string; year: number }) => {
+    const { ads, price } = foundOf(car);
+    return price && t("usualPrice", { low: dollars(price.low), high: dollars(price.high), ads });
+  };
+  const usualDeal = foundOf(deal).price;
+  const suggested = foundOf(helper);
+  const perMonth = t("budgetCar", { amount: dollars(budget.car) });
   return (
     <section className="gutter on-ink bg-ink py-16 text-paper lg:py-24">
       <h2 className="title">{t("title")}</h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
-      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:gap-6">
+      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-6">
         <Preview
           title={t("car")}
-          soon={t("soon")}
           about={t("carAbout")}
           car={t("carByYear", { model: models[0].model })}
           wide
@@ -197,61 +228,86 @@ export function Coming() {
           <PriceByYear />
         </Preview>
         <Preview
-          title={t("deals")}
-          soon={t("soon")}
-          about={t("dealsAbout")}
-          car={carOf(deal)}
-          usual={usualOf(deal)}
-        >
-          <Deal price={dollars(deal.price)} usual={t("usual")} />
-        </Preview>
-        <Preview
           title={t("check")}
-          soon={t("soon")}
           about={t("checkAbout")}
           car={carOf(check)}
           usual={usualOf(check)}
         >
-          <div className="flex items-center">
-            <p className="figure bg-white py-3 pr-8 pl-3 text-[min(2.75rem,10vw)] lg:py-5 lg:pr-10 lg:pl-5 lg:text-5xl xl:text-7xl">
+          <div className="@container">
+            <p className="figure w-fit bg-white px-[5cqi] pt-[4cqi] pb-[7cqi] text-[21cqi]">
               {dollars(check.price)}
             </p>
-            <p className="-ml-6 -rotate-6 bg-less px-[min(0.75rem,3vw)] py-1.5 text-[min(1.25rem,4.8vw)] font-extrabold whitespace-nowrap text-white font-stretch-[78%] lg:text-2xl xl:text-4xl">
+            <p className="-mt-[6cqi] -rotate-4 relative ml-auto w-fit bg-less px-[3.5cqi] py-[1.5cqi] text-[10cqi] leading-none font-extrabold whitespace-nowrap text-white font-stretch-[78%]">
               {t("checkGood")}
             </p>
           </div>
         </Preview>
-        <Preview title={t("budget")} soon={t("soon")} about={t("budgetAbout")}>
-          <p className="figure text-[min(2.75rem,11vw)] xl:text-6xl">
-            {t("budgetCar", { amount: dollars(budget.car) })}
+        <Preview
+          title={t("deals")}
+          about={t("dealsAbout")}
+          car={carOf(deal)}
+          usual={usualOf(deal)}
+          short={
+            <div className="text-less">
+              <p className="figure text-[min(1.75rem,7.5vw)]">{dollars(deal.price)}</p>
+              <OneCar className="mt-1 w-full border-ink border-b-2" />
+            </div>
+          }
+        >
+          {usualDeal && <Deal price={deal.price} low={usualDeal.low} high={usualDeal.high} />}
+        </Preview>
+        <Preview
+          title={t("budget")}
+          about={t("budgetAbout")}
+          short={<p className="figure text-[min(1.75rem,7.5vw)]">{perMonth}</p>}
+        >
+          <p className="figure text-[min(2.75rem,11vw)] xl:text-7xl">{perMonth}</p>
+          <p className="mt-1 lg:text-lg">
+            {t("budgetPay", { months: budget.months, amount: dollars(budget.pay) })}
           </p>
-          <p className="mt-1">{t("budgetPay", { amount: dollars(budget.pay) })}</p>
-          <ul className="mt-5 grid grid-cols-3 text-sm leading-tight">
-            {budget.cars.map((car) => (
-              <li key={`${car.model} ${car.year}`}>
-                <svg
-                  viewBox={`0 0 ${MINI.car} ${MINI.height}`}
-                  className="block w-4/5 max-w-32"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <MiniCar body="car" x={0} y={1} />
-                </svg>
-                <p className="border-ink border-t-2 pt-1.5">{carOf(car)}</p>
-              </li>
-            ))}
+          <ul className="mt-5 grid grid-cols-3 text-sm leading-tight lg:mt-8">
+            {budget.cars.map((car) => {
+              const dealers = foundOf(car).price?.dealers;
+              return (
+                <li key={`${car.model} ${car.year}`}>
+                  <OneCar className="w-4/5 max-w-32" />
+                  <p className="border-ink border-t-2 pt-1.5">{carOf(car)}</p>
+                  {dealers?.price && (
+                    <>
+                      <p className="figure my-0.5 text-xl lg:text-2xl">{dollars(dealers.price)}</p>
+                      <p>{t("ads", { ads: dealers.ads })}</p>
+                    </>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </Preview>
-        <Preview title={t("helper")} soon={t("soon")} about={t("helperAbout")}>
-          <div className="flex w-full flex-col gap-2 leading-snug lg:text-xl">
-            <p className="self-end bg-ink px-4 py-2 text-paper">{t("helperAsk")}</p>
-            <p className="self-start bg-white px-4 py-2">
-              {t("helperAnswer", {
-                model: helper.model,
-                year: String(helper.year),
-                ads: number(helper.ads),
-              })}
+        <Preview
+          title={t("helper")}
+          about={t("helperAbout")}
+          short={
+            <div className="grid gap-1.5 text-[min(0.8125rem,3.4vw)] leading-tight">
+              <span className="ml-auto bg-ink px-2 py-1.5 text-paper">{t("helperShort")}</span>
+              <span className="mr-auto bg-white px-2 py-1.5">{carOf(helper)}</span>
+            </div>
+          }
+        >
+          <div className="flex w-full flex-col gap-3 text-xl leading-snug lg:text-2xl">
+            <p className="max-w-[90%] self-end bg-ink px-4 py-3 text-paper lg:px-6 lg:py-4">
+              {t("helperAsk")}
             </p>
+            {suggested.price && (
+              <p className="max-w-[90%] self-start bg-white px-4 py-3 lg:px-6 lg:py-4">
+                {t("helperAnswer", {
+                  model: helper.model,
+                  year: String(helper.year),
+                  low: dollars(suggested.price.low),
+                  high: dollars(suggested.price.high),
+                  ads: suggested.ads,
+                })}
+              </p>
+            )}
           </div>
         </Preview>
       </ul>

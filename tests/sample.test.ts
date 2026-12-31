@@ -39,13 +39,27 @@ test("no price comes from fewer than 8 ads, and every ad is counted once", () =>
   expect(ads, "most listed first").toEqual([...ads].sort((a, b) => b - a));
 });
 
-test("a car has the same price and ads in the search and in the comparison", () => {
+test("the comparison and the search are about the same cars, and never show one price twice", () => {
   for (const { model, body, example, ads } of comparisons) {
     const same = models.find((other) => other.model === model);
     expect(same?.body, model).toBe(body);
-    const year = same?.years.find((other) => other.year === example.year);
-    expect(year?.price?.dealers, model).toEqual({ price: example.here, ads: ads.here });
+    const dealers = same?.years.find((other) => other.year === example.year)?.price?.dealers;
+    // Only the ads that say their miles are compared, and their price is for those miles.
+    expect(ads.here, model).toBeLessThan(dealers?.ads ?? 0);
+    expect(example.here, `${model}: one price with two numbers of ads`).not.toBe(dealers?.price);
+    expect(Math.abs(example.here / (dealers?.price ?? 0) - 1), model).toBeLessThan(0.05);
   }
+});
+
+test("the prices under the picture are where its columns end", () => {
+  for (const { model, years } of models)
+    for (const { year, price } of years) {
+      if (!price) continue;
+      const column = (price.high - price.low) / 4;
+      const which = `${model} ${year}`;
+      expect(Math.abs(price.low - 3 * column - price.under), which).toBeLessThan(1);
+      expect(Math.abs(price.high + 3 * column - price.over), which).toBeLessThan(1);
+    }
 });
 
 test("every town on the map has its ads, and they add up", () => {
@@ -80,8 +94,13 @@ test("the previews of the next pages agree with the rest", () => {
   expect(previews.check.price, "a good price").toBeLessThan(
     yearOf(previews.check)?.price?.low ?? 0,
   );
-  expect(yearOf(previews.helper)?.ads).toBe(previews.helper.ads);
+  expect(yearOf(previews.helper)?.price).toBeDefined();
   expect(previews.deal.price, "a deal").toBeLessThan(yearOf(previews.deal)?.price?.low ?? 0);
-  for (const car of previews.budget.cars) expect(yearOf(car)?.price, car.model).toBeDefined();
-  expect(previews.budget.car, "a tenth of the pay").toBe(previews.budget.pay / 10);
+  const { pay, car: perMonth, months, cars } = previews.budget;
+  expect(perMonth, "a tenth of the pay").toBe(pay / 10);
+  // A loan at 8% a year, with nothing down.
+  const rate = 0.08 / 12;
+  const covers = (perMonth * (1 - (1 + rate) ** -months)) / rate;
+  for (const car of cars)
+    expect(yearOf(car)?.price?.dealers.price ?? Infinity, car.model).toBeLessThan(covers);
 });

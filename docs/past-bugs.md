@@ -43,3 +43,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   `id`. Those carry the language, as in `finding-es`. (#23)
 - On a narrow phone, the prices in a picture ran into each other. Check that words side by side
   never touch, not only that they fit on the screen. (#23)
+- The link to the comparison landed on a car still half stretched, with its full price written on it.
+  A drawing that moves with the scroll must be done when all of it is on the screen. (#23)
+- A button had no name for a screen reader: text inside `role="status"` doesn't count as one. Put the
+  spoken text beside the button. (#23)

@@ -3,6 +3,7 @@
 import { useLocale } from "next-intl";
 import { type CSSProperties, useEffect, useRef } from "react";
 import { remembered } from "@/lib/address";
+import { CopyLink } from "./copy-link";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
 import { useShownCar } from "./shown-car";
@@ -28,7 +29,8 @@ type Year = {
   answer: string;
   /** "64 anuncios, al 28 dic 2026" */
   from: string;
-  price?: { low: string; high: string; dealers: Seller; owners: Seller };
+  /** The four prices under the picture, and the two sellers. */
+  price?: { edges: string[]; dealers: Seller; owners: Seller };
   lot?: number[];
   /** "Compáralo con Estados Unidos" */
   next: string;
@@ -40,13 +42,26 @@ type Year = {
 type Seller = { price: string; ads: string };
 
 type Texts = Record<
-  "after" | "model" | "year" | "below" | "usual" | "above" | "lot" | "dealers" | "owners" | "about",
+  | "after"
+  | "model"
+  | "year"
+  | "below"
+  | "usual"
+  | "above"
+  | "lot"
+  | "dealers"
+  | "owners"
+  | "about"
+  | "copy"
+  | "copied",
   string
 >;
 
 /** The columns of a third: 4 under the usual price, 4 in it, and 4 over it. */
 const THIRD = 4;
 const COLORS = ["text-less", "", "text-more"];
+/** The columns that have a price under their edge: the first, the usual ones, and the last. */
+const EDGES = [1, THIRD, 2 * THIRD, 3 * THIRD - 1];
 
 /** Every ad parked by its price: cheap at the left, expensive at the right. */
 function Lot({
@@ -62,7 +77,7 @@ function Lot({
 }) {
   // Too few ads to have a usual price: they park in one gray row, a bit bigger.
   const columns = year.lot ?? Array.from({ length: year.ads }, () => 1);
-  const size = year.lot ? 1 : 1.6;
+  const size = year.lot ? 1 : Math.min(2.4, (3 * THIRD) / year.ads);
   const third = THIRD * MINI.width;
   const height = tallest * MINI.height + 12;
   return (
@@ -97,17 +112,17 @@ function Lot({
       </svg>
       <div className="relative border-ink border-t-4 pt-1.5 text-center leading-tight max-sm:text-sm">
         <div className={`grid grid-cols-3 ${year.price ? "" : "invisible"}`}>
-          {/* Each price sits under its edge of the white part. */}
-          <b className="col-span-3 mb-1 flex justify-center font-bold tabular-nums">
-            <span className="flex w-2/3 justify-between">
-              {[year.price?.low, year.price?.high].map((amount, edge) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: the two edges
-                <span key={edge} className="w-1/2">
-                  {amount ?? "\u00a0"}
-                </span>
-              ))}
-            </span>
-          </b>
+          <span data-testid="edges" className="relative col-span-3 mb-1 h-[1lh] tabular-nums">
+            {year.price?.edges.map((amount, edge) => (
+              <span
+                key={EDGES[edge]}
+                className={`absolute -translate-x-1/2 ${edge === 1 || edge === 2 ? "font-bold" : ""}`}
+                style={{ left: `${(EDGES[edge] / (3 * THIRD)) * 100}%` }}
+              >
+                {amount}
+              </span>
+            ))}
+          </span>
           <span>{texts.below}</span>
           <b className="font-bold">{texts.usual}</b>
           <span>{texts.above}</span>
@@ -216,7 +231,13 @@ export function Search({
         </p>
       </div>
 
-      <div data-testid="answer">
+      <div data-testid="answer" className="relative">
+        <CopyLink
+          car={`${model.slug}-${year.year}`}
+          copy={texts.copy}
+          copied={texts.copied}
+          className="-top-2.5 absolute right-0"
+        />
         <div aria-live={from === "search" ? "polite" : "off"} aria-atomic="true">
           <p className="font-bold">{year.title}</p>
           <p className="figure mt-1 text-[min(2.75rem,11.4vw)] whitespace-nowrap sm:text-6xl lg:text-[min(3.75rem,4.6vw)]">

@@ -1,7 +1,7 @@
 {
   "Site": {
     "name": "Puerto Rico Car Market",
-    "description": "Precios de carros usados en Puerto Rico, sacados de miles de anuncios.",
+    "description": "Precios de carros usados en Puerto Rico, sacados de miles de anuncios en línea. Son precios que piden, no de venta.",
     "otherLanguage": "English",
     "skip": "Ir al contenido",
     "code": "Código en GitHub"
@@ -15,10 +15,10 @@
     "after": "de verdad?",
     "model": "Modelo",
     "year": "Año",
-    "about": "{ads} anuncios de carros usados en Puerto Rico, al {date}.",
+    "about": "{ads} anuncios en línea de carros usados en Puerto Rico, al {date}.",
     "usual": "Precio usual",
     "range": "{low} a {high}",
-    "lot": "Cada carro es un anuncio, con cualquier millaje. Las puntas incluyen los más extremos.",
+    "lot": "Cada carro es un anuncio, de cualquier millaje.",
     "dealers": "Dealers piden",
     "owners": "Dueños piden",
     "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
@@ -27,6 +27,8 @@
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "notUsual": "Sin precio usual",
     "instead": "Ver {year}: {ads, plural, one {# anuncio} other {# anuncios}}",
+    "copy": "Copiar enlace",
+    "copied": "Copiado",
     "below": "Más baratos",
     "middle": "Precio usual",
     "above": "Más caros",
@@ -40,7 +42,7 @@
   },
   "Gap": {
     "finding": "{body, select, suv {Una} other {Un}} {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
-    "compared": "Precios de anuncio de dealers en Puerto Rico y en Estados Unidos, sin barco ni arbitrios. Un año por modelo, con la misma versión y las mismas millas.",
+    "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. El de allá no incluye flete ni arbitrios.",
     "length": "El largo muestra el precio. La línea de puntos marca el de Estados Unidos.",
     "example": "{model} {year} con {miles} millas",
     "here": "Dealers de aquí",
@@ -59,7 +61,7 @@
     "notYet": "Todavía no comparamos {body, select, suv {la} other {el}} del {year}."
   },
   "Towns": {
-    "title": "El {share}% de los carros está en {first} y {second}.",
+    "title": "El {share}% de los anuncios está en {first} y {second}.",
     "note": "Carros usados por pueblo. Al {date}.",
     "ads": "{count, plural, one {{ads} anuncio} other {{ads} anuncios}}",
     "pick": "Busca tu pueblo",
@@ -87,14 +89,14 @@
     "note": "Así se verán las próximas páginas. Números al {date}.",
     "checkGood": "Buen precio",
     "budgetCar": "{amount} al mes",
-    "budgetPay": "para el carro, con {amount} al mes en mano",
+    "budgetPay": "a {months} meses, con {amount} al mes en mano",
     "helperAsk": "¿Una guagua para cinco, sin gastar mucho?",
-    "helperAnswer": "Mira la {model} {year}. Hay {ads} anuncios.",
+    "helperShort": "¿Para cinco?",
+    "helperAnswer": "Mira la {model} {year}: {low} a {high}, {ads} anuncios.",
     "oneCar": "{model} {year}",
     "carByYear": "{model} por año: precio de dealers",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "usual": "Precio usual",
-    "soon": "Pronto",
     "usualPrice": "Precio usual: {low} a {high}, {ads, plural, one {# anuncio} other {# anuncios}}",
     "again": "Busca otro carro"
   },

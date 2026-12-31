@@ -177,6 +177,7 @@
     --color-paper: var(--color-ink);
   }
   .lane {
+    display: block;
     padding-block: 0.875rem;
     border-top: 2px dashed color-mix(in srgb, var(--color-paper) 45%, transparent);
   }
@@ -186,6 +187,17 @@
       grid-template-columns: 12rem 1fr;
       align-items: center;
     }
+  }
+
+  .lane b {
+    text-decoration: underline 2px var(--color-more);
+    text-underline-offset: 0.25em;
+  }
+  .lane:hover {
+    background: color-mix(in srgb, var(--color-paper) 10%, transparent);
+  }
+  .lane:hover b {
+    text-decoration-thickness: 4px;
   }
 
   /* The car that stretches. Its sizes come from stretch-car.tsx, in the drawing's own units. */
@@ -335,7 +347,8 @@
       .car {
         animation: from-the-us-price linear both;
         animation-timeline: --car;
-        animation-range: cover 15% cover 42%;
+        /* Done when all of the drawing is on the screen, so nobody reads a half-stretched car. */
+        animation-range: entry 20% entry 100%;
       }
       /* On a phone, the US car goes away before it passes under the car that stays on top. */
       @media (width < 64rem) and (height >= 40rem) {

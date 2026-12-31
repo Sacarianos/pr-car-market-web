@@ -142,8 +142,7 @@ function TheSearch() {
         : t("few", { ads }),
       from: price ? t("half", { ads: number(ads), date }) : t("fewWhy", { date }),
       price: price && {
-        low: dollars(price.low),
-        high: dollars(price.high),
+        edges: [price.under, price.low, price.high, price.over].map(dollars),
         dealers: seller(price.dealers),
         owners: seller(price.owners),
       },
@@ -169,6 +168,8 @@ function TheSearch() {
         lot: t("lot"),
         dealers: t("dealers"),
         owners: t("owners"),
+        copy: t("copy"),
+        copied: t("copied"),
         about: t("about", { ads: number(allAds), date }),
       }}
     />
@@ -189,8 +190,8 @@ export default function Home() {
         <TheSearch />
         <div className="road" />
         <TheFinding />
+        <TopModels />
       </ShownCar>
-      <TopModels />
       <TownMap />
       <Coming />
     </>

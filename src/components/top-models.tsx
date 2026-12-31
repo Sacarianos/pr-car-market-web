@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
-import { models, updated } from "@/data/sample";
+import { models, updated, type Year } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { slugOf } from "@/lib/slug";
+import { LookUp } from "./look-up";
 import { MINI, MiniCar } from "./mini-car";
 
 /** How many ads one small car stands for. */
@@ -14,6 +16,9 @@ function lengthOf(ads: number) {
   return whole * MINI.width + (part < 0.2 ? 0 : part * MINI.car);
 }
 
+/** The year of a model with the most ads: the one with the best answer. */
+const mainYear = (years: Year[]) => years.reduce((a, b) => (b.ads > a.ads ? b : a)).year;
+
 /** The most listed models, as lanes of traffic: the longer the line of cars, the more ads. */
 export function TopModels() {
   const t = useTranslations("Top");
@@ -22,37 +27,39 @@ export function TopModels() {
   const [{ model: first, body, ads: most }] = top;
   const longest = lengthOf(most);
   return (
-    <section className="gutter bg-ink py-16 text-paper lg:py-24">
+    <section className="gutter on-ink bg-ink py-16 text-paper lg:py-24">
       <h2 className="title">{t("title", { model: first, body })}</h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, date: day(updated.here, "long") })}
       </p>
       <ol className="mt-10">
-        {top.map(({ model, body, ads }) => {
+        {top.map(({ model, body, ads, years }) => {
           const width = lengthOf(ads);
           return (
-            <li key={model} className="lane">
-              <p className="flex items-baseline justify-between gap-3 lg:block">
-                <b className="text-xl leading-tight font-bold">{model}</b>
-                <span className="text-sm lg:block">{t("ads", { ads: number(ads) })}</span>
-              </p>
-              <svg
-                viewBox={`0 0 ${width} ${MINI.height}`}
-                style={{ width: `${(width / longest) * 100}%` }}
-                className="mini-on-ink block max-lg:mt-1.5"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                {Array.from({ length: Math.ceil(width / MINI.width) }, (_, place) => (
-                  <MiniCar
-                    // biome-ignore lint/suspicious/noArrayIndexKey: every car in a lane is the same
-                    key={place}
-                    body={body}
-                    x={place * MINI.width}
-                    y={0}
-                  />
-                ))}
-              </svg>
+            <li key={model}>
+              <LookUp car={`${slugOf(model)}-${mainYear(years)}`} className="lane">
+                <p className="flex items-baseline justify-between gap-3 lg:block">
+                  <b className="text-xl leading-tight font-bold">{model}</b>
+                  <span className="text-sm lg:block">{t("ads", { ads: number(ads) })}</span>
+                </p>
+                <svg
+                  viewBox={`0 0 ${width} ${MINI.height}`}
+                  style={{ width: `${(width / longest) * 100}%` }}
+                  className="mini-on-ink block max-lg:mt-1.5"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: Math.ceil(width / MINI.width) }, (_, place) => (
+                    <MiniCar
+                      // biome-ignore lint/suspicious/noArrayIndexKey: every car in a lane is the same
+                      key={place}
+                      body={body}
+                      x={place * MINI.width}
+                      y={0}
+                    />
+                  ))}
+                </svg>
+              </LookUp>
             </li>
           );
         })}

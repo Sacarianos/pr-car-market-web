@@ -49,7 +49,8 @@ export function TownPicker({
   return (
     <div className="mt-8 grid items-center gap-x-16 gap-y-8 lg:grid-cols-[2.4fr_1fr]">
       <div>
-        <div className="relative mt-7" aria-hidden="true">
+        {/* On a phone it takes almost the whole screen: the towns are small. */}
+        <div className="relative mt-7 max-sm:mx-[calc(0.5rem-var(--gutter))]" aria-hidden="true">
           <svg
             viewBox={`${frame.left} ${frame.top} ${frame.width} ${frame.height}`}
             className="block w-full cursor-pointer"
