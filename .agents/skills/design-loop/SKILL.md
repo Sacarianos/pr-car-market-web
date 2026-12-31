@@ -23,9 +23,10 @@ its report.
 4. **If not, fix** every MUST, then each SHOULD in a category under 8. See each problem yourself
    first: the expert can be wrong. A behavior fix needs a failing test first. Leave TASTE alone.
    Never undo something the owner asked for.
-5. **Go again** with a new expert, up to 3 rounds. First stop your server by its process ID, build
-   again, and start it, so nobody scores the old page. Then stop, also without a pass, and let the owner
-   look. A page never waits for a perfect score. Stop your server at the end.
+5. **Go again** with a new expert, up to 3 rounds. Before each one, stop your server by its process
+   ID, build again, and start it, so nobody scores the old page. After the third round, stop, also
+   without a pass, and let the owner look. A page never waits for a perfect score.
+6. **Stop your server** by its process ID, whether the page passed or not.
 
 Scores move about half a point by themselves. Don't chase a half point, and don't add things to
 raise a score: if two experts ask for opposite things, keep what you have.
