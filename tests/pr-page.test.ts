@@ -22,7 +22,7 @@ test.each([
   "a-new-folder/file.ts",
   "docs/decisions.md",
   ".github/workflows/ci.yml",
-  ".agents/hooks/guard.py",
+  "scripts/guard.ts",
   "scripts/pr-page.ts",
   "scripts/upload.ts",
   "scripts/pictures.ts",

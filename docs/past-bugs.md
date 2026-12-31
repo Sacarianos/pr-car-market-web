@@ -19,6 +19,8 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   other pull requests' pictures. Test what a script does when a step fails. (#3)
 - Two shades of a color counted as "exactly the same". Test a check with the smallest change it
   should notice. (#3)
+- The guard let a push to `main` through when the command went over two lines with a `\`. Test a
+  blocked command in each way a shell lets you write it. (#25)
 - Auto.dev's own badge code leaves a cookie on every visitor. Load it from `www.auto.dev` with
   `crossOrigin="anonymous"`, and run the cookie test after adding anything from another site. (#23)
 - The big headline ran off the side of the phone with one car and fit with another. Test every car, at
