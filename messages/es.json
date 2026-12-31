@@ -159,6 +159,8 @@
     "version": "{model} {year}, versión {version}, {miles} millas",
     "otherCompared": "Esta comparación es del {year}, con {miles} millas.",
     "othersAbout": "Con {miles} millas. Al {date}.",
+    "othersUsual": "Cada uno con sus millas usuales. Al {date}.",
+    "usual": "{miles} millas, {ads}",
     "here": "Dealers de aquí",
     "range": "{low} a {high}"
   },

@@ -26,9 +26,13 @@ test("changing the year or the miles changes the price on the windshield", async
     await expect(painted(page)).toHaveText("$20,900");
     await expect(glass(page)).toContainText("$19,500");
     await expect(glass(page)).toContainText(/138 .*2026/);
+    // Newer cars have fewer miles, so the miles come along until someone moves the car.
     await year(page).selectOption("2023");
-    await expect(painted(page)).toHaveText("$24,200");
-    await expect(glass(page)).toContainText(/2023.*50,000.*59 /);
+    await expect(painted(page)).toHaveText("$25,900");
+    await expect(glass(page)).toContainText(/2023.*30,000.*59 /);
+    await expect(page).toHaveURL(/\?anio=2023$/);
+    await page.reload();
+    await expect(painted(page)).toHaveText("$25,900");
     await miles(page).fill("80000");
     await expect(painted(page)).toHaveText("$22,000");
     await expect(glass(page)).toContainText("80,000");
@@ -40,6 +44,24 @@ test("changing the year or the miles changes the price on the windshield", async
     await page.reload();
     await expect(painted(page)).toHaveText("$22,000");
     await expect(miles(page)).toHaveValue("80000");
+    await year(page).selectOption("2021");
+    await expect(miles(page), "the visitor chose these").toHaveValue("80000");
+  }
+});
+
+test("every year starts with its usual miles, not with the same ones", async ({ page }) => {
+  for (const car of CARS) {
+    await page.goto(`/carro/${car}`);
+    await page.waitForLoadState("networkidle");
+    const seen: number[] = [];
+    for (const label of await year(page).locator("option").allInnerTexts()) {
+      await year(page).selectOption(label);
+      if (Number(label) <= 2018) continue;
+      await expect(painted(page), `${car} ${label}`).toContainText("$");
+      seen.push(Number(await miles(page).inputValue()));
+    }
+    expect(seen, `${car}: older cars have more miles`).toEqual([...seen].sort((a, b) => a - b));
+    expect(new Set(seen).size, car).toBeGreaterThan(2);
   }
 });
 
@@ -223,6 +245,7 @@ test("a tap on the prices by year picks that year, also on its name", async ({ p
   await tap("by-year", "$24,200");
   await expect(year(page).locator("option:checked")).toHaveText("2023");
   await expect(painted(page)).toHaveText("$24,200");
+  await expect(miles(page), "the price that was tapped is for these").toHaveValue("50000");
   await tap("by-year", "2019");
   await expect(year(page).locator("option:checked")).toHaveText("2019");
   await tap("by-miles", "90,000");
@@ -261,6 +284,22 @@ test("a year or miles picked before the page finishes loading are the ones it sh
   release();
   await expect(painted(page)).toHaveText("$22,000");
   await expect(year(page).locator("option:checked")).toHaveText("2023");
+});
+
+test("a year picked before the page finishes loading also brings its miles", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(COQUI[0], { waitUntil: "domcontentloaded" });
+  await year(page).selectOption("2023");
+  release();
+  await expect(painted(page)).toHaveText("$25,900");
+  await expect(miles(page)).toHaveValue("30000");
 });
 
 test("the car is still there after leaving the site and coming back", async ({ page }) => {
@@ -326,6 +365,17 @@ test("the US car stays while any of it is on the screen", async ({ page }) => {
 test("the chosen miles stay for the other cars", async ({ page }) => {
   await page.goto(COQUI[0]);
   const ceiba = page.getByRole("link", { name: /Cordillera Ceiba/ });
+  // Until the car moves, each one is for its own usual miles, as its page is.
+  await expect(ceiba).toHaveAccessibleName(
+    /^Cordillera Ceiba 2022 \$28,000 ?, 40,000 millas, 39 anuncios$/,
+  );
+  await ceiba.click();
+  await expect(page).toHaveURL(/cordillera-ceiba$/);
+  await expect(painted(page)).toHaveText("$28,000");
+  await page.goto(COQUI[0]);
+  await miles(page).fill("50000");
+  await miles(page).fill("60000");
+  await miles(page).fill("50000");
   await expect(ceiba).toHaveAccessibleName(/^Cordillera Ceiba 2022 \$27,100 ?, 39 anuncios$/);
   await miles(page).fill("70000");
   await expect(ceiba).not.toContainText("$27,100");

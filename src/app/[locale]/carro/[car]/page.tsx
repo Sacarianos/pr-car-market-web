@@ -35,8 +35,7 @@ const everyMiles = Array.from(
   (_, at) => MILES.fewest + at * MILES.step,
 );
 
-/** Every page starts with these miles, and with the year that is compared with the US. */
-const START = everyMiles.indexOf(50_000);
+/** Every page starts with the year that is compared with the US. */
 const startOf = (name: string) => {
   const compared = comparisons.find((other) => nameOf(other) === name)?.example.year;
   const place = pricesByModel[slugOf(name)].findIndex(({ year }) => year === compared);
@@ -59,6 +58,18 @@ function closestTo(years: YearPrices[], picked: Pick): Pick | undefined {
   const farOf = ({ year, at }: Pick) =>
     1000 * Math.abs(years[year].year - years[picked.year].year) + Math.abs(at - picked.at);
   return all.sort((a, b) => farOf(a) - farOf(b))[0];
+}
+
+/** The place of the miles that cars of that year usually have: the closest ones with a price. */
+function usualOf(years: YearPrices[], year: number): number {
+  const { prices } = years[year];
+  if (prices) {
+    const at = Math.round((prices.usual - MILES.fewest) / MILES.step);
+    return closestTo([years[year]], { year: 0, at })?.at ?? 0;
+  }
+  // Without a price, those of the closest year that has one.
+  const other = closestTo(years, { year, at: 0 });
+  return other ? usualOf(years, other.year) : 0;
 }
 
 function TheValue({ make, model, body }: Model) {
@@ -121,6 +132,7 @@ function TheValue({ make, model, body }: Model) {
       ads,
       found,
       band: t("band", { ads: number(similar) }),
+      usual: usualOf(years, index),
       byMiles: t("byMiles", { model: name, year: String(year) }),
       worth: prices
         ? t("worth", {
@@ -142,11 +154,23 @@ function TheValue({ make, model, body }: Model) {
     .sort((a, b) => Number(b.body === body) - Number(a.body === body))
     .map((other) => {
       const slug = slugOf(nameOf(other));
-      const year = pricesByModel[slug][startOf(nameOf(other))];
+      const [all, start] = [pricesByModel[slug], startOf(nameOf(other))];
+      const year = all[start];
+      const at = usualOf(all, start);
+      const usual = priceAt(year, at);
       return {
         slug,
         body: other.body,
         name: t("car", { model: nameOf(other), year: String(year.year) }),
+        usual: {
+          price: usual ? dollars(usual.middle) : t("noPrice"),
+          from: usual
+            ? t("usual", {
+                miles: number(everyMiles[at]),
+                ads: t("ads", { ads: year.similar }),
+              })
+            : whyNot(year, at).short,
+        },
         prices: everyMiles.map((_, at) => {
           const price = priceAt(year, at);
           return price
@@ -162,7 +186,7 @@ function TheValue({ make, model, body }: Model) {
       title={t("title", { body, make, model })}
       miles={[firstMiles, ...otherMiles]}
       years={[write(first, 0), ...others.map((year, index) => write(year, index + 1))]}
-      start={{ year: startYear, at: START }}
+      start={{ year: startYear, at: usualOf(years, startYear) }}
       texts={{
         year: t("year"),
         miles: t("miles"),
@@ -178,7 +202,12 @@ function TheValue({ make, model, body }: Model) {
         similar: t("similar", { date: day(updated.here, "long") }),
         otherYear: t("otherYear", { body, year: String(years[startYear].year) }),
       }}
-      others={{ title: t("others"), search: next("again"), cars }}
+      others={{
+        title: t("others"),
+        usual: t("othersUsual", { date }),
+        search: next("again"),
+        cars,
+      }}
     >
       {comparison && <VersusUs {...comparison} />}
     </CarValue>

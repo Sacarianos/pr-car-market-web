@@ -135,10 +135,11 @@ test("the prices by year and miles agree with the rest, and none comes from too 
       );
       expect(Boolean(prices), which).toBe(similar >= 8);
       if (!prices) continue;
-      const { fewest, most, from, low, middle, high, drop } = prices;
+      const { fewest, most, usual, from, low, middle, high, drop } = prices;
       const last = from + (middle.length - 1) * MILES.step;
       expect(from - fewest, `${which}: starts at the first miles it can`).toBeLessThan(MILES.step);
       expect(from, which).toBeGreaterThanOrEqual(fewest);
+      expect(usual > fewest && usual < most, `${which}: the usual miles`).toBe(true);
       expect(last, which).toBe(Math.min(Math.floor(most / MILES.step) * MILES.step, MILES.most));
       expect([low.length, high.length], which).toEqual([middle.length, middle.length]);
       expect(drop, which).toBe(middle[0] - middle[middle.length - 1]);

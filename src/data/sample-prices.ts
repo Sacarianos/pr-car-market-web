@@ -14,6 +14,8 @@ export type YearPrices = {
     /** The similar ads have from "fewest" to "most" miles. Outside of them there is no price. */
     fewest: number;
     most: number;
+    /** The middle one of the ads: half have more. The page starts here. */
+    usual: number;
     /** The miles of the first price. Each next one has `STEP` more. */
     from: number;
     /** The middle price, and the middle half of the ads: from "low" to "high". */
@@ -37,6 +39,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 4200,
         most: 88_000,
+        usual: 33_000,
         from: 10_000,
         middle: [27700, 26800, 25900, 25100, 24200, 23500, 22700, 22000],
         low: [25800, 25100, 24200, 23400, 22600, 22000, 21200, 20500],
@@ -50,6 +53,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 6290,
         most: 117_500,
+        usual: 43_000,
         from: 10_000,
         middle: [25800, 24900, 24100, 23300, 22500, 21800, 21000, 20300, 19700, 19000, 18400],
         low: [24100, 23200, 22600, 21800, 21000, 20300, 19700, 19000, 18300, 17700, 17200],
@@ -63,6 +67,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 8980,
         most: 145_100,
+        usual: 51_000,
         from: 10_000,
         middle: [
           24000, 23200, 22400, 21600, 20900, 20100, 19500, 18800, 18100, 17500, 16900, 16300, 15800,
@@ -85,6 +90,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 14_370,
         most: 157_700,
+        usual: 57_000,
         from: 20_000,
         middle: [
           21300, 20600, 19900, 19300, 18700, 18100, 17500, 16900, 16400, 15800, 15300, 14800, 14300,
@@ -107,6 +113,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 20_760,
         most: 166_300,
+        usual: 66_000,
         from: 30_000,
         middle: [
           19100, 18500, 17900, 17300, 16700, 16200, 15600, 15100, 14600, 14100, 13600, 13200, 12700,
@@ -128,6 +135,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 4710,
         most: 90_100,
+        usual: 34_000,
         from: 10_000,
         middle: [31500, 30600, 29700, 28800, 27900, 27100, 26300, 25500, 24800],
         low: [29200, 28500, 27600, 26700, 25900, 25300, 24500, 23700, 22900],
@@ -141,6 +149,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5100,
         most: 114_600,
+        usual: 44_000,
         from: 10_000,
         middle: [30000, 29100, 28200, 27300, 26500, 25700, 24900, 24100, 23400, 22700, 22000],
         low: [27900, 26900, 26300, 25400, 24600, 23800, 23200, 22500, 21700, 21000, 20500],
@@ -154,6 +163,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 9490,
         most: 142_200,
+        usual: 49_000,
         from: 10_000,
         middle: [
           28000, 27100, 26300, 25400, 24600, 23900, 23100, 22400, 21700, 21000, 20300, 19700, 19100,
@@ -176,6 +186,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 14_880,
         most: 154_800,
+        usual: 58_000,
         from: 20_000,
         middle: [
           25500, 24800, 24000, 23300, 22600, 22000, 21300, 20700, 20100, 19500, 18900, 18300, 17800,
@@ -198,6 +209,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 19_570,
         most: 163_400,
+        usual: 68_000,
         from: 20_000,
         middle: [
           23800, 23100, 22400, 21700, 21100, 20400, 19800, 19200, 18600, 18000, 17500, 17000, 16400,
@@ -222,6 +234,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5220,
         most: 92_100,
+        usual: 32_000,
         from: 10_000,
         middle: [37600, 36500, 35500, 34500, 33600, 32600, 31700, 30800, 30000],
         low: [34600, 33900, 32900, 31900, 30900, 30300, 29400, 28500, 27600],
@@ -235,6 +248,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5610,
         most: 116_700,
+        usual: 42_000,
         from: 10_000,
         middle: [36000, 35000, 34000, 33000, 32100, 31200, 30300, 29400, 28600, 27800, 27000],
         low: [33300, 32300, 31600, 30600, 29700, 28700, 28100, 27200, 26400, 25600, 25000],
@@ -248,6 +262,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 8300,
         most: 144_300,
+        usual: 52_000,
         from: 10_000,
         middle: [
           33100, 32100, 31200, 30300, 29400, 28500, 27700, 26900, 26100, 25300, 24600, 23800, 23100,
@@ -270,6 +285,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 15_390,
         most: 156_900,
+        usual: 61_000,
         from: 20_000,
         middle: [
           30100, 29200, 28400, 27600, 26900, 26100, 25400, 24700, 24000, 23300, 22700, 22100, 21500,
@@ -292,6 +308,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 20_080,
         most: 165_500,
+        usual: 69_000,
         from: 30_000,
         middle: [
           27700, 26900, 26100, 25400, 24700, 24000, 23300, 22600, 22000, 21300, 20700, 20100, 19500,
@@ -313,6 +330,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5730,
         most: 89_200,
+        usual: 33_000,
         from: 10_000,
         middle: [24200, 23300, 22500, 21700, 20900, 20200, 19500, 18800],
         low: [22400, 21700, 20900, 20100, 19400, 18800, 18100, 17400],
@@ -326,6 +344,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 6120,
         most: 113_800,
+        usual: 43_000,
         from: 10_000,
         middle: [23000, 22100, 21300, 20600, 19800, 19100, 18400, 17700, 17100, 16500, 15900],
         low: [21300, 20500, 19900, 19100, 18400, 17700, 17100, 16500, 15800, 15200, 14800],
@@ -339,6 +358,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 8810,
         most: 141_400,
+        usual: 51_000,
         from: 10_000,
         middle: [
           21300, 20500, 19700, 19000, 18300, 17600, 17000, 16300, 15700, 15100, 14600, 14000, 13500,
@@ -361,6 +381,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 14_200,
         most: 154_000,
+        usual: 57_000,
         from: 20_000,
         middle: [
           19400, 18700, 18100, 17400, 16800, 16200, 15700, 15100, 14600, 14100, 13600, 13100, 12600,
@@ -383,6 +404,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 20_590,
         most: 167_500,
+        usual: 66_000,
         from: 30_000,
         middle: [
           17300, 16700, 16100, 15500, 14900, 14400, 13900, 13400, 12900, 12400, 12000, 11500, 11100,
@@ -404,6 +426,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5440,
         most: 98_200,
+        usual: 44_000,
         from: 10_000,
         middle: [30200, 29300, 28400, 27500, 26700, 25900, 25100, 24300, 23600],
         low: [27800, 27100, 26200, 25300, 24500, 23900, 23100, 22400, 21700],
@@ -417,6 +440,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 9830,
         most: 143_900,
+        usual: 49_000,
         from: 10_000,
         middle: [
           28800, 27900, 27000, 26100, 25300, 24500, 23700, 23000, 22300, 21600, 20900, 20200, 19600,
@@ -439,6 +463,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 15_220,
         most: 156_500,
+        usual: 58_000,
         from: 20_000,
         middle: [
           25500, 24700, 23900, 23100, 22400, 21600, 20900, 20300, 19600, 19000, 18300, 17800, 17200,
@@ -461,6 +486,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 19_910,
         most: 165_100,
+        usual: 68_000,
         from: 20_000,
         middle: [
           24100, 23400, 22600, 22000, 21300, 20600, 20000, 19400, 18800, 18200, 17700, 17100, 16600,
@@ -485,6 +511,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5050,
         most: 74_300,
+        usual: 34_000,
         from: 10_000,
         middle: [17600, 17000, 16400, 15700, 15200, 14600, 14100],
         low: [16400, 15900, 15300, 14700, 14100, 13600, 13100],
@@ -498,6 +525,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 5440,
         most: 113_000,
+        usual: 42_000,
         from: 10_000,
         middle: [16500, 15900, 15200, 14700, 14100, 13600, 13000, 12500, 12100, 11600, 11200],
         low: [15300, 14700, 14300, 13700, 13100, 12600, 12200, 11700, 11200, 10800, 10400],
@@ -511,6 +539,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 9830,
         most: 145_500,
+        usual: 52_000,
         from: 10_000,
         middle: [
           15100, 14500, 13900, 13400, 12900, 12300, 11900, 11400, 10900, 10500, 10100, 9700, 9300,
@@ -533,6 +562,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 15_220,
         most: 158_100,
+        usual: 61_000,
         from: 20_000,
         middle: [
           13400, 12900, 12400, 11900, 11500, 11100, 10700, 10300, 9900, 9500, 9200, 8800, 8500,
@@ -556,6 +586,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 6460,
         most: 97_400,
+        usual: 43_000,
         from: 10_000,
         middle: [21500, 20900, 20200, 19600, 19000, 18400, 17800, 17200, 16700],
         low: [19900, 19400, 18700, 18100, 17500, 17100, 16500, 15900, 15400],
@@ -569,6 +600,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 9150,
         most: 143_100,
+        usual: 51_000,
         from: 10_000,
         middle: [
           20600, 20000, 19300, 18700, 18100, 17500, 16900, 16400, 15900, 15300, 14800, 14400, 13900,
@@ -591,6 +623,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 14_540,
         most: 155_600,
+        usual: 57_000,
         from: 20_000,
         middle: [
           18900, 18300, 17600, 17000, 16500, 15900, 15400, 14900, 14400, 13900, 13400, 13000, 12600,
@@ -613,6 +646,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 20_930,
         most: 138_200,
+        usual: 69_000,
         from: 30_000,
         middle: [17200, 16700, 16100, 15600, 15100, 14700, 14200, 13700, 13300, 12900, 12500],
         low: [16000, 15400, 14900, 14400, 14100, 13600, 13100, 12700, 12400, 11900, 11500],
@@ -628,6 +662,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 4370,
         most: 78_400,
+        usual: 32_000,
         from: 10_000,
         middle: [33100, 32100, 31200, 30300, 29400, 28600, 27800],
         low: [30300, 29600, 28700, 27900, 27000, 26400, 25600],
@@ -641,6 +676,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 6460,
         most: 99_000,
+        usual: 44_000,
         from: 10_000,
         middle: [30600, 29700, 28800, 28000, 27100, 26300, 25600, 24800, 24100],
         low: [28100, 27200, 26600, 25800, 24900, 24200, 23600, 22800, 22100],
@@ -654,6 +690,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 9150,
         most: 122_100,
+        usual: 49_000,
         from: 10_000,
         middle: [
           28200, 27400, 26500, 25700, 24900, 24200, 23400, 22700, 22000, 21400, 20700, 20100,
@@ -669,6 +706,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 14_540,
         most: 132_600,
+        usual: 58_000,
         from: 20_000,
         middle: [
           26300, 25600, 24800, 24100, 23400, 22800, 22100, 21500, 20800, 20300, 19700, 19100,
@@ -684,6 +722,7 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
       prices: {
         fewest: 20_930,
         most: 139_800,
+        usual: 66_000,
         from: 30_000,
         middle: [23600, 22900, 22200, 21600, 20900, 20300, 19700, 19100, 18600, 18000, 17500],
         low: [21600, 21100, 20500, 19800, 19200, 18700, 18100, 17600, 17000, 16600, 16100],
