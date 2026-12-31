@@ -2,8 +2,7 @@
   "Site": {
     "name": "Puerto Rico Car Market",
     "description": "Used car prices in Puerto Rico, taken from thousands of ads.",
-    "otherLanguage": "Español",
-    "skip": "Skip to content"
+    "otherLanguage": "Español"
   },
   "Home": {
     "title": "What is it really worth?",
