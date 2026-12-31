@@ -43,6 +43,7 @@ The owner wants it to look amazing, so design gets the most effort.
 
 ## How the numbers work
 
+- **The ads come from ClasificadosOnline.** Every page with real numbers from our ads says so.
 - The laptop collects ads twice a week, does all the math, and uploads only finished numbers. The
   website never collects and never calculates a market number.
 - **Fair price:** the middle half of similar ads, adjusted for year and miles. Fewer than 8 similar
