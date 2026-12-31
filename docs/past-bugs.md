@@ -51,3 +51,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   In a grid, a column of `1fr` grows with its content: write `minmax(0, 1fr)`. (#23)
 - With letters at twice the size, as a phone can write them, words ran past the screen. Check that
   size too, and let side-by-side parts wrap. (#23)
+- A town picked before the page's code arrived kept its name, with the number of another town. Every
+  list needs its own test of a choice made before the code arrives. (#23)

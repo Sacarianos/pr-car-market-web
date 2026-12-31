@@ -16,8 +16,19 @@ export function LookUp({
   children: ReactNode;
 }) {
   const { show } = useShownCar();
+  const place = `#model-${useLocale()}`;
   return (
-    <a href={`#model-${useLocale()}`} className={className} onClick={() => show(car, "search")}>
+    <a
+      // Also for a new tab, and for a visitor who comes before this code does.
+      href={`?carro=${car}${place}`}
+      className={className}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        show(car, "search");
+        window.location.hash = place;
+      }}
+    >
       {children}
     </a>
   );

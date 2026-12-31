@@ -1,6 +1,7 @@
 "use client";
 
-import { type ReactNode, useEffect, useState } from "react";
+import { useLocale } from "next-intl";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { remember, remembered } from "@/lib/address";
 import { slugOf } from "@/lib/slug";
 import { Field } from "./field";
@@ -39,15 +40,26 @@ export function TownPicker({
   /** The other town in the headline. It keeps its name on the map, under the island. */
   second: number;
 }) {
+  const locale = useLocale();
   const [picked, setPicked] = useState(start);
   const pick = (town: number) => {
     setPicked(town);
     remember("pueblo", slugOf(towns[town].name));
   };
+  const list = useRef<HTMLSelectElement>(null);
+  const arrived = useRef(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useEffect(() => {
-    const asked = towns.findIndex(({ name }) => slugOf(name) === remembered("pueblo"));
-    if (asked >= 0) setPicked(asked);
-  }, [towns]);
+    // The list can be used before this code arrives. Then show the town that is already picked. If
+    // nobody touched it, show the one in the address.
+    const now = list.current?.selectedIndex ?? start;
+    if (now !== start && !arrived.current) pick(now);
+    else {
+      const asked = towns.findIndex(({ name }) => slugOf(name) === remembered("pueblo"));
+      if (asked >= 0) setPicked(asked);
+    }
+    arrived.current = true;
+  }, []);
   const [pointed, point] = useState<number>();
   const shown = pointed ?? picked;
   const { name, ads, ...at } = towns[shown];
@@ -98,8 +110,8 @@ export function TownPicker({
             )}
             {/* A dark line with a pale one inside shows on any shade. */}
             <g className="pointer-events-none fill-none">
-              <use href={`#town-${shown}`} className="stroke-ink" strokeWidth="7" />
-              <use href={`#town-${shown}`} className="stroke-paper" strokeWidth="2.5" />
+              <use href={`#town-${locale}-${shown}`} className="stroke-ink" strokeWidth="7" />
+              <use href={`#town-${locale}-${shown}`} className="stroke-paper" strokeWidth="2.5" />
               <path d={pin} className="stroke-paper" strokeWidth="6" />
               <path d={pin} className="stroke-ink" strokeWidth="3" />
             </g>
@@ -135,6 +147,7 @@ export function TownPicker({
         <p className="font-bold">{label}</p>
         <div className="figure mt-2 text-[min(2.5rem,10vw)] leading-none">
           <Field
+            list={list}
             label={label}
             shown={towns[picked].name}
             options={towns.map((town) => town.name)}

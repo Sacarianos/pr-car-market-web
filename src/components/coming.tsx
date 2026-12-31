@@ -315,7 +315,8 @@ export function Coming() {
                 const range = price
                   ? search("range", { low: dollars(price.low), high: dollars(price.high) })
                   : t("noPrice");
-                const text = t("sent", { model, year: String(year), price: range, ads });
+                const date = day(updated.here, "medium");
+                const text = t("sent", { model, year: String(year), price: range, ads, date });
                 return [`${slugOf(model)}-${year}`, `${text} ${sample("notice")}`];
               }),
             ),

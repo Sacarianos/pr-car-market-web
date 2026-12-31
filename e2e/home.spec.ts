@@ -174,10 +174,13 @@ test("a search made before the page finishes loading is the one it shows", async
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.getByLabel("Modelo").selectOption("Pitirre");
   await page.getByLabel("Año").selectOption("2020");
+  await page.getByLabel("Busca tu pueblo").selectOption("Ponce");
   release();
   await expect(page.getByTestId("answer")).toContainText("$16,900");
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Pitirre");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
+  await expect(page.getByTestId("town-ads")).toHaveText("690 anuncios");
+  await expect(page).toHaveURL(/pueblo=ponce/);
 });
 
 // The narrowest phone, a common one, a tablet, the smallest computer, and a big one.
@@ -387,7 +390,15 @@ test("every line of cars starts at the same place, with a whole car", async ({ p
 
 test("a most listed car leads to its price", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /^Yagrumo/ }).click();
+  const yagrumo = page.getByRole("link", { name: /^Yagrumo/ });
+  // In a new tab, the car opens there and this page stays as it was.
+  const [tab] = await Promise.all([
+    page.context().waitForEvent("page"),
+    yagrumo.click({ modifiers: ["ControlOrMeta"] }),
+  ]);
+  await expect(tab.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
+  await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Coquí");
+  await yagrumo.click();
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Yagrumo");
   await expect(page.getByLabel("Modelo")).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
@@ -441,7 +452,7 @@ test("a phone can send the picked car with its own menu", async ({ page, isMobil
   await page.getByRole("button", { name: "Comparte este carro" }).click();
   await expect(page).toHaveTitle(
     isMobile
-      ? /^Ceiba 2021: \$22,700 a \$26,400, 19 anuncios\. Muestra.* http.*\/\?carro=ceiba-2021$/
+      ? /^Ceiba 2021: \$22,700 a \$26,400, 19 anuncios, al 28\sdic\s2026\. Muestra.* http.*\/\?carro=ceiba-2021$/
       : /^copied http.*\/\?carro=ceiba-2021$/,
   );
 });
@@ -450,6 +461,28 @@ test("the first screen of a phone shows the way to the rest", async ({ page }) =
   await page.setViewportSize({ width: 412, height: 839 });
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Más anunciados" })).toBeInViewport({ ratio: 1 });
+});
+
+test("a phone that can't open its menu copies the link", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    navigator.share = () => Promise.reject(new DOMException("no", "NotAllowedError"));
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Comparte este carro" }).click();
+  await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
+});
+
+test("no two places have the same id, also after a language change", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en");
+  await expect(page.getByLabel("Year")).toBeVisible();
+  const twice = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll("[id]")].map(({ id }) => id);
+    return ids.filter((id, at) => ids.indexOf(id) !== at);
+  });
+  expect(twice).toEqual([]);
 });
 
 test("the road leads to every part of the page", async ({ page }) => {

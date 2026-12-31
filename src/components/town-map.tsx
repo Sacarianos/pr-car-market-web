@@ -20,6 +20,8 @@ const MAP = { left: 4, top: -12, width: 958, height: 322 };
 /** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
 export function TownMap() {
   const t = useTranslations("Towns");
+  // Next.js keeps the page in the other language alive, so each drawing carries the language.
+  const locale = useLocale();
   const { number, day } = useFormats();
   const byName = [...towns].sort((a, b) => a.name.localeCompare(b.name, "es"));
   const top = [...towns].sort((a, b) => adsByTown[b.name] - adsByTown[a.name]).slice(0, 6);
@@ -27,7 +29,7 @@ export function TownMap() {
   const ads = (name: string) => t("ads", { count: adsByTown[name], ads: number(adsByTown[name]) });
   return (
     <section className="gutter py-14 lg:py-24">
-      <h2 id={`towns-${useLocale()}`} className="title max-w-[18em]">
+      <h2 id={`towns-${locale}`} className="title max-w-[18em]">
         {t("title", { first, second, share: mostAds.share })}
       </h2>
       <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
@@ -55,9 +57,13 @@ export function TownMap() {
           >
             {/* The outline of the picked town is a copy of its shape, so the shape has no color. */}
             <defs>
-              <path id={`town-${index}`} d={d} />
+              <path id={`town-${locale}-${index}`} d={d} />
             </defs>
-            <use href={`#town-${index}`} data-town={index} fill={shadeOf(adsByTown[name])} />
+            <use
+              href={`#town-${locale}-${index}`}
+              data-town={index}
+              fill={shadeOf(adsByTown[name])}
+            />
           </g>
         ))}
         scale={

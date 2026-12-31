@@ -32,9 +32,12 @@ export function SendCar({
   const send = async () => {
     const url = addressOf(car);
     if (text && navigator.share && window.matchMedia("(pointer: coarse)").matches) {
-      // Closing the menu without sending is fine too.
-      await navigator.share({ text, url }).catch(() => {});
-      return;
+      const sent = await navigator.share({ text, url }).then(
+        () => true,
+        // Closing the menu without sending is fine. If it can't open, copy the link.
+        (reason) => reason instanceof DOMException && reason.name === "AbortError",
+      );
+      if (sent) return;
     }
     // Some browsers don't let a page copy. Then the visitor gets the address to copy it.
     const copied = await Promise.resolve()

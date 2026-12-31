@@ -120,7 +120,7 @@
     "example": "Example: {car}",
     "again": "Look up another car",
     "send": "Share this car",
-    "sent": "{year} {model}: {price}, {ads, plural, one {# ad} other {# ads}}."
+    "sent": "{year} {model}: {price}, {ads, plural, one {# ad} other {# ads}}, as of {date}."
   },
   "Missing": {
     "title": "This page doesn't exist",

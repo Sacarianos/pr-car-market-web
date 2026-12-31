@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import { type Body, shapes } from "./stretch-car";
 
 /** The small car every other chart is made of. "width" is the car and the room after it. */
@@ -8,6 +9,7 @@ const FRAMES = { car: "1 -24 400 156", suv: "20 -24 380 156" };
 
 /** Goes on the page once. Every small car is a copy of one of these two drawings. */
 export function MiniCarDrawings() {
+  const locale = useLocale();
   return (
     <svg className="absolute size-0" aria-hidden="true">
       {(Object.keys(shapes) as Body[]).map((body) => {
@@ -15,7 +17,7 @@ export function MiniCarDrawings() {
         return (
           <symbol
             key={body}
-            id={`mini-${body}`}
+            id={`mini-${locale}-${body}`}
             viewBox={FRAMES[body]}
             preserveAspectRatio="xMinYMax"
           >
@@ -37,5 +39,13 @@ export function MiniCarDrawings() {
 }
 
 export function MiniCar({ body, x, y }: { body: Body; x: number; y: number }) {
-  return <use href={`#mini-${body}`} x={x} y={y} width={MINI.car} height={MINI.height - 1} />;
+  return (
+    <use
+      href={`#mini-${useLocale()}-${body}`}
+      x={x}
+      y={y}
+      width={MINI.car}
+      height={MINI.height - 1}
+    />
+  );
 }
