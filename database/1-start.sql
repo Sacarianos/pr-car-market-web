@@ -2,11 +2,11 @@
 -- https://github.com/Sacarianos/pr-car-market/blob/main/docs/public-data.md
 -- `tests/database.test.ts` has the line of each column, and fails for a column without one.
 
--- Names only. A phone or an email can't get in, even by mistake.
+-- Names only. No name of a car or a town has 7 digits, so a phone can't get in, however it is written.
 create domain name_text as text check (
-  length(value) between 1 and 80
+  length(value) between 1 and 60
   and value !~ '@'
-  and value !~ '\d{3}\D{0,3}\d{3}\D{0,2}\d{4}'
+  and length(regexp_replace(value, '\D', '', 'g')) < 7
 );
 create domain ads_count as integer check (value >= 0);
 create domain dollars as integer check (value > 0);
@@ -31,7 +31,10 @@ create table towns (
 );
 
 create table models (
-  slug text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$' and slug !~ '\d{7}'),
+  slug text primary key check (
+    slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+    and length(regexp_replace(slug, '\D', '', 'g')) < 7
+  ),
   make name_text not null,
   model name_text not null,
   body text not null check (body in ('car', 'suv', 'pickup', 'van')),
@@ -48,7 +51,9 @@ create table model_years (
   high dollars,
   lot_under dollars,
   lot_over dollars,
-  lot integer[] check (array_length(lot, 1) = 12 and 0 <= all (lot)),
+  lot integer[] check (
+    cardinality(lot) = 12 and 0 <= all (lot) and array_position(lot, null) is null
+  ),
   dealer_ads ads_count not null,
   dealer_price dollars check (dealer_price is null or dealer_ads >= 8),
   owner_ads ads_count not null,
@@ -84,31 +89,35 @@ create table model_prices (
   check (low <= middle and middle <= high)
 );
 
--- A model has a gap, or the reason why it has none.
+-- A model has a gap, or the reason why it has none. "here_ads" are the dealers' ads that could be
+-- compared. The website writes the reason in both languages.
 create table versus_us (
   slug text primary key references models on delete cascade,
   gap smallint,
-  versions text[] check (
-    array_to_string(versions, ', ', '') <> ''
-    and array_to_string(versions, ', ', '') !~ '@|\d{3}\D{0,3}\d{3}\D{0,2}\d{4}'
+  here_ads ads_count not null,
+  us_ads ads_count,
+  versions name_text[] check (
+    cardinality(versions) > 0 and array_position(versions, null) is null
   ),
+  no_gap_reason text check (no_gap_reason in ('few_matches', 'versions_unknown')),
   example_year smallint,
   example_version name_text,
   example_miles integer check (example_miles >= 0),
   example_here dollars,
   example_us dollars,
   example_apart integer generated always as (abs(example_here - example_us)) stored,
-  example_here_ads ads_count,
-  example_us_ads ads_count check (example_us_ads > 0),
-  no_gap_reason name_text,
+  example_here_ads ads_count check (example_here_ads >= 8),
+  example_us_ads ads_count check (example_us_ads >= 8),
   check (num_nonnulls(gap, no_gap_reason) = 1),
+  check (num_nonnulls(us_ads, versions) = case when gap is null then 0 else 2 end),
+  check (gap is null or (here_ads >= 8 and us_ads >= 8)),
+  -- Some models have enough ads for a gap, but no year and version with enough for an example.
   check (
     num_nonnulls(
-      versions, example_year, example_version, example_miles, example_here, example_us,
-      example_here_ads, example_us_ads
-    ) = case when gap is null then 0 else 8 end
-  ),
-  check (example_here_ads >= 8)
+      example_year, example_version, example_miles, example_here, example_us, example_here_ads,
+      example_us_ads
+    ) in (0, case when gap is null then 0 else 7 end)
+  )
 );
 
 -- What the same car asks in each region, after each update.
@@ -143,15 +152,18 @@ create table month_results (
   check (margin_low <= change and change <= margin_high)
 );
 
+-- Recalls and stars come from NHTSA, and gas from the EPA. Each with its date.
 create table safety (
   slug text references models on delete cascade,
   year smallint,
   recalls smallint check (recalls >= 0),
   stars smallint check (stars between 1 and 5),
+  nhtsa_on date,
   miles_per_gallon smallint check (miles_per_gallon > 0),
-  source name_text not null,
-  source_on date not null,
-  primary key (slug, year)
+  epa_on date,
+  primary key (slug, year),
+  check (num_nonnulls(recalls, stars) = 0 or nhtsa_on is not null),
+  check (miles_per_gallon is null or epa_on is not null)
 );
 
 -- One ad each. The website can't read this one until the owner says yes to the Deals page.
@@ -174,7 +186,9 @@ create table deals (
 -- when the database is set up, never here. A new table is closed to both until it is added here.
 create role website nologin;
 create role uploader nologin;
+alter role website set default_transaction_read_only = on;
 revoke all on schema public from public;
+do $$ begin execute format('revoke temporary on database %I from public', current_database()); end $$;
 grant usage on schema public to website, uploader;
 grant select on
   market, regions, towns, models, model_years, model_prices, versus_us, region_results,

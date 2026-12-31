@@ -38,7 +38,10 @@ const LINES: Record<string, Record<string, number>> = {
   versus_us: {
     slug: 4,
     gap: 15,
+    here_ads: 18,
+    us_ads: 18,
     versions: 19,
+    no_gap_reason: 20,
     example_year: 16,
     example_version: 16,
     example_miles: 16,
@@ -47,7 +50,6 @@ const LINES: Record<string, Record<string, number>> = {
     example_apart: 17,
     example_here_ads: 18,
     example_us_ads: 18,
-    no_gap_reason: 20,
   },
   region_results: {
     region: 22,
@@ -74,9 +76,9 @@ const LINES: Record<string, Record<string, number>> = {
     year: 24,
     recalls: 24,
     stars: 24,
+    nhtsa_on: 24,
     miles_per_gallon: 24,
-    source: 24,
-    source_on: 24,
+    epa_on: 24,
   },
   deals: {
     link: 29,
@@ -176,7 +178,9 @@ beforeAll(async () => {
     await add("versus_us", {
       slug: slugOf(nameOf(one)),
       gap: one.gap,
-      versions: [one.example.version],
+      here_ads: one.ads.here,
+      us_ads: one.ads.us,
+      versions: "{SE,LE}",
       example_year: one.example.year,
       example_version: one.example.version,
       example_miles: one.example.miles,
@@ -232,6 +236,9 @@ test("the website can't change anything", async () => {
       );
   }
   await expect(as("website", "create table mine (a int)")).rejects.toThrow("permission denied");
+  await expect(as("website", "create temporary table mine (a int)")).rejects.toThrow(
+    "permission denied",
+  );
 });
 
 test("the laptop replaces every number, and can't change the tables", async () => {
@@ -272,25 +279,74 @@ test("a price from fewer than 8 ads can't get in", async () => {
 test("half of a price can't get in", async () => {
   const year = { slug: "yunque-coqui", year: 1999, dealer_ads: 9, owner_ads: 0, similar_ads: 9 };
   await expect(add("model_years", { ...year, ads: 9, low: 9 })).rejects.toThrow("violates check");
+  const lot = `{1${",null".repeat(10)},5}`;
+  await expect(
+    db.query(`update model_years set lot = $1 where slug = 'yunque-coqui' and year = 2021`, [lot]),
+  ).rejects.toThrow("violates check");
   await expect(
     add("month_results", { month: "2027-04-01", ads: 90, middle: 9, change: 1 }),
   ).rejects.toThrow("violates check");
-  await db.exec("delete from versus_us where slug = 'yunque-reinita'");
-  const model = { slug: "yunque-reinita" };
-  await expect(add("versus_us", model)).rejects.toThrow("violates check");
-  await expect(add("versus_us", { ...model, gap: 3 })).rejects.toThrow("violates check");
-  await add("versus_us", { ...model, no_gap_reason: "Only 5 ads with a clear version" });
+  await expect(
+    add("safety", { slug: "yunque-coqui", year: 2021, recalls: 2 }),
+    "without its date",
+  ).rejects.toThrow("violates check");
 });
 
-test("a phone or an email can't get in", async () => {
-  for (const name of ["Coquí 787-555-0100", "(787) 555 0100", "7875550100", "a@example.com"]) {
-    await expect(add("regions", { region: name }), name).rejects.toThrow("violates check");
-    await expect(
-      add("models", { slug: "x", make: "Yunque", model: name, body: "car", ads: 1 }),
-      name,
-    ).rejects.toThrow("violates check");
+test("a model has a gap with enough ads on both sides, or the reason why not", async () => {
+  await db.exec("delete from versus_us where slug = 'yunque-reinita'");
+  const model = { slug: "yunque-reinita", here_ads: 40 };
+  const gap = { ...model, gap: 3, us_ads: 90, versions: "{SE}" };
+  const example = {
+    example_year: 2021,
+    example_version: "SE",
+    example_miles: 40_000,
+    example_here: 2,
+    example_us: 1,
+    example_here_ads: 9,
+    example_us_ads: 9,
+  };
+  for (const [why, wrong] of Object.entries({
+    "no gap and no reason": model,
+    "a gap without its versions": { ...model, gap: 3 },
+    "few ads here": { ...gap, here_ads: 7 },
+    "few ads there": { ...gap, us_ads: 7 },
+    "few ads there in the example": { ...gap, ...example, example_us_ads: 7 },
+    "half of an example": { ...gap, example_year: 2021 },
+    "a reason in words": { ...model, no_gap_reason: "Juan Auto Sales" },
+    "a long text as a version": { ...gap, versions: `{${"a".repeat(61)}}` },
+    "no version at all": { ...gap, versions: "{}" },
+  }))
+    await expect(add("versus_us", wrong), why).rejects.toThrow("violates check");
+  for (const right of [{ ...gap, ...example }, gap, { ...model, no_gap_reason: "few_matches" }]) {
+    await add("versus_us", right);
+    await db.exec("delete from versus_us where slug = 'yunque-reinita'");
   }
-  const link =
-    "https://www.clasificadosonline.com/UDTransDetail.asp?AutoNumAnuncio=2&tel=7875550100";
+});
+
+test("a phone or an email can't get in, and real names can", async () => {
+  const model = { slug: "x", make: "Yunque", model: "Coquí", body: "car", ads: 1 };
+  for (const text of [
+    "Coquí 787-555-0100",
+    "(787) 555 0100",
+    "787 - 555 - 0100",
+    "7 8 7 5 5 5 0 1 0 0",
+    "555-0100",
+    "a@example.com",
+  ]) {
+    await expect(add("regions", { region: text }), text).rejects.toThrow("violates check");
+    await expect(add("models", { ...model, model: text }), text).rejects.toThrow("violates check");
+    const slug = slugOf(text).replace(/^-/, "");
+    if (/\d/.test(slug))
+      await expect(add("models", { ...model, slug }), slug).rejects.toThrow("violates check");
+  }
+  const link = `${DEAL.link}&tel=7875550100`;
   await expect(add("deals", { ...DEAL, link })).rejects.toThrow("violates check");
+  for (const [make, name] of [
+    ["Mercedes-Benz", "C 300"],
+    ["Ram", "1500"],
+    ["Ford", "F-150"],
+    ["Chrysler", "300C"],
+    ["Mazda", "3"],
+  ])
+    await add("models", { ...model, slug: slugOf(`${make} ${name}`), make, model: name });
 });

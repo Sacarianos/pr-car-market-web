@@ -95,7 +95,7 @@ also has the single ads for the Deals page, but the website has no permission to
 owner says yes to that page.
 
 The website can only read, and the laptop can only replace numbers. A change to the tables is a new
-file in `database/`, never an edit to an old one. The database itself refuses a price from fewer than
+file in `database/`, never an edit to an old one that is already online. The database itself refuses a price from fewer than
 8 ads, half of a price, and a name with a phone or an email in it.
 
 ## About page
