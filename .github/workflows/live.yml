@@ -1,0 +1,51 @@
+# Opens the real site the way a visitor would: after every merge, and once a day.
+# GitHub emails the owner when it fails.
+name: Live site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 12 * * *" # 8:23 AM in Puerto Rico
+  workflow_dispatch:
+
+concurrency:
+  group: live
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  statuses: read
+
+env:
+  SITE_URL: https://pr-car-market.vercel.app
+
+jobs:
+  live:
+    name: Live site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Wait until Vercel has put this version online
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 40); do
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" \
+              --jq '.statuses[] | select(.context == "Vercel") | .state')
+            echo "Vercel: ${state:-nothing yet}"
+            case "$state" in
+              success) exit 0 ;;
+              failure | error) echo "::error::Vercel could not put this version online"; exit 1 ;;
+            esac
+            sleep 15
+          done
+          echo "::error::Vercel took more than 10 minutes"
+          exit 1
+      - run: pnpm exec playwright test

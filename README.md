@@ -3,7 +3,7 @@
 **¿Cuánto vale de verdad?** A website that shows what used cars really cost in Puerto Rico, from
 thousands of local ads.
 
-Under construction. The numbers come from
+Live at [pr-car-market.vercel.app](https://pr-car-market.vercel.app). Under construction. The numbers come from
 [pr-car-market](https://github.com/Sacarianos/pr-car-market), which collects the ads twice a week
 and does the math.
 
