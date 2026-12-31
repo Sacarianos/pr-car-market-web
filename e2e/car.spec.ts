@@ -99,6 +99,23 @@ test("the slider works with only a keyboard, and is read out loud", async ({ pag
   await expect(glass(page).locator("[aria-live=polite]")).toContainText("$20,100");
 });
 
+test("a keyboard can be seen on the year and on the miles", async ({ page }) => {
+  await page.goto(COQUI[0]);
+  for (const [control, ringed] of [
+    [year(page), ".year-field"],
+    [miles(page), ".slider-car"],
+  ] as const) {
+    await page.keyboard.press("Tab");
+    await control.focus();
+    const ring = await page
+      .locator(ringed)
+      .evaluate(
+        (one) => `${getComputedStyle(one).outlineStyle} ${getComputedStyle(one).outlineColor}`,
+      );
+    expect(ring, `${ringed} on the dark hood`).toBe("solid rgb(238, 241, 244)");
+  }
+});
+
 test("a tap on the road of prices picks those miles", async ({ page }) => {
   await page.goto(COQUI[0]);
   const road = page.getByTestId("road");
@@ -167,24 +184,36 @@ test("the price can be read while the miles change", async ({ page }) => {
   expect(whole).toEqual(Array(5).fill("none"));
 });
 
-test("a tap on the prices by year picks that year", async ({ page }) => {
+test("a tap on the prices by year picks that year, also on its name", async ({ page }) => {
   await page.goto(COQUI[0]);
-  const road = page.getByTestId("years-road");
-  await road.scrollIntoViewIfNeeded();
-  const box = await road.boundingBox();
-  if (!box) throw new Error("No road");
-  await road.click({ position: { x: box.width * 0.9, y: box.height * 0.6 } });
+  const tap = async (picture: string, words: string) => {
+    const label = page.getByTestId(picture).getByText(words, { exact: true }).last();
+    await label.scrollIntoViewIfNeeded();
+    const box = await label.boundingBox();
+    if (!box) throw new Error(`No ${words}`);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  await tap("by-year", "$24,200");
   await expect(year(page).locator("option:checked")).toHaveText("2023");
   await expect(painted(page)).toHaveText("$24,200");
+  await tap("by-year", "2019");
+  await expect(year(page).locator("option:checked")).toHaveText("2019");
+  await tap("by-miles", "90,000");
+  await expect(miles(page)).toHaveValue("90000");
 });
 
-test("the comparison says so when it is about another year", async ({ page }) => {
+test("the comparison says so when it is about another year or other miles", async ({ page }) => {
   await page.goto(COQUI[0]);
   const section = page.locator("section").filter({ has: page.getByTestId("us-price") });
+  const note = "Esta comparación es del 2021, con 45,000 millas.";
   await expect(section).toContainText("El Yunque Coquí 2021");
-  await expect(section).not.toContainText("todavía");
+  await expect(section).not.toContainText(note);
   await year(page).selectOption("2020");
-  await expect(section).toContainText("Del 2020 todavía no hay comparación. Esta es del 2021.");
+  await expect(section).toContainText(note);
+  await year(page).selectOption("2021");
+  await expect(section).not.toContainText(note);
+  await miles(page).fill("100000");
+  await expect(section).toContainText(note);
 });
 
 test("a year or miles picked before the page finishes loading are the ones it shows", async ({
@@ -275,7 +304,7 @@ test("the chosen miles stay for the other cars", async ({ page }) => {
   await expect(ceiba).not.toContainText("$27,100");
   await expect(ceiba).toContainText("$");
   await miles(page).fill("150000");
-  await expect(ceiba).toContainText("Sin precio");
+  await expect(ceiba, "and why").toContainText(/Sin precio.*hasta [\d,]+ millas/);
   await miles(page).fill("60000");
   const price = (await ceiba.innerText()).match(/\$[\d,]+/)?.[0] ?? "";
   await ceiba.click();

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Columns, placeOf } from "./columns";
 import { MINI, MiniCar } from "./mini-car";
 import type { Body } from "./stretch-car";
 
@@ -61,64 +62,59 @@ export function PriceByYear({
       </ul>
       {/* The list of years does the same for a keyboard and a screen reader. */}
       <div
-        data-testid="years-road"
-        className={`@container relative ${onPick ? "cursor-pointer" : ""}`}
         aria-hidden="true"
-        onClick={({ clientX, currentTarget }) => {
-          const { left, width: wide } = currentTarget.getBoundingClientRect();
-          const place = Math.floor(((clientX - left) / wide) * years.length);
-          onPick?.(Math.min(Math.max(place, 0), years.length - 1));
-        }}
+        className="relative"
+        onClick={(event) => onPick?.(placeOf(event, years.length))}
       >
-        <svg
-          viewBox={`0 0 ${width} ${ground}`}
-          className="block w-full"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          {priced.map(({ year, x, y }) => (
-            <g key={year} className={faded(year)}>
-              <path
-                d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
-                className={year === picked ? "pillar-picked" : "fill-[#7f8ca3]"}
-              />
-              <g
-                transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
-              >
-                <MiniCar body={body} x={0} y={0} />
-              </g>
-            </g>
-          ))}
-          <path d={`M${road}`} fill="none" stroke="currentColor" strokeWidth="8" />
-          <path
-            d={`M${road}`}
-            fill="none"
-            className="stroke-paper"
-            strokeWidth="1.2"
-            strokeDasharray="7 6"
-          />
-        </svg>
-        {spots.map(({ year, price, x, y = ground }) => (
-          <b
-            key={year}
-            // On a narrow phone, five prices only fit with narrow letters.
-            className={`${year === picked ? "yours" : ""} figure year-price max-[25rem]:font-stretch-[62%] absolute -translate-x-1/2 -translate-y-full `}
-            style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
+        {onPick && <Columns places={years.length} />}
+        <div className="@container pointer-events-none relative">
+          <svg
+            viewBox={`0 0 ${width} ${ground}`}
+            className="block w-full"
+            fill="currentColor"
+            aria-hidden="true"
           >
-            {price}
-          </b>
-        ))}
-      </div>
-      <div
-        aria-hidden="true"
-        className="grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center lg:min-h-[4.25rem] text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]"
-      >
-        {spots.map(({ year, ads }) => (
-          <p key={year}>
-            <b className="block text-sm font-bold sm:text-base">{year}</b>
-            <span className="block px-0.5 text-balance">{ads}</span>
-          </p>
-        ))}
+            {priced.map(({ year, x, y }) => (
+              <g key={year} className={faded(year)}>
+                <path
+                  d={`M${x - 7} ${y}h14l-3 9V${ground}h-8V${y + 9}z`}
+                  className={year === picked ? "pillar-picked" : "fill-[#7f8ca3]"}
+                />
+                <g
+                  transform={`translate(${x - (MINI.car * size) / 2} ${y - 4 - 11 * size}) scale(${size})`}
+                >
+                  <MiniCar body={body} x={0} y={0} />
+                </g>
+              </g>
+            ))}
+            <path d={`M${road}`} fill="none" stroke="currentColor" strokeWidth="8" />
+            <path
+              d={`M${road}`}
+              fill="none"
+              className="stroke-paper"
+              strokeWidth="1.2"
+              strokeDasharray="7 6"
+            />
+          </svg>
+          {spots.map(({ year, price, x, y = ground }) => (
+            <b
+              key={year}
+              // On a narrow phone, five prices only fit with narrow letters.
+              className={`${year === picked ? "yours" : ""} figure year-price max-[25rem]:font-stretch-[62%] absolute -translate-x-1/2 -translate-y-full `}
+              style={{ left: `${(x / width) * 100}%`, top: `${((y - 27) / ground) * 100}%` }}
+            >
+              {price}
+            </b>
+          ))}
+        </div>
+        <div className="pointer-events-none relative grid grid-flow-col auto-cols-[minmax(0,1fr)] border-ink border-t-2 pt-1.5 text-center lg:min-h-[4.25rem] text-xs leading-tight font-stretch-[85%] max-[25rem]:font-stretch-[62%] sm:text-sm sm:font-stretch-[100%]">
+          {spots.map(({ year, ads }) => (
+            <p key={year}>
+              <b className="block text-sm font-bold sm:text-base">{year}</b>
+              <span className="block px-0.5 text-balance">{ads}</span>
+            </p>
+          ))}
+        </div>
       </div>
     </div>
   );

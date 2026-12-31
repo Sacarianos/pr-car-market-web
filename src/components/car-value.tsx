@@ -23,8 +23,6 @@ type Year = {
   found: (Price | Nothing)[];
   /** "De 10,000 a 140,000 millas, baja $8,800." */
   worth: string;
-  /** "Del 2020 todavía no hay comparación. Esta es del 2021.", when that is so. */
-  notCompared?: string;
   /** "Coquí 2021, por millas" */
   byMiles: string;
 };
@@ -37,8 +35,8 @@ export type Price = {
   price: string;
   /** "Precio justo: $19,500 a $22,600" */
   fair: string;
-  /** "La mitad de los anuncios parecidos: $19,500 a $22,600" */
-  band: string;
+  /** "$19,500 a $22,600" */
+  range: string;
 };
 
 /** No price: why, and the closest pick that has one. */
@@ -67,7 +65,7 @@ type Miles = {
 };
 
 type Texts = Record<
-  "year" | "miles" | "noPrice" | "band" | "tap" | "similar" | "otherYear",
+  "year" | "miles" | "noPrice" | "compared" | "band" | "tap" | "similar" | "otherYear",
   string
 >;
 
@@ -86,6 +84,7 @@ export function CarValue({
   title: ReactNode;
   miles: [Miles, ...Miles[]];
   years: [Year, ...Year[]];
+  /** The year is the one that is compared with the US. */
   start: Pick;
   texts: Texts;
   others: Others;
@@ -308,8 +307,8 @@ export function CarValue({
       </section>
 
       <section className="gutter here-or-there py-14 lg:py-24">
-        {year.notCompared && (
-          <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{year.notCompared}</p>
+        {(yearAt !== start.year || at !== start.at) && (
+          <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{texts.compared}</p>
         )}
         {children}
       </section>

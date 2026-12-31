@@ -65,3 +65,15 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - After leaving the site and pressing Back, the page showed another year: the browser fills in lists and
   buttons by itself, and the page took that for a visitor's choice. Turn it off with
   `autoComplete="off"`, and test leaving and coming back. (#23)
+- A car that doesn't exist answered "200, all good" the first time someone asked for it, and 404 after
+  that. Such a page needs `ensureStatic = "navigation"`, and its test asks for a new address each time.
+  (#29)
+- Scrolling a phone with a finger on the slider changed the miles and the price. The browser cancels a
+  touch that turns into a scroll, so put the old value back on `pointercancel`, and test with a finger
+  that goes up. (#29)
+- A drawing copied from Home kept its fade-out, and vanished while it was still on the screen. Scroll
+  through every new page at phone and tablet sizes with movement turned on. (#29)
+- The ring that shows where a keyboard is was dark blue on dark blue: inside of a small car, "paper" is
+  the color behind it. Test the color of the ring on each background. (#29)
+- With six years instead of five, prices ran into each other. Letters that share a row get their size
+  from the room each one has. (#29)

@@ -158,6 +158,9 @@
 
   .field.year-field {
     --field-line: var(--color-ink);
+    &:has(:focus-visible) {
+      outline-color: var(--color-paper);
+    }
   }
 
   /* The price painted on a windshield. Its words keep their place, with a price or without one. */
@@ -179,7 +182,7 @@
     }
   }
   .paint {
-    margin-block: 0.12em 0.16em;
+    margin-block: 0.12em 0.22em;
     color: #ffe838;
     font-family: var(--font-paint), cursive;
     font-size: min(164cqi / var(--letters), 13rem);
@@ -275,8 +278,9 @@
     width: var(--car);
     height: 2.75rem;
   }
+  /* The windows of this car are the color of the hood, and "paper" means that color inside of it. */
   .slider:has(:focus-visible) .slider-car {
-    outline: 3px solid var(--color-paper);
+    outline: 3px solid #eef1f4;
     outline-offset: 3px;
   }
 

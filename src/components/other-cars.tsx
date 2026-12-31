@@ -11,9 +11,8 @@ export type Others = {
     body: Body;
     /** "Coquí 2021" */
     name: string;
-    ads: string;
-    /** One for each number of miles: "$20,900", or "Sin precio" */
-    prices: string[];
+    /** One for each number of miles: "$20,900" and "138 anuncios", or "Sin precio" and why. */
+    prices: { price: string; from: string }[];
   }[];
 };
 
@@ -36,7 +35,7 @@ export function OtherCars({
       <h2 className="title">{title}</h2>
       <p className="mt-4 leading-snug lg:text-lg">{miles.others}</p>
       <ul className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-12 sm:grid-cols-2 lg:grid-cols-4">
-        {cars.map(({ slug, body, name, ads, prices }) => (
+        {cars.map(({ slug, body, name, prices }) => (
           <li key={slug}>
             <Link
               href={{
@@ -48,7 +47,7 @@ export function OtherCars({
             >
               <svg
                 viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
-                className="mini-on-ink h-[22px] shrink-0"
+                className="mini-on-ink h-[28px] shrink-0"
                 fill="currentColor"
                 aria-hidden="true"
               >
@@ -56,9 +55,9 @@ export function OtherCars({
               </svg>
               <span className="min-w-0 leading-tight wrap-anywhere">
                 <b className="block font-bold">{name}</b>{" "}
-                <span className="figure text-2xl">{prices[at]}</span>
+                <span className="figure text-2xl text-[#ffe838]">{prices[at].price}</span>
                 <span className="sr-only">, </span>
-                <span className="ml-2 text-sm">{ads}</span>
+                <span className="ml-2 text-sm">{prices[at].from}</span>
               </span>
             </Link>
           </li>

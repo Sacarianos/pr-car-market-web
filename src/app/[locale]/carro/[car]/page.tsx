@@ -74,7 +74,6 @@ function TheValue({ make, model, body }: Model) {
   const date = day(updated.here, "medium");
   const years = pricesByModel[slugOf(name)];
   const comparison = comparisons.find((other) => nameOf(other) === name);
-  const compared = comparison?.example.year;
   const [firstMiles, ...otherMiles] = everyMiles.map((amount) => ({
     amount,
     short: number(amount),
@@ -83,27 +82,29 @@ function TheValue({ make, model, body }: Model) {
     others: t("othersAbout", { miles: number(amount), date }),
   }));
 
+  /** Why there is no price, in the glass and in a few words. */
+  const whyNot = ({ similar, prices }: YearPrices, at: number) => {
+    if (!prices)
+      return { why: t("few", { ads: similar, date }), short: t("only", { ads: similar }) };
+    const past = everyMiles[at] > prices.most;
+    const end = number(past ? prices.most : prices.fewest);
+    return {
+      why: t(past ? "past" : "under", { miles: end, ads: t("ads", { ads: similar }), date }),
+      short: t(past ? "upTo" : "startAt", { miles: end }),
+    };
+  };
+
   const write = (one: YearPrices, index: number) => {
     const { year, similar, prices } = one;
     const ads = t("ads", { ads: similar });
     const nothing = (at: number) => {
       const instead = closestTo(years, { year: index, at });
       if (!instead) throw new Error(`${name} has no price at all`);
-      const reason = () => {
-        if (!prices)
-          return { why: t("few", { ads: similar, date }), short: t("only", { ads: similar }) };
-        const past = everyMiles[at] > prices.most;
-        const end = number(past ? prices.most : prices.fewest);
-        return {
-          why: t(past ? "past" : "under", { miles: end, ads, date }),
-          short: t(past ? "upTo" : "startAt", { miles: end }),
-        };
-      };
       const text =
         instead.year === index
           ? t("seeMiles", { miles: number(everyMiles[instead.at]) })
           : t("seeYear", { body, year: String(years[instead.year].year) });
-      return { ...reason(), instead: { ...instead, text } };
+      return { ...whyNot(one, at), instead: { ...instead, text } };
     };
     const found = everyMiles.map((_, at) => {
       const price = priceAt(one, at);
@@ -114,7 +115,7 @@ function TheValue({ make, model, body }: Model) {
         ...price,
         price: dollars(middle),
         fair: t("fair", half),
-        band: t("bandHere", half),
+        range: t("range", half),
       } satisfies Price;
     });
     const priced = everyMiles.filter((_, at) => priceAt(one, at));
@@ -134,14 +135,11 @@ function TheValue({ make, model, body }: Model) {
             to: number(priced[priced.length - 1]),
           })
         : t("worthNone"),
-      notCompared:
-        compared === undefined || compared === year
-          ? undefined
-          : t("otherCompared", { year: String(year), compared: String(compared) }),
     };
   };
   const [first, ...others] = years;
   const startYear = startOf(name);
+
   // The same kind of car goes first.
   const cars = models
     .filter((other) => nameOf(other) !== name)
@@ -153,10 +151,11 @@ function TheValue({ make, model, body }: Model) {
         slug,
         body: other.body,
         name: t("car", { model: nameOf(other), year: String(year.year) }),
-        ads: t("ads", { ads: year.similar }),
         prices: everyMiles.map((_, at) => {
           const price = priceAt(year, at);
-          return price ? dollars(price.middle) : t("noPrice");
+          return price
+            ? { price: dollars(price.middle), from: t("ads", { ads: year.similar }) }
+            : { price: t("noPrice"), from: whyNot(year, at).short };
         }),
       };
     });
@@ -173,6 +172,12 @@ function TheValue({ make, model, body }: Model) {
         miles: t("miles"),
         noPrice: t("noPrice"),
         band: t("band"),
+        compared: comparison
+          ? t("otherCompared", {
+              year: String(comparison.example.year),
+              miles: number(comparison.example.miles),
+            })
+          : "",
         tap: t("tap"),
         similar: t("similar", { date: day(updated.here, "long") }),
         otherYear: t("otherYear", { body, year: String(years[startYear].year) }),
