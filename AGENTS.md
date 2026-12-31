@@ -16,6 +16,7 @@ decided. Read `docs/past-bugs.md` before you start.
 | Everything GitHub runs | `pnpm check`                                                         |
 | One part of it         | `pnpm check:code`, `pnpm check:browser`, `pnpm check:speed`          |
 | Fix formatting         | `pnpm format`                                                        |
+| Pages that changed     | `scripts/before-and-after.sh origin/main .scratch/pictures`          |
 | Pictures of every page | `node scripts/pictures.ts take http://localhost:3000 .scratch/after` |
 
 GitHub runs these commands and nothing else. Never add a step there that a laptop can't run.
