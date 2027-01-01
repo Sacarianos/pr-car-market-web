@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, expect, test } from "vitest";
-import { readCars, readMarket } from "@/data/read-market";
+import { readCars, readMarket, readVersus } from "@/data/read-market";
 import {
   adsByTown,
   allAds,
@@ -10,6 +10,7 @@ import {
   moreCars,
   sampleCars,
   sampleMarket,
+  sampleVersus,
   updated,
 } from "@/data/sample";
 import { pricesByModel } from "@/data/sample-prices";
@@ -54,6 +55,8 @@ const LINES: Record<string, Record<string, number>> = {
     us_ads: 18,
     versions: 19,
     no_gap_reason: 20,
+    two_wheel_gap: 20,
+    four_wheel_gap: 20,
     example_year: 16,
     example_version: 16,
     example_miles: 16,
@@ -205,13 +208,17 @@ beforeAll(async () => {
       await addPrices(slug, { year, similar, prices });
     }
   }
-  for (const one of comparisons)
+  for (const one of comparisons) {
+    const { versions, byDrive } =
+      sampleVersus.compared.find(({ model }) => model === one.model) ?? {};
     await add("versus_us", {
       slug: slugOf(nameOf(one)),
       gap: one.gap,
       here_ads: one.ads.here,
       us_ads: one.ads.us,
-      versions: "{SE,LE}",
+      versions: `{${versions?.map((one) => `"${one}"`)}}`,
+      two_wheel_gap: byDrive?.two,
+      four_wheel_gap: byDrive?.four,
       example_year: one.example?.year,
       example_version: one.example?.version,
       example_miles: one.example?.miles,
@@ -220,6 +227,7 @@ beforeAll(async () => {
       example_here_ads: one.example?.ads.here,
       example_us_ads: one.example?.ads.us,
     });
+  }
   await add("deals", DEAL);
   await db.exec("commit");
 }, 30_000);
@@ -390,6 +398,49 @@ test("a car's page has no US number without its date, nor an example that goes t
   expect(other?.comparison).not.toHaveProperty("example");
 });
 
+/** The full list, after a change that is forgotten right away. */
+const versusAfter = (change = "") =>
+  db.transaction(async (one) => {
+    for (const { make, model, body, ads } of moreCars)
+      await add("models", { slug: slugOf(nameOf({ make, model })), make, model, body, ads }, one);
+    for (const { reason, ...car } of sampleVersus.uncompared)
+      await add(
+        "versus_us",
+        { slug: slugOf(nameOf(car)), here_ads: 0, no_gap_reason: reason },
+        one,
+      );
+    await one.exec(change);
+    await one.exec("set local role website");
+    const found = await readVersus(async (question) => {
+      const { rows } = await one.query<Record<string, unknown>>(question);
+      return rows;
+    });
+    await one.rollback();
+    return found;
+  });
+
+test("the full list gets every number as it was uploaded", async () => {
+  expect(await versusAfter()).toEqual(sampleVersus);
+});
+
+test("the full list works before its two new columns are there, and when all are compared", async () => {
+  const { compared } = await versusAfter(
+    "alter table versus_us drop column two_wheel_gap, drop column four_wheel_gap",
+  );
+  expect(compared).toHaveLength(comparisons.length);
+  expect(compared.filter(({ byDrive }) => byDrive)).toEqual([]);
+  expect((await versusAfter("delete from versus_us where gap is null")).uncompared).toEqual([]);
+});
+
+test("the full list never comes without the date of its US prices, nor empty", async () => {
+  for (const change of [
+    "update market set us_on = null",
+    "delete from versus_us where gap is not null",
+    "delete from market",
+  ])
+    await expect(versusAfter(change), change).rejects.toThrow("no comparison with the US yet");
+});
+
 test("the laptop replaces every number, and can't change the tables", async () => {
   const tables = Object.keys(LINES);
   // What others point to goes last.
@@ -494,9 +545,22 @@ test("a model has a gap with enough ads on both sides, or the reason why not", a
     "a reason in words": { ...model, no_gap_reason: "Juan Auto Sales" },
     "a long text as a version": { ...gap, versions: `{${"a".repeat(61)}}` },
     "no version at all": { ...gap, versions: "{}" },
+    "only one of the two drives": { ...gap, two_wheel_gap: 8 },
+    "the drives without a gap": {
+      ...model,
+      no_gap_reason: "few_matches",
+      two_wheel_gap: 8,
+      four_wheel_gap: 2,
+    },
   }))
     await expect(add("versus_us", wrong), why).rejects.toThrow("violates check");
-  for (const right of [{ ...gap, ...example }, gap, { ...model, no_gap_reason: "few_matches" }]) {
+  const drives = { ...gap, two_wheel_gap: 8, four_wheel_gap: -2 };
+  for (const right of [
+    { ...gap, ...example },
+    gap,
+    drives,
+    { ...model, no_gap_reason: "few_matches" },
+  ]) {
     await add("versus_us", right);
     await db.exec("delete from versus_us where slug = 'yunque-reinita'");
   }

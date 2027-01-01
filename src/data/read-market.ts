@@ -1,5 +1,5 @@
 import { towns } from "./towns";
-import type { Cars, Market } from "./types";
+import type { Cars, Market, Versus } from "./types";
 
 /** One model here and in the US, without an example that goes the other way than its model. */
 const COMPARISON = `json_build_object(
@@ -142,6 +142,52 @@ select json_strip_nulls(json_build_object(
 )) as cars
 from market`;
 
+/**
+ * The full list of here and the US in one question. "to_jsonb" gives nothing for a column that isn't
+ * there yet: a new version of the site goes online a moment before its change to the tables.
+ */
+const VERSUS = `
+select json_strip_nulls(json_build_object(
+  'updated', json_build_object('here', ads_on, 'us', us_on),
+  'compared', (
+    select json_agg(
+      json_build_object(
+        'make', make,
+        'model', model,
+        'body', body,
+        'gap', gap,
+        'ads', json_build_object('here', here_ads, 'us', us_ads),
+        'versions', versions,
+        'byDrive', case when to_jsonb(versus_us) ->> 'two_wheel_gap' is not null then
+          json_build_object(
+            'two', to_jsonb(versus_us) -> 'two_wheel_gap',
+            'four', to_jsonb(versus_us) -> 'four_wheel_gap'
+          )
+        end
+      )
+      order by gap desc, slug
+    )
+    from versus_us
+    join models using (slug)
+    where gap is not null
+  ),
+  'pricier', (select count(*) from versus_us where gap > 0),
+  'uncompared', (
+    select coalesce(
+      json_agg(
+        json_build_object('make', make, 'model', model, 'body', body, 'reason', no_gap_reason)
+        order by slug
+      ),
+      '[]'
+    )
+    from versus_us
+    join models using (slug)
+    where gap is null
+  ),
+  'others', (select count(*) from models where slug not in (select slug from versus_us))
+)) as versus
+from market`;
+
 type Ask = (question: string) => Promise<Record<string, unknown>[]>;
 
 /** Asks the database, and refuses an answer that would leave the page half empty. */
@@ -164,4 +210,14 @@ export async function readCars(ask: Ask): Promise<Cars> {
   if (!found?.cars?.some(({ years }) => years.length > 0))
     throw new Error("The database has no prices by miles yet");
   return found as Cars;
+}
+
+/** The same for the page of here and the US. */
+export async function readVersus(ask: Ask): Promise<Versus> {
+  const [row] = await ask(VERSUS);
+  const versus = row?.versus as Partial<Versus> | undefined;
+  // Every number says its date, so US prices without one aren't shown.
+  if (!versus?.compared?.length || !versus.updated?.us)
+    throw new Error("The database has no comparison with the US yet");
+  return versus as Versus;
 }

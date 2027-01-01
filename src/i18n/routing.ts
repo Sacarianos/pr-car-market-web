@@ -11,6 +11,7 @@ export const routing = defineRouting({
   pathnames: {
     "/": "/",
     "/carro/[car]": { en: "/car/[car]" },
+    "/aqui-vs-eeuu": { en: "/here-vs-us" },
   },
 });
 

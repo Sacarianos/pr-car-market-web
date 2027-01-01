@@ -2,7 +2,7 @@ import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
 import { manyYears, pricesByModel } from "./sample-prices";
-import type { Car, Cars, Comparison, Market, Model } from "./types";
+import type { Car, Cars, Comparison, Market, Model, Ranked, Versus } from "./types";
 
 /**
  * Made-up cars and made-up numbers, for a computer without the real ones, and for the checks. Only this file and sample-prices.ts have numbers. The cars have
@@ -868,4 +868,38 @@ export const sampleCars: Cars = {
     }),
     ...moreCars,
   ].sort((a, b) => b.ads - a.ads),
+};
+
+/** The rest of the full list, by model. One says everything that a real one can. */
+const inList: Record<string, Pick<Ranked, "versions" | "byDrive">> = {
+  Coquí: { versions: ["SE", "LE", "XSE"] },
+  Guaraguao: {
+    versions: [
+      "BIG BEND",
+      "XLT",
+      "TRD OFF ROAD",
+      "KING RANCH",
+      "LIMITED",
+      "RUBICON 392",
+      "SPORT S",
+    ],
+    byDrive: { two: 26, four: 15 },
+  },
+  "Flamboyán Cross": { versions: ["SE"] },
+  Yagrumo: { versions: ["LX", "EX"], byDrive: { two: 8, four: -3 } },
+  Ceiba: { versions: ["XLT", "SE"], byDrive: { two: 0, four: -6 } },
+  Múcaro: { versions: ["LX"] },
+  Reinita: { versions: ["LE", "SE"] },
+};
+
+export const sampleVersus: Versus = {
+  updated,
+  compared: comparisons.map(({ example, ...one }) => ({ ...one, ...inList[one.model] })),
+  pricier: 4,
+  uncompared: [
+    { make: "Caguana", model: "Pitirre", body: "car", reason: "versions_unknown" },
+    { make: "Caguana", model: "Tabonuco-XL", body: "pickup", reason: "versions_unknown" },
+    { make: "Cordillera", model: "Yautía", body: "car", reason: "few_matches" },
+  ],
+  others: 1,
 };

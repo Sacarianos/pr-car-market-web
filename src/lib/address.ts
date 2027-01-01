@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 
-/** The car and the town on Home. The year and the miles on the page of a car. */
-type Name = "carro" | "pueblo" | "anio" | "millas";
+/**
+ * The car and the town on Home. The year and the miles on the page of a car. The search and the order
+ * of the full list.
+ */
+type Name = "carro" | "pueblo" | "anio" | "millas" | "busca" | "orden";
 
 function write(name: Name, value: string, place: string) {
   const address = new URL(window.location.href);
-  address.searchParams.set(name, value);
+  if (value) address.searchParams.set(name, value);
+  else address.searchParams.delete(name);
   address.hash = place;
   // It takes the place of the one before, so "Back" still leaves the page.
   window.history.replaceState(null, "", address);

@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { Comparison } from "@/data/types";
+import { Link } from "@/i18n/navigation";
 import { useFormats } from "@/lib/formats";
 import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
@@ -19,6 +20,7 @@ export function VersusUs({
   const { body, gap, ads, example } = comparison;
   const t = useTranslations("Gap");
   const car = useTranslations("Car");
+  const versus = useTranslations("Versus");
   const { number, dollars, day } = useFormats();
   const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
   const sign = { more: "+", less: "−", same: "" }[direction];
@@ -103,6 +105,12 @@ export function VersusUs({
           </div>
           <p className="mt-3 text-sm text-muted">{t("length")}</p>
         </div>
+        <Link
+          href="/aqui-vs-eeuu"
+          className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+        >
+          {versus("all")}
+        </Link>
       </div>
     </div>
   );

@@ -82,7 +82,6 @@
     "ads": "{here} here, {us} there",
     "adsLong": "{here} ads here and {us} in the United States",
     "chartFrom": "The most listed. Under each name, the ads compared. Puerto Rico, as of {here}. United States, as of {us}.",
-    "more": "The full list is on the way.",
     "notYet": "{gender, select, other {We don't compare the {model} yet.}}"
   },
   "Towns": {
@@ -180,6 +179,31 @@
     "yearsAds": "Similar ads: {lowAds} for {gender, select, other {the}} {old} and {highAds} for the {new}.",
     "yearAds": "{ads, plural, one {# similar ad} other {# similar ads}}.",
     "tooFar": "There are {ads} ads, but the ones that say their miles aren't enough to price any year. As of {date}."
+  },
+  "Versus": {
+    "title": "Which used cars cost more here than in the United States?",
+    "headline": "{pricier} of {all} used models <more>cost more here</more> than in the United States.",
+    "from": "{real, select, true {ClasificadosOnline ads} other {Ads from here}}, as of {here}. United States ads, as of {us}.",
+    "lot": "Each car is one model. The line is the US price.",
+    "list": "Model by model",
+    "search": "Find a car",
+    "sort": "Order",
+    "byPricier": "Priciest here",
+    "byCheaper": "Cheapest here",
+    "byAds": "Most ads",
+    "byName": "Name",
+    "ads": "{here} ads here, {us} there",
+    "versions": "{count, plural, one {Version} other {Versions}}: {list}",
+    "few": "Few ads here: this could change a lot.",
+    "drive": "Many don't say the drive: {two} if they're 2WD, {four} if they're 4WD or AWD.",
+    "change": "{direction, select, more {{percent}% more} less {{percent}% less} other {the same}}",
+    "found": "{compared, plural, =0 {No compared cars} one {# compared car} other {# compared cars}}{uncompared, plural, =0 {} other {, # not compared}}.",
+    "none": "We don't compare any car with that name. Models with few dealer ads aren't here.",
+    "without": "Not compared",
+    "versions_unknown": "We can't tell their versions apart yet.",
+    "few_matches": "Not enough ads of the same version, here or there.",
+    "others": "{count, plural, one {One more model has} other {# more models have}} too few dealer ads.",
+    "all": "See every car we compare"
   },
   "Missing": {
     "title": "This page doesn't exist",

@@ -82,7 +82,6 @@
     "ads": "{here} aquí, {us} allá",
     "adsLong": "{here} anuncios aquí y {us} en Estados Unidos",
     "chartFrom": "Los más anunciados. Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
-    "more": "La lista completa viene en camino.",
     "notYet": "Todavía no comparamos {gender, select, un {el} other {la}} {model}."
   },
   "Towns": {
@@ -180,6 +179,31 @@
     "yearsAds": "Anuncios parecidos: {lowAds} para {gender, select, un {el} other {la}} del {old} y {highAds} para {gender, select, un {el} other {la}} del {new}.",
     "yearAds": "{ads, plural, one {# anuncio parecido} other {# anuncios parecidos}}.",
     "tooFar": "Hay {ads} anuncios, pero los que dicen sus millas no bastan para darle precio a ningún año. Al {date}."
+  },
+  "Versus": {
+    "title": "¿Qué carros usados cuestan más aquí que en Estados Unidos?",
+    "headline": "{pricier} de {all} modelos usados <more>piden más aquí</more> que en Estados Unidos.",
+    "from": "Anuncios {real, select, true {de ClasificadosOnline} other {de aquí}}, al {here}. De Estados Unidos, al {us}.",
+    "lot": "Cada carro es un modelo. La línea es el precio de allá.",
+    "list": "Modelo por modelo",
+    "search": "Busca un carro",
+    "sort": "Orden",
+    "byPricier": "Más caros aquí",
+    "byCheaper": "Más baratos aquí",
+    "byAds": "Más anuncios",
+    "byName": "Nombre",
+    "ads": "{here} anuncios aquí, {us} allá",
+    "versions": "{count, plural, one {Versión} other {Versiones}}: {list}",
+    "few": "Pocos anuncios aquí: puede cambiar bastante.",
+    "drive": "Muchos no dicen la tracción: {two} si son 4x2, {four} si son 4x4 o AWD.",
+    "change": "{direction, select, more {{percent}% más} less {{percent}% menos} other {lo mismo}}",
+    "found": "{compared, plural, =0 {Ningún carro comparado} one {# carro comparado} other {# carros comparados}}{uncompared, plural, =0 {} other {, # sin comparar}}.",
+    "none": "No comparamos ningún carro con ese nombre. Los modelos con pocos anuncios de dealers no están aquí.",
+    "without": "Sin comparar",
+    "versions_unknown": "Todavía no distinguimos sus versiones.",
+    "few_matches": "Faltan anuncios de la misma versión, aquí o allá.",
+    "others": "{count, plural, one {Otro modelo tiene} other {Otros # modelos tienen}} muy pocos anuncios de dealers.",
+    "all": "Ver todos los carros comparados"
   },
   "Missing": {
     "title": "Esta página no existe",

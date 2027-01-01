@@ -28,6 +28,7 @@ const LISTED = 10;
 
 function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate: string }) {
   const t = useTranslations("Gap");
+  const versus = useTranslations("Versus");
   const { number, dollars, day } = useFormats();
   const names = models.map(nameOf);
   const placeOf = (one: Comparison) => names.indexOf(nameOf(one));
@@ -126,7 +127,7 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
         chartHelp: t("chartHelp"),
         cheaper: t("cheaper"),
         pricier: t("pricier"),
-        more: t("more"),
+        all: versus("all"),
         chartFrom: t("chartFrom", {
           here: day(updated.here, "long"),
           us: day(usDate, "long"),
