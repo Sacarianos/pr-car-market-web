@@ -35,8 +35,10 @@ test("the full list has every car once, and counts the ones that cost more here"
   expect(compared.filter(({ gap }) => gap > 0)).toHaveLength(pricier);
   const names = [...compared, ...uncompared, ...others].map(nameOf);
   expect(names.sort()).toEqual(sampleCars.cars.map(nameOf).sort());
-  for (const { model, byDrive } of compared)
-    if (byDrive) expect(Math.abs(byDrive.two - byDrive.four), model).toBeGreaterThanOrEqual(5);
+  for (const { model, ads, noDriveAds = ads.here } of compared) {
+    expect(noDriveAds, model).toBeGreaterThanOrEqual(ads.here / 2);
+    expect(noDriveAds, model).toBeLessThanOrEqual(ads.here);
+  }
 });
 
 const sum = (counts: number[]) => counts.reduce((total, count) => total + count, 0);

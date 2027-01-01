@@ -158,12 +158,7 @@ select json_strip_nulls(json_build_object(
         'gap', gap,
         'ads', json_build_object('here', here_ads, 'us', us_ads),
         'versions', versions,
-        'byDrive', case when to_jsonb(versus_us) ->> 'two_wheel_gap' is not null then
-          json_build_object(
-            'two', to_jsonb(versus_us) -> 'two_wheel_gap',
-            'four', to_jsonb(versus_us) -> 'four_wheel_gap'
-          )
-        end
+        'noDriveAds', to_jsonb(versus_us) -> 'no_drive_ads'
       )
       order by gap desc, slug
     )

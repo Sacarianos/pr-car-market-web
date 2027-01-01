@@ -31,19 +31,15 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
   const { Versus: texts } = useMessages();
   const { number, day } = useFormats();
   const directionOf = (gap: number) => (gap > 0 ? "more" : gap < 0 ? "less" : "same");
-  const change = (gap: number) =>
-    t("change", { direction: directionOf(gap), percent: Math.abs(gap) });
-
   const turn = (direction: string, count: number) => t("turn", { direction, count });
 
   const write = (one: Ranked) => {
-    const { body, gap, ads, versions, byDrive } = one;
+    const { body, gap, ads, versions, noDriveAds } = one;
     return {
       ...carOf(one),
       body,
       gap,
       adsHere: ads.here,
-      drives: byDrive && [byDrive.two, byDrive.four].sort((a, b) => a - b),
       short: signed(gap),
       long: gapText("gap", { direction: directionOf(gap), percent: Math.abs(gap) }),
       ads: t("ads", { here: number(ads.here), us: number(ads.us) }),
@@ -59,7 +55,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
           : undefined,
       unsure: [
         ...(ads.here < FEW_HERE ? [t("few")] : []),
-        ...(byDrive ? [t("drive", { two: change(byDrive.two), four: change(byDrive.four) })] : []),
+        ...(noDriveAds ? [t("drive", { ads: number(noDriveAds) })] : []),
       ],
     };
   };

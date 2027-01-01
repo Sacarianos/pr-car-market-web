@@ -28,6 +28,9 @@ function End(one: Ranked) {
       </Link>
       <p>{t("end", { percent: signed(one.gap), ads: one.ads.here })}</p>
       {one.ads.here < FEW_HERE && <p className="font-semibold text-balance">{t("few")}</p>}
+      {one.noDriveAds && (
+        <p className="font-semibold text-balance">{t("drive", { ads: one.noDriveAds })}</p>
+      )}
     </>
   );
 }

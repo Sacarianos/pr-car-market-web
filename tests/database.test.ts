@@ -55,8 +55,7 @@ const LINES: Record<string, Record<string, number>> = {
     us_ads: 18,
     versions: 19,
     no_gap_reason: 20,
-    two_wheel_gap: 20,
-    four_wheel_gap: 20,
+    no_drive_ads: 20,
     example_year: 16,
     example_version: 16,
     example_miles: 16,
@@ -209,7 +208,7 @@ beforeAll(async () => {
     }
   }
   for (const one of comparisons) {
-    const { versions, byDrive } =
+    const { versions, noDriveAds } =
       sampleVersus.compared.find(({ model }) => model === one.model) ?? {};
     await add("versus_us", {
       slug: slugOf(nameOf(one)),
@@ -217,8 +216,7 @@ beforeAll(async () => {
       here_ads: one.ads.here,
       us_ads: one.ads.us,
       versions: `{${versions?.map((one) => `"${one}"`)}}`,
-      two_wheel_gap: byDrive?.two,
-      four_wheel_gap: byDrive?.four,
+      no_drive_ads: noDriveAds,
       example_year: one.example?.year,
       example_version: one.example?.version,
       example_miles: one.example?.miles,
@@ -423,12 +421,10 @@ test("the full list gets every number as it was uploaded", async () => {
   expect(await versusAfter()).toEqual(sampleVersus);
 });
 
-test("the full list works before its two new columns are there, and when all are compared", async () => {
-  const { compared } = await versusAfter(
-    "alter table versus_us drop column two_wheel_gap, drop column four_wheel_gap",
-  );
+test("the full list works before its new column is there, and when all are compared", async () => {
+  const { compared } = await versusAfter("alter table versus_us drop column no_drive_ads");
   expect(compared).toHaveLength(comparisons.length);
-  expect(compared.filter(({ byDrive }) => byDrive)).toEqual([]);
+  expect(compared.filter(({ noDriveAds }) => noDriveAds)).toEqual([]);
   expect((await versusAfter("delete from versus_us where gap is null")).uncompared).toEqual([]);
 });
 
@@ -545,16 +541,12 @@ test("a model has a gap with enough ads on both sides, or the reason why not", a
     "a reason in words": { ...model, no_gap_reason: "Juan Auto Sales" },
     "a long text as a version": { ...gap, versions: `{${"a".repeat(61)}}` },
     "no version at all": { ...gap, versions: "{}" },
-    "only one of the two drives": { ...gap, two_wheel_gap: 8 },
-    "the drives without a gap": {
-      ...model,
-      no_gap_reason: "few_matches",
-      two_wheel_gap: 8,
-      four_wheel_gap: 2,
-    },
+    "more ads without a drive than ads": { ...gap, no_drive_ads: gap.here_ads + 1 },
+    "no ads without a drive": { ...gap, no_drive_ads: 0 },
+    "ads without a drive and no gap": { ...model, no_gap_reason: "few_matches", no_drive_ads: 8 },
   }))
     await expect(add("versus_us", wrong), why).rejects.toThrow("violates check");
-  const drives = { ...gap, two_wheel_gap: 8, four_wheel_gap: -2 };
+  const drives = { ...gap, no_drive_ads: gap.here_ads };
   for (const right of [
     { ...gap, ...example },
     gap,

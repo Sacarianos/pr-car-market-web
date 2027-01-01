@@ -131,9 +131,12 @@ test.describe("with the made-up cars", () => {
     const row = (name: string) => rows(page).filter({ hasText: name });
     await expect(row("Cordillera Ceiba")).toContainText("Pocos anuncios aquí");
     await expect(row("Yunque Yagrumo")).toContainText(
-      "Muchos no dicen la tracción: 8% más si son 4x2, 3% menos si son 4x4 o AWD.",
+      "30 anuncios aquí no dicen si son 4x2, 4x4 o AWD: puede cambiar.",
     );
-    await expect(row("Yunque Coquí")).not.toContainText(/Pocos|tracción/);
+    // The cheapest car is also in the picture, with the same reasons.
+    await expect(page.locator("figure")).toContainText("Pocos anuncios aquí: puede cambiar.");
+    await expect(page.locator("figure")).toContainText("12 anuncios aquí no dicen si son 4x2");
+    await expect(row("Yunque Coquí")).not.toContainText(/Pocos|4x2/);
     const without = shown(page).locator("section").last();
     await expect(without).toContainText("Todavía no distinguimos sus versiones.");
     await expect(without).toContainText("Faltan anuncios de la misma versión");
@@ -154,7 +157,12 @@ test.describe("with the made-up cars", () => {
         ["Yunque Coquí"],
         "1 modelo. El porciento no incluye el 2010: solo comparamos desde el 2015.",
       ],
-      ["coquí azul", ["Yunque Coquí"], "Quizás buscas:"],
+      ["coquí azul", ["Yunque Coquí"], "No hay uno así. Quizás buscas:"],
+      [
+        "coquí azul 2010",
+        ["Yunque Coquí"],
+        "El porciento no incluye el 2010: solo comparamos desde el 2015. No hay uno así. Quizás buscas:",
+      ],
       ["  COQUÍ yunque ", ["Yunque Coquí"], "1 modelo."],
       ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 modelo."],
       ["caguana carey", [], "No lo comparamos todavía. Abajo está la razón."],

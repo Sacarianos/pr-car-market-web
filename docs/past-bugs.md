@@ -126,3 +126,9 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   way people write it. (#44)
 - With the results under the keyboard of a phone, a search looked like it did nothing. Test a search at
   the height that a keyboard leaves. (#44)
+- "The percentage covers every year" and "very few dealer ads" weren't true for every car. Read in
+  `pr-car-market` how a number is made before writing a sentence about it. (#44)
+- A test tapped a button before the styles arrived, and the page moved under it. When a test holds back
+  the code of a page, wait for its styles first. (#44)
+- Anything typed in the search went to the page's address, and from there to the server. Only what the
+  site recognizes goes in the address. (#44)

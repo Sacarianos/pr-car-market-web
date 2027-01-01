@@ -73,8 +73,9 @@ The owner wants it to look amazing, so design gets the most effort.
 - **More than 6 years** don't fit side by side, so they become a road with the price of the picked year
   and of both ends.
 - **The list of here vs. the US** has every compared model, from the priciest here to the cheapest. It says
-  when a number isn't sure: with fewer than 20 ads here, or when 2WD or 4WD moves it 5 points or more
-  and many ads don't say which. The laptop sends those two numbers.
+  when a number isn't sure: with fewer than 20 ads here, or when half or more of them don't say 2WD
+  or 4WD and that matters. It doesn't say by how much: too few ads can show it. The laptop decides
+  which models those are, and sends how many ads don't say it.
 - **Its search knows every model of the site.** One that isn't compared shows its reason and the way to its page.
   Only a search that finds a car goes in the address: the address reaches the server, and people paste
   anything, such as a phone number.

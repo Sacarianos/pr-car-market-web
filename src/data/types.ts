@@ -64,11 +64,8 @@ export type Comparison = Pick<Model, "make" | "model" | "body"> & {
 export type Ranked = Omit<Comparison, "example"> & {
   /** From the one with the most ads here to the one with the fewest. */
   versions: string[];
-  /**
-   * The gap if the ads that don't say it were 2WD, and if they were 4WD. Only for a model where that
-   * matters.
-   */
-  byDrive?: { two: number; four: number };
+  /** The ads here that don't say 2WD or 4WD. Only for a model where that matters. */
+  noDriveAds?: number;
 };
 
 export type Uncompared = Pick<Model, "make" | "model" | "body"> & {

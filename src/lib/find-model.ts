@@ -3,6 +3,8 @@ import { slugOf } from "./slug";
 type Named = { slug: string; versions?: string[] };
 
 const YEAR = /^(19[89]|20[0-2])\d$/;
+/** "corolla del 2018" and "un corolla". Not "a": it's a Mercedes-Benz. */
+const JOINING = /^(un|una|de|del|el|la|the)$/;
 const NICKNAMES: Record<string, string> = { chevy: "chevrolet" };
 
 /**
@@ -46,7 +48,9 @@ function has(slug: string, word: string) {
  * A year doesn't count, because the comparison is of the whole model. "year" is the one in the search.
  */
 export function findModels<T extends Named>(models: T[], search: string) {
-  const all = slugOf(search).split("-").filter(Boolean);
+  const written = slugOf(search).split("-").filter(Boolean);
+  const named = written.filter((word) => !JOINING.test(word));
+  const all = named.length > 0 ? named : written;
   const withoutYear = all.filter((word) => !YEAR.test(word));
   const typed = (withoutYear.length > 0 ? withoutYear : all).map((word) => NICKNAMES[word] ?? word);
   const year =

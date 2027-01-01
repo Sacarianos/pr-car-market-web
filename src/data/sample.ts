@@ -871,7 +871,7 @@ export const sampleCars: Cars = {
 };
 
 /** The rest of the full list, by model. One says everything that a real one can. */
-const inList: Record<string, Pick<Ranked, "versions" | "byDrive">> = {
+const inList: Record<string, Pick<Ranked, "versions" | "noDriveAds">> = {
   Coquí: { versions: ["SE", "LE", "XSE"] },
   Guaraguao: {
     versions: [
@@ -883,11 +883,11 @@ const inList: Record<string, Pick<Ranked, "versions" | "byDrive">> = {
       "RUBICON 392",
       "SPORT S",
     ],
-    byDrive: { two: 26, four: 15 },
+    noDriveAds: 41,
   },
   "Flamboyán Cross": { versions: ["SE"] },
-  Yagrumo: { versions: ["LX", "EX"], byDrive: { two: 8, four: -3 } },
-  Ceiba: { versions: ["XLT", "SE"], byDrive: { two: 0, four: -6 } },
+  Yagrumo: { versions: ["LX", "EX"], noDriveAds: 30 },
+  Ceiba: { versions: ["XLT", "SE"], noDriveAds: 12 },
   Múcaro: { versions: ["LX"] },
   Reinita: { versions: ["LE", "SE"] },
 };
