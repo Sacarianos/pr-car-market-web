@@ -21,6 +21,8 @@ type Year = {
   ads: string;
   /** One for each number of miles a visitor can pick, from the fewest to the most. */
   found: (Price | Nothing)[];
+  /** The place on the slider of the miles it usually has. */
+  usual: number;
   /** "De 10,000 a 140,000 millas, baja $8,800." */
   worth: string;
   /** "Coquí 2021, por millas" */
@@ -51,6 +53,9 @@ type Nothing = {
 
 /** A year by its place in the list, and miles by their place on the slider. */
 export type Pick = { year: number; at: number };
+
+/** The miles follow the year until the visitor chooses them: then they are "own". */
+type Picked = Pick & { own: boolean };
 
 const isPrice = (found: Price | Nothing): found is Price => "price" in found;
 
@@ -93,8 +98,8 @@ export function CarValue({
   /** The comparison with the US. It is about one year only. */
   children: ReactNode;
 }) {
-  const [picked, setPicked] = useState<Pick>();
-  const { year: yearAt, at } = picked ?? start;
+  const [picked, setPicked] = useState<Picked>();
+  const { year: yearAt, at, own } = picked ?? { ...start, own: false };
   const year = years[yearAt];
   const found = year.found[at];
   const [fewest] = miles;
@@ -103,12 +108,12 @@ export function CarValue({
 
   const [inYear, inMiles] = [String(year.year), String(miles[at].amount)];
   useInAddress("anio", picked && inYear);
-  useInAddress("millas", picked && inMiles);
+  useInAddress("millas", own ? inMiles : undefined);
   const yearList = useRef<HTMLSelectElement>(null);
   const slider = useRef<HTMLInputElement>(null);
-  const save = (next: Pick) => {
+  const save = (next: Picked) => {
     remember("anio", String(years[next.year].year));
-    remember("millas", String(miles[next.at].amount));
+    if (next.own) remember("millas", String(miles[next.at].amount));
   };
   // While someone slides, the address waits until they let go: Safari stops a page that changes it
   // too often. "change" is that moment, and React has no name for it. Never wait with a timer: an
@@ -137,32 +142,41 @@ export function CarValue({
       year: yearList.current.selectedIndex,
       at: (Number(slider.current.value) - fewest.amount) / step,
     };
-    const touched = now.year !== start.year || now.at !== start.at;
-    const show = (next: Pick) => {
+    const moved = now.at !== start.at;
+    const touched = now.year !== start.year || moved;
+    const show = (next: Picked) => {
       setPicked(next);
       save(next);
     };
-    if (!arrived.current && touched) show(now);
+    const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
+    const own = !Number.isNaN(askedMiles);
+    const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
+    // The miles in the address are somebody's choice too, so a year picked since then keeps them.
+    const withMiles = (year: number): Picked => ({
+      year,
+      at: own ? closest : years[year].usual,
+      own,
+    });
+    if (!arrived.current && touched) show(moved ? { ...now, own: true } : withMiles(now.year));
     else {
-      const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
       const place = years.findIndex((other) => String(other.year) === asked);
-      const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
       setUnknown(asked !== null && place < 0);
-      if (place >= 0 || !Number.isNaN(closest))
-        show({
-          year: place < 0 ? start.year : place,
-          at: Number.isNaN(closest) ? start.at : closest,
-        });
+      if (place >= 0 || own) show(withMiles(place < 0 ? start.year : place));
       else setPicked(undefined);
     }
     arrived.current = true;
   }, []);
 
-  const slide = (next: Partial<Pick>) => setPicked({ year: yearAt, at, ...next });
+  const after = (next: Partial<Pick>): Picked => {
+    const year = next.year ?? yearAt;
+    const chosen = own || next.at !== undefined;
+    return { year, at: next.at ?? (own ? at : years[year].usual), own: chosen };
+  };
+  const slide = (next: Partial<Pick>) => setPicked(after(next));
   const pick = (next: Partial<Pick>) => {
     setUnknown(false);
     slide(next);
-    save({ year: yearAt, at, ...next });
+    save(after(next));
   };
 
   const road: Road = year.found.map((one) => (isPrice(one) ? one : undefined));
@@ -218,7 +232,8 @@ export function CarValue({
               onClick={() => {
                 const { year: other, at: otherMiles } = found.instead;
                 (other === yearAt ? slider : yearList).current?.focus();
-                pick({ year: other, at: otherMiles });
+                // Another year brings its own miles, unless the visitor chose some.
+                pick(own || other === yearAt ? { year: other, at: otherMiles } : { year: other });
               }}
             >
               {found.instead.text}
@@ -317,7 +332,8 @@ export function CarValue({
             picked={year.year}
             highest={highest}
             tallest={tallestOf(100 * years.length, miles.length)}
-            onPick={(index) => pick({ year: years.length - 1 - index })}
+            // The picture has the prices for these miles, so they stay.
+            onPick={(index) => pick({ year: years.length - 1 - index, at })}
             years={years
               .map((other) => {
                 const one = other.found[at];
@@ -341,7 +357,7 @@ export function CarValue({
         {children}
       </section>
 
-      <OtherCars {...others} at={at} moved={at !== start.at} miles={miles[at]} />
+      <OtherCars {...others} at={at} moved={own} miles={miles[at]} />
     </>
   );
 }

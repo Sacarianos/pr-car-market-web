@@ -31,6 +31,7 @@ const LINES: Record<string, Record<string, number>> = {
     similar_ads: 12,
     fewest_miles: 12,
     most_miles: 12,
+    usual_miles: 12,
     miles_drop: 13,
     year_drop: 14,
   },
@@ -160,6 +161,7 @@ beforeAll(async () => {
         similar_ads: similar,
         fewest_miles: prices?.fewest,
         most_miles: prices?.most,
+        usual_miles: prices?.usual,
         miles_drop: prices?.drop,
       });
       for (const [at, middle] of prices?.middle.entries() ?? [])
@@ -290,11 +292,16 @@ test("prices that are far apart, or change their number of ads, get in", async (
 
 test("a drop can be missing while the miles are known, and never the other way around", async () => {
   const year = { slug: "yunque-coqui", year: 1997, ads: 9, dealer_ads: 9, owner_ads: 0 };
-  const miles = { similar_ads: 9, fewest_miles: 8000, most_miles: 90_000 };
+  const miles = { similar_ads: 9, fewest_miles: 8000, most_miles: 90_000, usual_miles: 30_000 };
   await add("model_years", { ...year, ...miles });
   const next = { ...year, year: 1996, similar_ads: 9 };
   await expect(add("model_years", { ...next, miles_drop: 900 })).rejects.toThrow("violates check");
   await expect(add("model_years", { ...next, most_miles: 900 })).rejects.toThrow("violates check");
+  const { usual_miles: _, ...noUsual } = miles;
+  await expect(add("model_years", { ...next, ...noUsual })).rejects.toThrow("violates check");
+  await expect(add("model_years", { ...next, ...miles, usual_miles: 91_000 })).rejects.toThrow(
+    "violates check",
+  );
   // The miles of one ad aren't for everyone to see.
   await expect(add("model_years", { ...next, ...miles, similar_ads: 7 })).rejects.toThrow(
     "violates check",

@@ -95,3 +95,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   "channel_binding" from the address. Sign in with each new address before saving it. (#33)
 - A price drop that the ads can't show arrived as $0, because the table asked for a number whenever the
   miles were known. Let each number be missing by itself. (#34)
+- Every car started at 50,000 miles, and a 2025 almost never has that many. Start each year with the
+  miles its ads usually have, and ask of any made-up default if a real car is like that. (#36)
+- A year picked before the code arrived dropped the miles of a shared link, but not from the address,
+  so a reload changed the price. Test a page with a full address too, and reload it. (#36)
