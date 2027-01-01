@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { adsByTown, allAds, comparisons, models, placeByTown, previews } from "@/data/sample";
-import { MILES, pricesByModel } from "@/data/sample-prices";
+import { pricesByModel } from "@/data/sample-prices";
 import { towns } from "@/data/towns";
+import { MILES } from "@/data/types";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 

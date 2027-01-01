@@ -1,8 +1,26 @@
 import { towns } from "./towns";
-import type { Market } from "./types";
+import type { Cars, Market } from "./types";
+
+/** One model here and in the US, without an example that goes the other way than its model. */
+const COMPARISON = `json_build_object(
+        'make', make,
+        'model', model,
+        'body', body,
+        'gap', gap,
+        'ads', json_build_object('here', here_ads, 'us', us_ads),
+        'example', case when sign(example_here - example_us) = sign(gap) then json_build_object(
+          'year', example_year,
+          'version', example_version,
+          'miles', example_miles,
+          'here', example_here,
+          'us', example_us,
+          'apart', example_apart,
+          'ads', json_build_object('here', example_here_ads, 'us', example_us_ads)
+        ) end
+      )`;
 
 /**
- * The whole page in one question, so every number comes from the same upload. It only picks and
+ * All of Home in one question, so every number comes from the same upload. It only picks and
  * sorts. Left out: an example that goes the other way than its model, a price of $0 or less, and a
  * model without years, like the plain Bronco. Its ads can't be told from the Bronco Sport's.
  */
@@ -12,7 +30,10 @@ select json_strip_nulls(json_build_object(
   'updated', json_build_object('here', ads_on, 'us', us_on),
   'models', (
     select json_agg(
-      json_build_object('make', make, 'model', model, 'body', body, 'ads', ads, 'years', years)
+      json_build_object(
+        'make', make, 'model', model, 'body', body, 'ads', ads, 'years', years,
+        'page', case when exists (select from model_prices where slug = models.slug) then true end
+      )
       order by ads desc, slug
     )
     from models
@@ -39,22 +60,7 @@ select json_strip_nulls(json_build_object(
   ),
   'comparisons', (
     select json_agg(
-      json_build_object(
-        'make', make,
-        'model', model,
-        'body', body,
-        'gap', gap,
-        'ads', json_build_object('here', here_ads, 'us', us_ads),
-        'example', case when sign(example_here - example_us) = sign(gap) then json_build_object(
-          'year', example_year,
-          'version', example_version,
-          'miles', example_miles,
-          'here', example_here,
-          'us', example_us,
-          'apart', example_apart,
-          'ads', json_build_object('here', example_here_ads, 'us', example_us_ads)
-        ) end
-      )
+      ${COMPARISON}
       order by gap desc, slug
     )
     from versus_us
@@ -69,10 +75,77 @@ select json_strip_nulls(json_build_object(
 )) as market
 from market`;
 
+/**
+ * All the pages of the cars in one question. Only a model with a price has its years. A price is at
+ * every 10,000 miles: a year where one is missing in between has none, so no price moves to other miles.
+ */
+const CARS = `
+select json_strip_nulls(json_build_object(
+  'updated', json_build_object('here', ads_on, 'us', us_on),
+  'cars', (
+    select json_agg(
+      json_build_object(
+        'make', make,
+        'model', model,
+        'body', body,
+        'ads', ads,
+        'main', main,
+        'similar', case when years is null then closest end,
+        'years', coalesce(years, '[]'),
+        'comparison', (
+          select ${COMPARISON}
+          from versus_us
+          where versus_us.slug = models.slug and gap is not null and us_on is not null
+        )
+      )
+      order by ads desc, slug
+    )
+    from models
+    left join (
+      select
+        slug,
+        (array_agg(year order by ads desc, year desc))[1] as main,
+        max(similar_ads) as closest,
+        case when count(first) > 0 then json_agg(
+          json_build_object(
+            'year', year,
+            'similar', similar_ads,
+            'prices', case when first is not null then json_build_object(
+              'fewest', fewest_miles,
+              'most', most_miles,
+              'usual', usual_miles,
+              'from', first,
+              'middle', middle,
+              'low', lows,
+              'high', highs,
+              'drop', miles_drop
+            ) end
+          )
+          order by year desc
+        ) end as years
+      from model_years
+      left join (
+        select
+          slug,
+          year,
+          min(miles) as first,
+          json_agg(middle order by miles) as middle,
+          json_agg(low order by miles) as lows,
+          json_agg(high order by miles) as highs
+        from model_prices
+        group by slug, year
+        having max(miles) - min(miles) = 10000 * (count(*) - 1)
+      ) as by_miles using (slug, year)
+      group by slug
+    ) as each_model using (slug)
+  )
+)) as cars
+from market`;
+
+type Ask = (question: string) => Promise<Record<string, unknown>[]>;
+
 /** Asks the database, and refuses an answer that would leave the page half empty. */
-export async function readMarket(
-  ask: (question: string) => Promise<Record<string, unknown>[]>,
-): Promise<Market> {
+export async function readMarket(ask: Ask): Promise<Market> {
   const [row] = await ask(QUESTION);
   const market = row?.market as Partial<Market> | undefined;
   if (!market?.models?.length || !market.adsByTown || !market.placeByTown)
@@ -82,4 +155,13 @@ export async function readMarket(
   // Every number says its date. US prices without one aren't shown.
   const comparisons = (market.updated?.us && market.comparisons) || [];
   return { ...(market as Market), comparisons };
+}
+
+/** The same for the pages of the cars. */
+export async function readCars(ask: Ask): Promise<Cars> {
+  const [row] = await ask(CARS);
+  const found = row?.cars as Partial<Cars> | undefined;
+  if (!found?.cars?.some(({ years }) => years.length > 0))
+    throw new Error("The database has no prices by miles yet");
+  return found as Cars;
 }

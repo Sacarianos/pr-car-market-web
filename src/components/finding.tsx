@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { Model } from "@/data/types";
 import { findCar } from "@/lib/find-car";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { Price } from "./price";
@@ -131,7 +132,7 @@ export function Finding({
             <p
               className={`mt-3 font-semibold text-pretty ${match || !searched ? "invisible" : ""}`}
             >
-              {t("notYet", { body: missing.body, model: nameOf(missing) })}
+              {t("notYet", { gender: genderOf(missing), model: nameOf(missing) })}
             </p>
           )}
         </div>

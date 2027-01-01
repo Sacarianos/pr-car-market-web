@@ -1,36 +1,9 @@
+import type { YearPrices } from "./types";
+
 /**
- * Made-up prices for the page of each car, by year and miles, until issue #12 brings the real ones.
- * They arrive finished, in the shape that the `pr-car-market` project gives them.
- *
- * Similar ads are the ones for the same model, up to a year older or newer, that say their miles.
- * Every price is already adjusted to the year and the miles it is for.
+ * Made-up prices for the page of each car, by year and miles. They arrive finished, in the shape that
+ * the `pr-car-market` project gives them.
  */
-export type YearPrices = {
-  year: number;
-  /** How many similar ads there are. With fewer than 8, there is no price. */
-  similar: number;
-  /** Missing without a price. */
-  prices?: {
-    /** The similar ads have from "fewest" to "most" miles. Outside of them there is no price. */
-    fewest: number;
-    most: number;
-    /** The middle miles of that year's ads. With fewer than 8, of its similar ads. */
-    usual: number;
-    /** The miles of the first price. Each next one has `STEP` more. */
-    from: number;
-    /** The middle price, and the middle half of the ads: from "low" to "high". */
-    middle: number[];
-    low: number[];
-    high: number[];
-    /** How much less the last price is than the first one. */
-    drop: number;
-  };
-};
-
-/** The miles a visitor can pick. */
-export const MILES = { fewest: 10_000, most: 150_000, step: 10_000 };
-
-/** Each model by its name in the address, from its newest year to its oldest. */
 export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
   "yunque-coqui": [
     {
@@ -733,3 +706,198 @@ export const pricesByModel: Record<string, [YearPrices, ...YearPrices[]]> = {
     { year: 2018, similar: 4 },
   ],
 };
+
+/**
+ * The Caguana Tabonuco-XL has more years than fit side by side, and every odd case of the real cars: a
+ * price of six digits, years that are missing, enough ads and no price (2026), and no drop (2015).
+ */
+export const manyYears: YearPrices[] = [
+  { year: 2026, similar: 9 },
+  {
+    year: 2025,
+    similar: 46,
+    prices: {
+      fewest: 3200,
+      most: 46000,
+      usual: 8000,
+      from: 10000,
+      middle: [114200, 110400, 106700, 102900],
+      low: [102800, 99400, 96000, 92600],
+      high: [127900, 123600, 119500, 115200],
+      drop: 11300,
+    },
+  },
+  {
+    year: 2024,
+    similar: 43,
+    prices: {
+      fewest: 3200,
+      most: 57000,
+      usual: 19000,
+      from: 10000,
+      middle: [98800, 95500, 92300, 89000, 85700],
+      low: [88900, 86000, 83100, 80100, 77100],
+      high: [110700, 107000, 103400, 99700, 96000],
+      drop: 13100,
+    },
+  },
+  {
+    year: 2023,
+    similar: 40,
+    prices: {
+      fewest: 3200,
+      most: 68000,
+      usual: 30000,
+      from: 10000,
+      middle: [85500, 82600, 79800, 77000, 74200, 71300],
+      low: [77000, 74300, 71800, 69300, 66800, 64200],
+      high: [95800, 92500, 89400, 86200, 83100, 79900],
+      drop: 14200,
+    },
+  },
+  {
+    year: 2022,
+    similar: 37,
+    prices: {
+      fewest: 3200,
+      most: 79000,
+      usual: 41000,
+      from: 10000,
+      middle: [73900, 71500, 69000, 66600, 64200, 61700, 59300],
+      low: [66500, 64400, 62100, 59900, 57800, 55500, 53400],
+      high: [82800, 80100, 77300, 74600, 71900, 69100, 66400],
+      drop: 14600,
+    },
+  },
+  {
+    year: 2021,
+    similar: 34,
+    prices: {
+      fewest: 7000,
+      most: 90000,
+      usual: 52000,
+      from: 10000,
+      middle: [63900, 61800, 59700, 57600, 55500, 53400, 51300, 49100, 47000],
+      low: [57500, 55600, 53700, 51800, 50000, 48100, 46200, 44200, 42300],
+      high: [71600, 69200, 66900, 64500, 62200, 59800, 57500, 55000, 52600],
+      drop: 16900,
+    },
+  },
+  {
+    year: 2020,
+    similar: 31,
+    prices: {
+      fewest: 18000,
+      most: 101000,
+      usual: 63000,
+      from: 20000,
+      middle: [53500, 51700, 49800, 48000, 46200, 44300, 42500, 40700, 38900],
+      low: [48200, 46500, 44800, 43200, 41600, 39900, 38200, 36600, 35000],
+      high: [59900, 57900, 55800, 53800, 51700, 49600, 47600, 45600, 43600],
+      drop: 14600,
+    },
+  },
+  {
+    year: 2019,
+    similar: 28,
+    prices: {
+      fewest: 29000,
+      most: 112000,
+      usual: 74000,
+      from: 30000,
+      middle: [44700, 43100, 41500, 39900, 38400, 36800, 35200, 33600, 32000],
+      low: [40200, 38800, 37400, 35900, 34600, 33100, 31700, 30200, 28800],
+      high: [50100, 48300, 46500, 44700, 43000, 41200, 39400, 37600, 35800],
+      drop: 12700,
+    },
+  },
+  {
+    year: 2018,
+    similar: 25,
+    prices: {
+      fewest: 40000,
+      most: 123000,
+      usual: 85000,
+      from: 40000,
+      middle: [37300, 35900, 34500, 33200, 31800, 30400, 29100, 27700, 26300],
+      low: [33600, 32300, 31000, 29900, 28600, 27400, 26200, 24900, 23700],
+      high: [41800, 40200, 38600, 37200, 35600, 34000, 32600, 31000, 29500],
+      drop: 11000,
+    },
+  },
+  { year: 2017, similar: 5 },
+  {
+    year: 2016,
+    similar: 19,
+    prices: {
+      fewest: 62000,
+      most: 145000,
+      usual: 107000,
+      from: 70000,
+      middle: [24800, 23800, 22800, 21800, 20700, 19700, 18700, 17700],
+      low: [22300, 21400, 20500, 19600, 18600, 17700, 16800, 15900],
+      high: [27800, 26700, 25500, 24400, 23200, 22100, 20900, 19800],
+      drop: 7100,
+    },
+  },
+  {
+    year: 2015,
+    similar: 16,
+    prices: {
+      fewest: 73000,
+      most: 156000,
+      usual: 118000,
+      from: 80000,
+      middle: [22100, 22100, 22100, 22100, 22100, 22100, 22100, 22100],
+      low: [19900, 19900, 19900, 19900, 19900, 19900, 19900, 19900],
+      high: [24800, 24800, 24800, 24800, 24800, 24800, 24800, 24800],
+    },
+  },
+  { year: 2014, similar: 5 },
+  {
+    year: 2012,
+    similar: 8,
+    prices: {
+      fewest: 97000,
+      most: 171000,
+      usual: 142000,
+      from: 100000,
+      middle: [12200, 11600, 11000, 10500, 9900, 9300],
+      low: [11000, 10400, 9900, 9400, 8900, 8400],
+      high: [13700, 13000, 12300, 11800, 11100, 10400],
+      drop: 2900,
+    },
+  },
+  {
+    year: 2011,
+    similar: 8,
+    prices: {
+      fewest: 97000,
+      most: 171000,
+      usual: 142000,
+      from: 100000,
+      middle: [10500, 10000, 9500, 9000, 8600, 8100],
+      low: [9400, 9000, 8600, 8100, 7700, 7300],
+      high: [11800, 11200, 10600, 10100, 9600, 9100],
+      drop: 2400,
+    },
+  },
+  {
+    year: 2010,
+    similar: 8,
+    prices: {
+      fewest: 97000,
+      most: 171000,
+      usual: 142000,
+      from: 100000,
+      middle: [9100, 8700, 8300, 7800, 7400, 7000],
+      low: [8200, 7800, 7500, 7000, 6700, 6300],
+      high: [10200, 9700, 9300, 8700, 8300, 7800],
+      drop: 2100,
+    },
+  },
+  { year: 2008, similar: 3 },
+  { year: 2005, similar: 3 },
+  { year: 1999, similar: 1 },
+  { year: 1987, similar: 0 },
+];

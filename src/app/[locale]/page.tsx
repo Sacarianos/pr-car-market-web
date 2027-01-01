@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Coming } from "@/components/coming";
+import { Down } from "@/components/down";
 import { Finding } from "@/components/finding";
 import { SampleNotice } from "@/components/sample-notice";
 import { Search } from "@/components/search";
@@ -14,6 +15,7 @@ import { TownMap } from "@/components/town-map";
 import { getMarket, isSample } from "@/data/market";
 import type { Comparison, Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
@@ -38,7 +40,7 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
     const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
     const sign = { more: "+", less: "−", same: "" }[direction];
     const percent = Math.abs(gap);
-    const values = { make, model, body, direction, percent };
+    const values = { make, model, gender: genderOf(one), direction, percent };
     // A headline with a longer line gets smaller letters. That way every headline takes the same
     // space, and nothing moves when a visitor picks another car.
     const size = (breaks: keyof typeof LETTERS) => {
@@ -200,17 +202,6 @@ function TheMarket(market: Market) {
         />
       </ShownCar>
     </NextIntlClientProvider>
-  );
-}
-
-/** Said instead of showing nothing, or old numbers without a date. */
-function Down() {
-  const t = useTranslations("Search");
-  return (
-    <section className="gutter py-16 lg:py-24">
-      <h1 className="title">{t("title")}</h1>
-      <p className="mt-6 text-lg leading-snug">{t("down")}</p>
-    </section>
   );
 }
 

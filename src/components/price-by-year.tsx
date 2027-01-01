@@ -1,13 +1,15 @@
 import type { CSSProperties } from "react";
 import { Columns, placeOf } from "./columns";
 import { MINI, MiniCar } from "./mini-car";
+import { tallestOf } from "./road-of-prices";
 import type { Body } from "./stretch-car";
+
+const STEP = 100;
+const FEWEST = 4;
 
 /** One model with every text already written, from the oldest year to the newest. */
 export type PricesByYear = {
   body: Body;
-  /** "Coquí por año: precio de dealers" */
-  title: string;
   years: {
     year: number;
     /** How tall its pillar is. Missing when there are too few ads. */
@@ -20,23 +22,23 @@ export type PricesByYear = {
 
 /** The price of a model by year: a road on pillars that start at $0. */
 export function PriceByYear({
-  title,
   body,
   years,
   picked,
-  highest = Math.max(...years.map(({ amount = 0 }) => amount)),
-  tallest = 108,
+  highest,
   onPick,
 }: PricesByYear & {
-  /** The year that stands out. Without one, they all look the same. */
-  picked?: number;
-  /** The price of the tallest pillar, and how tall it is. A year is 100 wide. */
-  highest?: number;
-  tallest?: number;
-  /** With this, a tap on the picture picks a year, by its place. */
-  onPick?: (index: number) => void;
+  /** The year that stands out. */
+  picked: number;
+  /** The price of the tallest pillar. */
+  highest: number;
+  /** A tap on the picture picks a year, by its place. */
+  onPick: (index: number) => void;
 }) {
-  const [step, flat, ground] = [100, 58, tallest + 52];
+  // One or two years don't take the whole width, or their cars would be huge.
+  const part = Math.min(1, years.length / FEWEST);
+  const tallest = tallestOf(STEP * Math.max(years.length, FEWEST));
+  const [step, flat, ground] = [STEP, 58, tallest + 52];
   const [width, size] = [step * years.length, 1.8];
   const spots = years.map(({ amount, ...rest }, at) => ({
     ...rest,
@@ -47,14 +49,18 @@ export function PriceByYear({
   const priced = spots.flatMap(({ y, ...rest }) => (y ? [{ ...rest, y }] : []));
   // Flat under each car, and a ramp up to the next one.
   const road = priced.map(({ x, y }) => `${x - flat / 2} ${y}H${x + flat / 2}`).join("L");
-  const faded = (year: number) => (picked === undefined || picked === year ? "" : "text-[#66728a]");
+  const faded = (year: number) => (picked === year ? "" : "text-[#66728a]");
   return (
     <div
       data-testid="by-year"
-      className="flex h-full flex-col"
-      style={{ "--years": years.length } as CSSProperties}
+      style={
+        {
+          "--years": years.length,
+          "--digits": Math.max(...years.map(({ price, amount }) => (amount ? price.length : 7))),
+          width: `${part * 100}%`,
+        } as CSSProperties
+      }
     >
-      <p className="mb-auto pb-3 font-bold lg:pb-5 lg:text-lg">{title}</p>
       <ul className="sr-only">
         {years.map(({ year, price, ads }) => (
           <li key={year}>{`${year}: ${price}, ${ads}`}</li>
@@ -64,9 +70,9 @@ export function PriceByYear({
       <div
         aria-hidden="true"
         className="relative"
-        onClick={(event) => onPick?.(placeOf(event, years.length))}
+        onClick={(event) => onPick(placeOf(event, years.length))}
       >
-        {onPick && <Columns places={years.length} />}
+        <Columns places={years.length} />
         <div className="@container pointer-events-none relative">
           <svg
             viewBox={`0 0 ${width} ${ground}`}

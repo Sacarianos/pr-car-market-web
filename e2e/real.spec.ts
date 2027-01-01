@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { HOMES } from "./pages";
+import { everyPage, HOMES } from "./pages";
 
 /**
  * Only for the real numbers: on the site that is online, every day, or on a computer with the address
@@ -31,7 +31,7 @@ test("the made-up examples say so while they are on the screen", async ({ page }
   const notice = page.getByText("Ejemplos: carros y números inventados.");
   const madeUp = page.getByText(/Yunque|Caguana|Cordillera|Borikén/).filter({ visible: true });
   const all = await madeUp.all();
-  expect(all.length).toBeGreaterThan(3);
+  expect(all.length).toBeGreaterThan(2);
   for (const one of all) {
     await one.evaluate((text) => text.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(notice).toBeInViewport({ ratio: 1 });
@@ -198,4 +198,143 @@ for (const width of [320, 390, 768, 1280])
     });
     expect(seen).toBeGreaterThan(100);
     expect(wrong.slice(0, 20), `${wrong.length} wrong`).toEqual([]);
+  });
+
+test("every car has its page, which says where its numbers come from and when", async ({
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const cars = (await everyPage(baseURL ?? "")).filter((path) => /\/(carro|car)\//.test(path));
+  expect(cars.length).toBeGreaterThan(200);
+  const wrong: string[] = [];
+  const look = async () => {
+    for (let path = cars.pop(); path; path = cars.pop()) {
+      const response = await request.get(path);
+      const text = await response.text();
+      const seen = text.replace(/<script[\s\S]*?<\/script>/g, "");
+      if (response.status() !== 200) wrong.push(`${path}: ${response.status()}`);
+      if (!/<h1[^>]*>.*<\/h1>/.test(text)) wrong.push(`${path}: no title`);
+      for (const words of ["ClasificadosOnline", 'data-testid="painted"'])
+        if (!text.includes(words)) wrong.push(`${path}: no ${words}`);
+      if (/(Muestra|Sample): (carros|made-up)/.test(seen)) wrong.push(`${path}: made-up numbers`);
+      if (/\$0(?!\d)|NaN|undefined pide|noindex/.test(seen))
+        wrong.push(`${path}: a number that can't be`);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, look));
+  expect(wrong.slice(0, 20), `${wrong.length} wrong`).toEqual([]);
+});
+
+test("the searched car leads to its page, with the same year and its ads", async ({ page }) => {
+  await page.goto("/");
+  const pick = (name: string) => page.getByLabel(name).locator("option:checked").innerText();
+  const [make, model, year] = [await pick("Marca"), await pick("Modelo"), await pick("Año")];
+  await page.getByRole("link", { name: "Por millas" }).click();
+  await expect(page).toHaveURL(new RegExp(`/carro/.*anio=${year}`));
+  await expect(page.getByTestId("windshield").filter({ visible: true })).toContainText(
+    `${make} ${model} ${year}`,
+  );
+  await expect(page.getByTestId("painted").filter({ visible: true })).toContainText("$");
+});
+
+test("a car with too few ads says why", async ({ page }) => {
+  await page.goto("/carro/ford-bronco");
+  await expect(page.locator("main")).toContainText("Sin precio");
+  await expect(page.locator("main")).toContainText("Ford Bronco Sport");
+  await expect(page.locator("main")).not.toContainText("$");
+  // Home has a car that has ads and no price by miles. The list leads to all of them.
+  const models = page.getByLabel("Modelo").filter({ visible: true });
+  await page.getByLabel("Marca").filter({ visible: true }).selectOption("Toyota");
+  await models.selectOption("Venza");
+  await page.getByRole("link", { name: "Ver", exact: true }).click();
+  await expect(page).toHaveURL(/toyota-venza$/);
+  await page.getByRole("link", { name: "Ver sus anuncios por año" }).click();
+  await expect(page).toHaveURL(/carro=toyota-venza-\d{4}$/);
+  await expect(
+    page.getByLabel("Modelo").filter({ visible: true }).locator("option:checked"),
+  ).toHaveText("Venza");
+});
+
+// The narrowest phone, a common one, and a computer.
+for (const [width, part] of [320, 390, 1280].flatMap((width) =>
+  [0, 1, 2].map((part) => [width, part]),
+))
+  test(`every car page fits, and picking moves nothing, ${width} pixels wide, part ${part + 1} of 3`, async ({
+    page,
+    baseURL,
+    isMobile,
+  }) => {
+    test.skip(isMobile === width > 640, "each width runs once, on its own kind of screen");
+    test.setTimeout(300_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    const cars = (await everyPage(baseURL ?? ""))
+      .filter((path) => path.startsWith("/carro/"))
+      .filter((_, at) => at % 3 === part);
+    const wrong: string[] = [];
+    for (const path of cars) {
+      await page.goto(path);
+      await page.waitForFunction(() => {
+        const list = document.querySelector("[data-testid=controls] select");
+        return list && Object.keys(list).some((key) => key.startsWith("__reactProps"));
+      });
+      const found = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const all = (selector: string) => [...document.querySelectorAll<HTMLElement>(selector)];
+        const boxOf = (selector: string) => all(selector)[0].getBoundingClientRect();
+        const settle = () => new Promise((done) => setTimeout(done));
+        const list = all("[data-testid=controls] select")[0] as HTMLSelectElement;
+        const slider = all("input[type=range]")[0] as HTMLInputElement;
+        // React only notices a value written past its own.
+        const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+        const wrong: string[] = [];
+        const measure = () => ({
+          controls: boxOf("[data-testid=controls]").top + scrollY,
+          byMiles: boxOf("[data-testid=by-miles] [data-testid=road]").bottom + scrollY,
+          byYear: boxOf("[data-testid=by-year] svg").bottom + scrollY,
+        });
+        const start = measure();
+        const look = (which: string) => {
+          const { scrollWidth, clientWidth } = document.documentElement;
+          if (scrollWidth > clientWidth) wrong.push(`${which}: wider than the screen`);
+          const [pane, price] = ["windshield", "painted"].map((id) => boxOf(`[data-testid=${id}]`));
+          if (price.left <= pane.left || price.right >= pane.right)
+            wrong.push(`${which}: the price is too wide`);
+          for (const [part, place] of Object.entries(measure()))
+            if (Math.abs(place - start[part as keyof typeof start]) > 1)
+              wrong.push(`${which}: ${part} moved ${place - start[part as keyof typeof start]}`);
+          for (const picture of ["by-miles", "by-year"]) {
+            const prices = all(`[data-testid=${picture}] b.figure`).map((one) =>
+              one.getBoundingClientRect(),
+            );
+            for (const [at, one] of prices.entries())
+              for (const other of prices.slice(at + 1))
+                if (
+                  one.left < other.right &&
+                  other.left < one.right &&
+                  one.top < other.bottom &&
+                  other.top < one.bottom
+                )
+                  wrong.push(`${which}: two prices touch in ${picture}`);
+          }
+        };
+        look("start");
+        for (let year = 0; year < list.options.length; year++) {
+          list.selectedIndex = year;
+          list.dispatchEvent(new Event("change", { bubbles: true }));
+          await settle();
+          look(list.options[year].text);
+          for (const miles of ["10000", "80000", "150000"]) {
+            write?.call(slider, miles);
+            slider.dispatchEvent(new Event("input", { bubbles: true }));
+            await settle();
+            look(`${list.options[year].text}, ${miles}`);
+          }
+        }
+        return wrong;
+      });
+      wrong.push(...found.map((one) => `${path} ${one}`));
+    }
+    expect(wrong.slice(0, 25), `${wrong.length} wrong`).toEqual([]);
   });

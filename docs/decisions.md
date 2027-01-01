@@ -37,6 +37,8 @@ The owner wants it to look amazing, so design gets the most effort.
 
 ## How it sounds
 
+- "Un" or "una" goes by the kind of car: "una" for an SUV, a pickup, and a van. A Jeep, a MINI, and a
+  Kia Soul are always "un".
 - A car always has its make and its model, such as "Toyota Corolla 2021". The search has a list for each.
 - Few words. If a sentence works without a word, take the word out.
 - "What" is only for a question, and only on purpose. The same goes for "lo que" and "qué" in Spanish.
@@ -57,9 +59,20 @@ The owner wants it to look amazing, so design gets the most effort.
   was last checked. An ad 40% or more under the middle says "check it carefully". An ad not checked
   for 10 days is hidden.
 - US prices come from Auto.dev once a month.
-- **Real or made up:** with `DATABASE_URL`, Home shows the real numbers. Without it, as in the checks
-  and on a laptop, it shows made-up cars and says so. On Vercel, a build without it fails. A page that isn't real yet keeps that label.
-- **The database is down:** Home keeps its last good numbers, with their date. If it never had any,
+- **Real or made up:** with `DATABASE_URL`, Home and the pages of the cars show the real numbers.
+  Without it, as in the checks and on a laptop, they show made-up cars and say so. On Vercel, a build
+  without it fails. An example of a page to come keeps its own label.
+- **A car gets a page** when any of its years has a price by miles. The address of any other car says
+  why it has none, and search engines skip it. Home and the list under "Otros carros" lead to every
+  model.
+- **The Ford Bronco has no price.** Most of its ads don't say if it is the Bronco Sport, and the ones
+  that do are the priciest. Its page says so.
+- **The picture by year** has each year with its usual miles until the visitor moves the car. An old car
+  with few miles almost never has a price. Its headline has two prices of the picture: the drop per
+  year that the laptop sends often disagrees with them.
+- **More than 6 years** don't fit side by side, so they become a road with the price of the picked year
+  and of both ends.
+- **The database is down:** each page keeps its last good numbers, with their date. If it never had any,
   it says it can't read the prices now.
 - **A dollar example that contradicts the percent** of its model isn't shown, only the percent.
 

@@ -6,8 +6,10 @@ import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
 import { OtherCars, type Others } from "./other-cars";
 import { PriceByYear } from "./price-by-year";
-import { type Road, RoadOfPrices, tallestOf } from "./road-of-prices";
+import { RoadOfPrices } from "./road-of-prices";
+import { Steady } from "./steady";
 import type { Body } from "./stretch-car";
+import { Unbroken } from "./unbroken";
 import { Windshield } from "./windshield";
 
 /** One year with every text already written, so the browser gets no translations. */
@@ -25,8 +27,6 @@ type Year = {
   usual: number;
   /** "De 10,000 a 140,000 millas, baja $8,800." */
   worth: string;
-  /** "Coquí 2021, por millas" */
-  byMiles: string;
   /** "La mitad de los 138 anuncios parecidos" */
   band: string;
 };
@@ -59,14 +59,17 @@ type Picked = Pick & { own: boolean };
 
 const isPrice = (found: Price | Nothing): found is Price => "price" in found;
 
+/** The headline of the picture by year, and the number of ads of its two prices. */
+type Ends = { text: string; ads: string };
+
 type Miles = {
   amount: number;
   /** "50,000" */
   short: string;
   /** "50,000 millas" */
   text: string;
-  /** "Por año, con 50,000 millas" */
-  byYear: string;
+  /** "Con 50,000 millas, el del 2016 pide $8,900 y el del 2025, $27,000." */
+  byYear: Ends;
   /** "Con 50,000 millas. Al 28 dic 2026." */
   others: string;
 };
@@ -76,27 +79,36 @@ type Texts = Record<
   string
 >;
 
+/** How many years fit side by side, each with its price. With more, they are a road. */
+const SIDE_BY_SIDE = 6;
+
 /** The price of one model on a windshield, and how the year and the miles change it. */
 export function CarValue({
   body,
   title,
   miles,
   years,
+  usualByYear,
   start,
   texts,
   others,
+  find,
   children,
 }: {
   body: Body;
-  title: ReactNode;
+  title: string;
   miles: [Miles, ...Miles[]];
   years: [Year, ...Year[]];
+  /** Before the visitor chooses the miles, when each year has its usual ones. */
+  usualByYear: Ends;
   /** The year is the one that is compared with the US. */
   start: Pick;
   texts: Texts;
   others: Others;
-  /** The comparison with the US. It is about one year only. */
-  children: ReactNode;
+  /** The way to any other model. */
+  find: ReactNode;
+  /** The comparison with the US, when there is one. */
+  children?: ReactNode;
 }) {
   const [picked, setPicked] = useState<Picked>();
   const { year: yearAt, at, own } = picked ?? { ...start, own: false };
@@ -179,16 +191,37 @@ export function CarValue({
     save(after(next));
   };
 
-  const road: Road = year.found.map((one) => (isPrice(one) ? one : undefined));
+  const road = year.found.map((one) => (isPrice(one) ? one : undefined));
+  const { range } = isPrice(found) ? found : {};
   const highest = Math.max(
     ...years.flatMap(({ found: all }) => all.filter(isPrice).map(({ high }) => high)),
   );
+  const oldestFirst = years.map((other, index) => ({ ...other, index })).reverse();
+  const withPrice = oldestFirst.filter((other) => other.found.some(isPrice));
+  // From the oldest one with a price to the newest. With few years, also the ones right beside them.
+  const [oldest, newest] = [withPrice[0].year, withPrice[withPrice.length - 1].year];
+  const from = (more: number) =>
+    oldestFirst.filter(({ year }) => year >= oldest - more && year <= newest + more);
+  const drawn = from(1).length <= SIDE_BY_SIDE ? from(1) : from(0);
+  // Until the visitor chooses the miles, each year has its usual ones: an old car with few miles
+  // almost never has a price.
+  const inYears = (one: Year) => one.found[own ? at : one.usual];
+  const ends = own ? miles[at].byYear : usualByYear;
+  // The price that was tapped is the one on the glass.
+  const pickYear = (index: number) => pick(own ? { year: index, at } : { year: index });
+  // On the road, a year without ads is a gap.
+  const everyYear = Array.from({ length: newest - oldest + 1 }, (_, past) => {
+    const one = drawn.find((other) => other.year === oldest + past);
+    return { year: oldest + past, index: one?.index, ads: one?.ads, found: one && inYears(one) };
+  });
 
   return (
     <>
       <section className="overflow-hidden pt-1 lg:pt-3">
         <div className="gutter">
-          <h1 className="title car-title">{title}</h1>
+          <h1 className="title car-title">
+            <Unbroken>{title}</Unbroken>
+          </h1>
           {unknown && (
             <p role="status" className="mt-2 leading-snug font-bold">
               {texts.otherYear}
@@ -198,8 +231,10 @@ export function CarValue({
         <Windshield body={body}>
           <div aria-live="polite" aria-atomic="true" className="contents">
             <p className="glass-car">
-              <b className="font-bold">{year.name}</b>,{" "}
-              <span className="inline-block">{miles[at].text}</span>
+              <b className="font-bold">
+                <Unbroken>{year.name}</Unbroken>
+              </b>
+              , <span className="inline-block">{miles[at].text}</span>
             </p>
             {isPrice(found) ? (
               <>
@@ -305,59 +340,99 @@ export function CarValue({
       </section>
 
       <section className="gutter py-14 lg:py-24">
-        {/* As tall as the longest one, so the pictures don't move away from the finger on them. */}
-        <div className="grid *:[grid-area:1/1]">
-          <h2 className="title max-w-[16em]">{year.worth}</h2>
-          {years.map((other) => (
-            <p key={other.year} aria-hidden="true" className="title invisible max-w-[16em]">
-              {other.worth}
-            </p>
-          ))}
-        </div>
-        <p className="mt-4 leading-snug lg:text-lg">{texts.tap}</p>
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-12 lg:grid-cols-2">
-          <RoadOfPrices
-            title={year.byMiles}
-            body={body}
-            road={road}
-            highest={highest}
-            miles={miles}
-            at={at}
-            onPick={(next) => pick({ at: next })}
-            texts={{ band: year.band, noPrice: texts.noPrice }}
-          />
-          <PriceByYear
-            title={miles[at].byYear}
-            body={body}
-            picked={year.year}
-            highest={highest}
-            tallest={tallestOf(100 * years.length, miles.length)}
-            // The picture has the prices for these miles, so they stay.
-            onPick={(index) => pick({ year: years.length - 1 - index, at })}
-            years={years
-              .map((other) => {
-                const one = other.found[at];
-                return {
-                  year: other.year,
-                  ...(isPrice(one)
-                    ? { amount: one.middle, price: one.price, ads: other.ads }
-                    : { price: texts.noPrice, ads: one.short }),
-                };
-              })
-              .reverse()}
-          />
+        <p className="leading-snug lg:text-lg">{texts.tap}</p>
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-14 lg:mt-10 lg:grid-cols-2">
+          <div className="flex h-full flex-col">
+            <Steady shown={year.worth} all={years.map(({ worth }) => worth)} />
+            {/* Its space is always there, so nothing moves when the range comes and goes. */}
+            <div className="mt-3 mb-auto box-content min-h-[3lh] pb-3 text-sm sm:min-h-[2lh]">
+              {road.some(Boolean) && (
+                <p className="flex items-center gap-2">
+                  <span aria-hidden="true" className="h-3 w-5 shrink-0 bg-[#93a5be]" />
+                  {year.band}
+                </p>
+              )}
+              <p className="font-bold">{range}</p>
+            </div>
+            <RoadOfPrices
+              name="by-miles"
+              body={body}
+              road={road}
+              highest={highest}
+              ticks={miles.map(({ short }) => short)}
+              spoken={road.map((one, place) => `${miles[place].text}: ${one?.price}`)}
+              at={at}
+              onPick={(next) => pick({ at: next })}
+              noPrice={texts.noPrice}
+            />
+          </div>
+          <div className="flex h-full flex-col gap-3">
+            <div className="mb-auto">
+              <Steady
+                shown={ends.text}
+                all={[usualByYear, ...miles.map(({ byYear }) => byYear)].map(({ text }) => text)}
+              />
+              {/* Side by side, each year has its own. */}
+              {drawn.length > SIDE_BY_SIDE && (
+                <p className="mt-3 min-h-[2lh] text-sm">{ends.ads}</p>
+              )}
+            </div>
+            {drawn.length <= SIDE_BY_SIDE ? (
+              <PriceByYear
+                body={body}
+                picked={year.year}
+                highest={highest}
+                onPick={(index) => pickYear(drawn[index].index)}
+                years={drawn.map((other) => {
+                  const one = inYears(other);
+                  return {
+                    year: other.year,
+                    ...(isPrice(one)
+                      ? { amount: one.middle, price: one.price, ads: other.ads }
+                      : { price: texts.noPrice, ads: one.short }),
+                  };
+                })}
+              />
+            ) : (
+              <RoadOfPrices
+                name="by-year"
+                body={body}
+                // Without the band of the other picture: it would need the ads of every year.
+                road={everyYear.map(({ found: one }) =>
+                  one && isPrice(one) ? { middle: one.middle, price: one.price } : undefined,
+                )}
+                highest={highest}
+                ticks={everyYear.map((one) => String(one.year))}
+                spoken={everyYear.map(({ year, found: one, ads }) =>
+                  one && isPrice(one) ? `${year}: ${one.price}, ${ads}` : "",
+                )}
+                at={everyYear.findIndex((one) => one.index === yearAt)}
+                onPick={(place) => {
+                  const closest = drawn.reduce((a, b) =>
+                    Math.abs(b.year - oldest - place) < Math.abs(a.year - oldest - place) ? b : a,
+                  );
+                  pickYear(closest.index);
+                }}
+                noPrice={texts.noPrice}
+              />
+            )}
+          </div>
         </div>
         <p className="mt-10 max-w-[60em] text-sm leading-snug text-muted">{texts.similar}</p>
       </section>
 
-      <section className="gutter here-or-there py-14 lg:py-24">
-        {(yearAt !== start.year || at !== start.at) && (
-          <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{texts.compared}</p>
-        )}
-        {children}
-      </section>
+      {children && (
+        <section className="gutter here-or-there py-14 lg:py-24">
+          {texts.compared && (yearAt !== start.year || at !== start.at) && (
+            <p className="yours mb-5 w-fit leading-snug font-bold lg:text-lg">{texts.compared}</p>
+          )}
+          {children}
+        </section>
+      )}
 
-      <OtherCars {...others} at={at} moved={own} miles={miles[at]} />
+      <OtherCars {...others} at={at} moved={own} miles={miles[at]}>
+        {find}
+      </OtherCars>
     </>
   );
 }

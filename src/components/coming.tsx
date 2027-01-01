@@ -2,13 +2,10 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { models, previews, updated } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
-import { slugOf } from "@/lib/slug";
-import { mainYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
-import { OpenCar } from "./open-car";
 import { SampleNotice } from "./sample-notice";
-import { ShownPrices } from "./shown-prices";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
 const OTHERS = ["trend", "method", "about"] as const;
@@ -76,22 +73,20 @@ function Deal({ price, low, high }: { price: number; low: number; high: number }
   );
 }
 
-/** "Pronto" when there is nothing to open yet, and "Nuevo" when there is. */
+/** "Pronto": there is nothing to open yet. */
 const Tag = ({ children }: { children: ReactNode }) => (
   <span className="ml-1 inline-block border border-current px-1.5 py-0.5 align-middle text-xs leading-none font-bold font-stretch-[100%]">
     {children}
   </span>
 );
 
-/** A picture and two lines. The first one takes a whole row on a computer. */
+/** A picture and two lines. */
 function Preview({
   title,
   about,
   car,
   usual,
   short,
-  wide = false,
-  link,
   children,
 }: {
   title: string;
@@ -101,41 +96,28 @@ function Preview({
   /** Its usual price, how many ads, all in one line. */
   usual?: string;
   /** On a phone, this small picture beside the text takes the place of the big one. */
-  short?: ReactNode;
-  wide?: boolean;
-  /** Leads to the page, when it exists. */
-  link?: ReactNode;
+  short: ReactNode;
   children: ReactNode;
 }) {
   const t = useTranslations("Next");
   return (
-    <li
-      className={`bg-paper p-5 text-ink sm:p-6 ${short ? "flex flex-wrap items-center gap-5 sm:flex-col sm:flex-nowrap sm:items-stretch" : "flex flex-col gap-5"} ${wide ? "sm:col-span-2 xl:col-span-4 lg:grid lg:grid-cols-[1fr_1.5fr] lg:items-center lg:gap-12 lg:p-8" : ""}`}
-    >
-      {short && (
-        <div className="w-26 sm:hidden" aria-hidden="true">
-          {short}
-        </div>
-      )}
-      <div
-        className={`flex-1 ${short ? "max-sm:hidden" : ""} ${wide ? "lg:order-2" : ""}`}
-        aria-hidden={!wide}
-      >
+    <li className="flex flex-wrap items-center gap-5 bg-paper p-5 text-ink sm:flex-col sm:flex-nowrap sm:items-stretch sm:p-6">
+      <div className="w-26 sm:hidden" aria-hidden="true">
+        {short}
+      </div>
+      <div className="flex-1 max-sm:hidden" aria-hidden="true">
         {car && <p className="font-bold lg:text-lg">{car}</p>}
         {usual && <p className="text-sm">{usual}</p>}
         {car && <div className="h-3 lg:h-5" />}
         {children}
       </div>
       {/* With no room beside the picture, it goes under it. */}
-      <div className={short ? "max-sm:flex-[1_1_10rem]" : ""}>
-        <h3
-          className={`leading-none font-extrabold font-stretch-[78%] ${wide ? "text-3xl lg:text-5xl" : short ? "text-[min(1.5rem,6.8vw)] sm:text-3xl" : "text-3xl"}`}
-        >
-          {title} <Tag>{t(link ? "new" : "soon")}</Tag>
+      <div className="max-sm:flex-[1_1_10rem]">
+        <h3 className="text-[min(1.5rem,6.8vw)] leading-none font-extrabold font-stretch-[78%] sm:text-3xl">
+          {title} <Tag>{t("soon")}</Tag>
         </h3>
-        <p className={`mt-2 leading-snug text-pretty ${wide ? "lg:text-lg" : ""}`}>{about}</p>
-        {link}
-        {short && usual && (
+        <p className="mt-2 leading-snug text-pretty">{about}</p>
+        {usual && (
           <p className="mt-1.5 text-xs leading-snug sm:hidden" aria-hidden="true">
             {usual}
           </p>
@@ -168,7 +150,11 @@ export function Coming({
   const foundOf = (car: OneOf) => {
     const model = models.find((one) => nameOf(one) === nameOf(car));
     const found = model?.years.find(({ year }) => year === car.year);
-    return { body: model?.body ?? "car", ads: found?.ads ?? 0, price: found?.price };
+    return {
+      gender: model ? genderOf(model) : "un",
+      ads: found?.ads ?? 0,
+      price: found?.price,
+    };
   };
   const usualOf = (car: OneOf) => {
     const { ads, price } = foundOf(car);
@@ -176,7 +162,6 @@ export function Coming({
   };
   const usualDeal = foundOf(deal).price;
   const suggested = foundOf(helper);
-  const start = `${slugOf(nameOf(models[0]))}-${mainYear(models[0].years)}`;
   const perMonth = t("budgetCar", { amount: dollars(budget.car) });
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
@@ -192,33 +177,6 @@ export function Coming({
         <ul
           className={`${isSample ? "mt-10" : "mt-4"} grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4`}
         >
-          <Preview
-            title={t("car")}
-            about={t("carAbout")}
-            wide
-            link={
-              <OpenCar start={start} pages={models.map((model) => slugOf(nameOf(model)))}>
-                {t("open")}
-              </OpenCar>
-            }
-          >
-            <ShownPrices
-              models={models.map((model) => ({
-                slug: slugOf(nameOf(model)),
-                body: model.body,
-                title: t("carByYear", { model: nameOf(model) }),
-                years: model.years
-                  .map(({ year, ads, price }) => ({
-                    year,
-                    amount: price?.dealers.price,
-                    price: price?.dealers.price ? dollars(price.dealers.price) : t("noPrice"),
-                    // With so few ads, nobody counted the dealers' ones apart.
-                    ads: price ? t("ads", { ads: price.dealers.ads }) : t("allAds", { ads }),
-                  }))
-                  .reverse(),
-              }))}
-            />
-          </Preview>
           <Preview
             title={t("check")}
             about={t("checkAbout")}
@@ -313,7 +271,7 @@ export function Coming({
               {suggested.price && (
                 <p className="max-w-[90%] self-start bg-white px-4 py-3">
                   {t("helperAnswer", {
-                    body: suggested.body,
+                    gender: suggested.gender,
                     model: nameOf(helper),
                     year: String(helper.year),
                     low: dollars(suggested.price.low),

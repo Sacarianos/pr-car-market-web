@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
@@ -27,7 +28,7 @@ export function TopModels({ ads: allAds, models, updated }: Market) {
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
       <h2 id={`top-${useLocale()}`} className="title max-w-[18em]">
-        {t("title", { body: first.body, model: nameOf(first), ads: number(first.ads) })}
+        {t("title", { gender: genderOf(first), model: nameOf(first), ads: number(first.ads) })}
       </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, all: number(allAds), date: day(updated.here, "long") })}

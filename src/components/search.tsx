@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { remembered } from "@/lib/address";
 import { findCar } from "@/lib/find-car";
 import { useFormats } from "@/lib/formats";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
@@ -229,7 +230,7 @@ export function Search({
     <section className="gutter grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-3 pt-1.5 pb-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:pt-10 lg:pb-10">
       <div>
         <h1 className="headline search" onFocus={() => speak("search")}>
-          <span className="block">{t("before", { body: model.body })}</span>{" "}
+          <span className="block">{t("before", { gender: genderOf(model) })}</span>{" "}
           <span className="mt-[0.14em] flex gap-[0.14em]">
             {yearFirst && yearField}
             <Field
@@ -270,7 +271,7 @@ export function Search({
           <p role="status" className="mb-3 leading-snug font-bold">
             {t("unknown", {
               model: nameOf(models[first]),
-              body: models[first].body,
+              gender: genderOf(models[first]),
               year: String(mainYear(models[first].years)),
             })}
           </p>
@@ -335,8 +336,7 @@ export function Search({
               })}
             </dl>
           )}
-          {/* Only the made-up cars have a page, until issue #12. */}
-          {isSample && (
+          {model.page && (
             <Link
               href={{
                 pathname: "/carro/[car]",
@@ -357,7 +357,7 @@ export function Search({
             href={`#finding-${locale}`}
             className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4"
           >
-            {t("next", { compared: String(compared.includes(slug)), body: model.body })}
+            {t("next", { compared: String(compared.includes(slug)), gender: genderOf(model) })}
             <svg viewBox="0 0 20 24" aria-hidden="true" className="h-4">
               <path d="M10 2v18M2 13l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
             </svg>

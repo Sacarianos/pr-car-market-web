@@ -1,6 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { everyPage } from "./pages";
+import { eachKind } from "./pages";
+
+/** Every page with the made-up cars. With the real ones, 9 of over 150 cars in each language. */
+const FEW = 9;
+/** Cars without a price. Their pages aren't in the site map. */
+const car = process.env.REAL_NUMBERS ? "ford-bronco" : "caguana-carey";
+const addresses = async (site = "") => [
+  ...(await eachKind(site, FEW)),
+  `/carro/${car}`,
+  `/en/car/${car}`,
+];
 
 test("every page opens, fits the screen, and works for everyone", async ({ page, baseURL }) => {
   test.setTimeout(180_000);
@@ -11,7 +21,7 @@ test("every page opens, fits the screen, and works for everyone", async ({ page,
   });
   page.on("requestfailed", (request) => problems.push(`${page.url()}: ${request.url()} failed`));
 
-  for (const path of await everyPage(baseURL ?? "")) {
+  for (const path of await addresses(baseURL)) {
     await test.step(path, async () => {
       const response = await page.goto(path, { waitUntil: "networkidle" });
       expect(response?.status(), "status").toBe(200);
@@ -40,7 +50,7 @@ test("no link on our own site is dead", async ({ page, request, baseURL }) => {
   test.setTimeout(180_000);
   const dead = new Set<string>();
   const seen = new Set<string>();
-  for (const path of await everyPage(baseURL ?? "")) {
+  for (const path of await addresses(baseURL)) {
     await page.goto(path);
     const links = await page
       .locator("a[href]")

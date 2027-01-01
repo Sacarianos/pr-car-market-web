@@ -180,6 +180,19 @@
       padding-block: 2.5rem 3.25rem;
     }
   }
+  /* A phone held sideways: the whole price is on the first screen. */
+  @media (width < 64rem) and (height < 30rem) {
+    .glass-text {
+      min-height: 18rem;
+      padding-block: 1.75rem 2.5rem;
+    }
+    .glass-text .paint {
+      font-size: min(150cqi / var(--letters), 26vh);
+    }
+    .glass-text .paint-words {
+      font-size: 18vh;
+    }
+  }
   .paint {
     margin-block: 0.12em 0.22em;
     color: white;
@@ -224,13 +237,13 @@
   /* The prices by year. Their letters are never wider than the room of a year. */
   .year-price {
     --most: 0.9375rem;
-    --wide: 4;
+    --wide: calc(var(--digits) * 0.5715);
     width: min-content;
     font-size: min(var(--most), (100cqi / var(--years) - 5px) / var(--wide));
     text-align: center;
     @media (width < 25rem) {
       --most: 0.8125rem;
-      --wide: 3.2;
+      --wide: calc(var(--digits) * 0.4572);
     }
     @media (width >= 40rem) {
       --most: 1.25rem;
@@ -250,11 +263,24 @@
       padding-block: 1.25rem 1.5rem;
     }
   }
+  /* Over each picture of a car, also when they are side by side. */
+  .chart-title {
+    font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    font-stretch: 78%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 850;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    text-wrap: balance;
+  }
   .car-title {
     font-size: clamp(2rem, 9.2vw, 4rem);
     text-align: center;
     @media (width >= 64rem) {
       font-size: min(4.6vw, 8.5vh, 4rem);
+    }
+    @media (40rem <= width < 64rem) and (height < 30rem) {
+      font-size: min(1.75rem, 4.6vw);
     }
   }
 
