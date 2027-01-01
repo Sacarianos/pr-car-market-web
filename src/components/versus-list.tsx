@@ -154,9 +154,9 @@ export function VersusList({
   );
 
   return (
-    <>
-      {/* While someone searches on a phone, a shorter list doesn't move the box under their eyes. */}
-      <section className={`gutter bg-white py-14 lg:py-20 ${search ? "max-lg:min-h-svh" : ""}`}>
+    // While someone searches on a phone, a shorter list doesn't move the box under their eyes.
+    <div className={`flex flex-col ${search ? "max-lg:min-h-svh" : ""}`}>
+      <section className="gutter bg-white py-14 last:grow lg:py-20">
         <h2 className="title">{texts.list}</h2>
         <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-5">
           <label className="block grow basis-64 lg:max-w-sm">
@@ -285,7 +285,7 @@ export function VersusList({
         )}
       </section>
       {(without.length > 0 || !search.trim()) && (
-        <section className="gutter on-ink bg-ink py-14 text-paper lg:py-20">
+        <section className="gutter on-ink grow bg-ink py-14 text-paper lg:py-20">
           <h2 className="title">{texts.without}</h2>
           <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-2">
             {without.map(({ reason, cars: names }) => (
@@ -313,6 +313,6 @@ export function VersusList({
           {anyCar}
         </section>
       )}
-    </>
+    </div>
   );
 }

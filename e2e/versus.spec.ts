@@ -121,6 +121,9 @@ test.describe("with the made-up cars", () => {
       await search(page).fill(text);
       expect(Math.abs(((await search(page).boundingBox())?.y ?? 0) - before), text).toBeLessThan(2);
     }
+    // The reason why a car isn't compared is as close.
+    await search(page).fill("carey");
+    await expect(page.getByRole("heading", { name: "Sin comparar" })).toBeInViewport();
   });
 
   test("an unsure number says why", async ({ page }) => {

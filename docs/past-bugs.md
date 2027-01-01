@@ -121,3 +121,8 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   to draw something needs everything the first one says. (#41)
 - A model with 9 similar ads and no price said that no year had 8. Say only the reason that the numbers
   prove, and test each one. (#41)
+- The search of the list said that a "Toyota Corolla 2021" and a "Nissan Altima" didn't exist: one had a
+  year, and the other has a page but no comparison. Search for every car the site knows, written the
+  way people write it. (#44)
+- With the results under the keyboard of a phone, a search looked like it did nothing. Test a search at
+  the height that a keyboard leaves. (#44)

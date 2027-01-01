@@ -75,6 +75,7 @@ The owner wants it to look amazing, so design gets the most effort.
 - **The list of here vs. the US** has every compared model, from the priciest here to the cheapest. It says
   when a number isn't sure: with fewer than 20 ads here, or when 2WD or 4WD moves it 5 points or more
   and many ads don't say which. The laptop sends those two numbers.
+- **Its search knows every model of the site.** One that isn't compared shows its reason and the way to its page.
 - **The Ford Bronco is in that list** and not on Home: the comparison only uses ads that say their
   version, and Home needs its prices by year.
 - **The database is down:** each page keeps its last good numbers, with their date. If it never had any,
