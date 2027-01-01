@@ -292,7 +292,7 @@ export function StretchCar({
       {apart && (
         <text
           x="392"
-          y={gap > 0 ? roof - 12 : roof + 14}
+          y={roof - 12}
           textAnchor="end"
           className={`car-label ${gap > 0 ? "fill-more" : "fill-less"}`}
         >

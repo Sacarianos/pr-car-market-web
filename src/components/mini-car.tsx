@@ -26,7 +26,8 @@ export function MiniCarDrawings() {
             viewBox={FRAMES[body]}
             preserveAspectRatio="xMinYMax"
           >
-            <path d={`${rear}${front}M${cut - 35} ${roof}H${cut + 35}V${sill}H${cut - 35}Z`} />
+            <path d={`${rear}${front}`} />
+            <rect x={cut - 35} y={roof} width="70" height={sill - roof} />
             <g className="mini-glass">
               <path d={`${rearGlass}${frontGlass}`} />
               <rect x={cut - 33} width="29" {...glass} />

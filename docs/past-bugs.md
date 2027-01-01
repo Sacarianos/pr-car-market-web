@@ -101,3 +101,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   so a reload changed the price. Test a page with a full address too, and reload it. (#36)
 - A test waited for an address that the page before already had, so on a slow computer it went on too
   soon and failed on `main`. Wait for something only the next page has. (#37)
+- The difference in dollars was written on the car, blue on blue, so a big one would have lost its
+  minus sign. Draw the largest number the real data can hold, not only the sample's. (#39)
