@@ -424,7 +424,7 @@
   /* The red front. Its first two units are always behind the car. */
   .car-extra {
     transform: scaleX(calc((var(--extra-now) + 2) / 100));
-    transform-origin: 222px 0;
+    transform-origin: calc(var(--cut) + 32px) 0;
   }
   .car-extra-front {
     transform: translateX(calc(var(--extra-now) * 1px));
@@ -434,11 +434,11 @@
   }
   .car-rear-door {
     transform: scaleX(var(--straight-now));
-    transform-origin: 156px 0;
+    transform-origin: calc(var(--cut) - 34px) 0;
   }
   .car-front-door {
     transform: translateX(calc(var(--lost-now) * -0.5px)) scaleX(var(--straight-now));
-    transform-origin: 190px 0;
+    transform-origin: var(--cut) 0;
   }
   .car-rear-pillar,
   .car-front-pillar {

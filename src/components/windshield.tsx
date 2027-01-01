@@ -1,7 +1,7 @@
 import { type ReactNode, useId } from "react";
 import type { Body } from "./stretch-car";
 
-/** Where the roof starts, and how round it is. An SUV stands straighter. */
+/** Where the roof starts, and how round it is. An SUV and a pickup stand straighter. */
 type Front = { roof: number; arch: number; bow: number; round: number };
 
 /** In a drawing of 1000 by 500. On a phone the glass needs all the width, so there are no mirrors. */
@@ -10,11 +10,15 @@ const FRONTS: Record<"narrow" | "wide", { ground: number } & Record<Body, Front>
     ground: 24,
     car: { roof: 88, arch: 24, bow: 26, round: 44 },
     suv: { roof: 56, arch: 10, bow: 12, round: 30 },
+    pickup: { roof: 56, arch: 10, bow: 12, round: 30 },
+    van: { roof: 70, arch: 18, bow: 20, round: 40 },
   },
   wide: {
     ground: 92,
     car: { roof: 186, arch: 26, bow: 30, round: 46 },
     suv: { roof: 140, arch: 12, bow: 14, round: 30 },
+    pickup: { roof: 140, arch: 12, bow: 14, round: 30 },
+    van: { roof: 160, arch: 20, bow: 22, round: 40 },
   },
 };
 

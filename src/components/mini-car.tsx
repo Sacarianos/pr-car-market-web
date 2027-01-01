@@ -5,15 +5,20 @@ import { type Body, shapes } from "./stretch-car";
 export const MINI = { width: 34, car: 28, height: 12 };
 
 /** Where each drawing starts and how long it is, so that every car starts right at its "x". */
-const FRAMES = { car: "1 -24 400 156", suv: "20 -24 380 156" };
+const FRAMES = {
+  car: "1 -24 400 156",
+  suv: "20 -24 380 156",
+  pickup: "0 -24 400 156",
+  van: "0 -24 400 156",
+};
 
-/** Goes on the page once. Every small car is a copy of one of these two drawings. */
+/** Goes on the page once. Every small car is a copy of one of these drawings. */
 export function MiniCarDrawings() {
   const locale = useLocale();
   return (
     <svg className="absolute size-0" aria-hidden="true">
       {(Object.keys(shapes) as Body[]).map((body) => {
-        const { rear, front, rearGlass, frontGlass, roof, sill, glass, wheels } = shapes[body];
+        const { cut, rear, front, rearGlass, frontGlass, roof, sill, glass, wheels } = shapes[body];
         return (
           <symbol
             key={body}
@@ -21,11 +26,12 @@ export function MiniCarDrawings() {
             viewBox={FRAMES[body]}
             preserveAspectRatio="xMinYMax"
           >
-            <path d={`${rear}${front}M155 ${roof}H225V${sill}H155Z`} />
+            <path d={`${rear}${front}`} />
+            <rect x={cut - 35} y={roof} width="70" height={sill - roof} />
             <g className="mini-glass">
               <path d={`${rearGlass}${frontGlass}`} />
-              <rect x="157" width="29" {...glass} />
-              <rect x="194" width="29" {...glass} />
+              <rect x={cut - 33} width="29" {...glass} />
+              <rect x={cut + 4} width="29" {...glass} />
               <circle cx={wheels.rear} cy={wheels.y} r={wheels.arch + 4} />
               <circle cx={wheels.front} cy={wheels.y} r={wheels.arch + 4} />
             </g>

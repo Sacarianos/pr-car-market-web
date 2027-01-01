@@ -78,6 +78,49 @@ test("the Auto.dev badge follows its rules", async ({ page }) => {
   }
 });
 
+test("each kind of car has its own drawing and its own word", async ({ page }) => {
+  const drawings = new Set<string>();
+  for (const [model, body, word] of [
+    ["Coquí", "car", "un"],
+    ["Ceiba", "suv", "una"],
+    ["Guaraguao", "pickup", "una"],
+    ["Múcaro", "van", "una"],
+  ] as const) {
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    await lookUp(page, model);
+    await expect(page.locator("h1")).toContainText(`¿Cuánto vale ${word} `);
+    const lot = page.getByTestId("answer").locator("use").first();
+    await expect(lot).toHaveAttribute("href", `#mini-es-${body}`);
+    drawings.add(await page.locator(`#mini-es-${body}`).innerHTML());
+    await expect(page.getByTestId("finding")).toContainText(new RegExp(`^${word} `, "i"));
+  }
+  expect(drawings.size).toBe(4);
+});
+
+test("the difference in dollars is written above the car, never on it", async ({ page }) => {
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+    [1280, 800],
+  ]) {
+    await page.setViewportSize({ width, height });
+    // One asks more than the US, and the other one less.
+    for (const car of ["boriken-guaraguao", "boriken-mucaro"]) {
+      await page.goto(`/carro/${car}`);
+      const room = await page
+        .locator("svg.car-scene:has(.car-label)")
+        .first()
+        .evaluate((scene) => {
+          const bottom = scene.querySelector(".car-label")?.getBoundingClientRect().bottom ?? 0;
+          const roof = scene.querySelector(".car")?.getBoundingClientRect().top ?? 0;
+          return roof - bottom;
+        });
+      expect(room, `${car}, ${width} by ${height}`).toBeGreaterThan(0);
+    }
+  }
+});
+
 test("nobody can take the made-up numbers for real ones", async ({ page }) => {
   for (const [path, notice] of [
     ["/", "carros y números inventados"],

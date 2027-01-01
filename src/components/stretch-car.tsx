@@ -4,20 +4,23 @@ import type { CSSProperties } from "react";
 const US_LENGTH = 400;
 
 /**
- * The car is cut between its two doors. Next to the cut, the roof, the windows, and the doors are
- * straight, so that part can get longer or shorter and the slopes at both ends keep their shape.
+ * Each car has its "cut" between its two doors. On both sides of it, the roof, the windows, and the
+ * doors are straight, so that part can get longer or shorter and the slopes at both ends keep their
+ * shape.
  */
-const CUT = 190;
 const STRAIGHT = 34;
 /** The straight part can lose this much before the whole car has to be squeezed. */
 const CAN_LOSE = 52;
 
 /**
  * Drawn from the real measurements: a Toyota Corolla sedan (4,630 mm long, 2,700 between the
- * wheels) and a four-door Ford Bronco (4,810 and 2,949). The ground is at 132.
+ * wheels) and a four-door Ford Bronco (4,810 and 2,949). The pickup is a Toyota Tacoma with four
+ * doors and the short bed, and the van a Dodge Grand Caravan, both measured on a photo of their
+ * side. The ground is at 132.
  */
 export const shapes = {
   car: {
+    cut: 190,
     roof: 8.5,
     sill: 113,
     glass: { y: 17, height: 30 },
@@ -40,6 +43,7 @@ export const shapes = {
     step: false,
   },
   suv: {
+    cut: 190,
     roof: -22,
     sill: 99,
     glass: { y: -13, height: 37 },
@@ -59,6 +63,54 @@ export const shapes = {
     mirror: "M243 27V12C243 9 245 7 248 7H259C262 7 264 9 264 12V22C264 25 262 27 259 27Z",
     wheels: { rear: 87, front: 332, y: 98, tire: 34, rim: 21, arch: 39 },
     step: true,
+  },
+  pickup: {
+    cut: 212,
+    roof: 2,
+    sill: 100,
+    glass: { y: 10.5, height: 29 },
+    doorBottom: 96,
+    handle: 50,
+    rear: "M180 2H151C145 2 142 3.5 141 6.5L131 36.5H6C4 36.5 3.2 37.5 3.2 40V70H1.5C.5 70 0 70.5 0 72V90C0 92 1 93 3 93H21L25 91H66L70 100H180Z",
+    rearGlass:
+      "M182 10.5H164C160 10.5 158 12 157.5 15L156 30C156 33.5 158 35.5 162 36.5L174 39.5H182Z",
+    rearLines:
+      "M140 37V99M153 10C149.5 24 148 40 147.5 96.7H180M0 70H17V92.5M56.6 93A39.5 39.5 0 0 1 132.4 93",
+    rearLamp: "M6 41.5L16 43C17.5 50 17 58 15 65.5L6 64.5Z",
+    rearHandle: 153,
+    front:
+      "M244 2C254 3 261 8 270 17L283 29.5C288 34 292 37.5 297 39C318 37 346 40 371 44.5C384 47 391.5 51 393.5 58L395 84L400 88V92C400 97 396 101 390 101H369L366 100H244Z",
+    frontGlass: "M241 10.5H243C252 11.5 258 15.5 264 22L277 36C278.5 38 278 39.5 275.5 39.5H241Z",
+    frontLines:
+      "M244 96.7H294V42M298.1 93A39.5 39.5 0 0 1 373.9 93M371 84H395M300 43C325 42 350 44 366 48",
+    frontLamp: "M364 52.5L388 54.5C390.5 58 390.5 62 389 65.5L379 63.5C373 60.5 368 57 364 52.5Z",
+    mirror: "M269 41V33C269 30 271 28 274 28H281C285 28 287 31 287 34V41Z",
+    wheels: { rear: 94.5, front: 336, y: 104, tire: 28, rim: 17.5, arch: 33.5 },
+    step: false,
+  },
+  van: {
+    cut: 211,
+    roof: -8,
+    sill: 113,
+    glass: { y: -1, height: 42 },
+    doorBottom: 106,
+    handle: 56,
+    rear: "M180-8C148-10 106-10.5 80-9.5C66-8.5 56-7 48-2.5C40 3 34 11 28 18L13 36C9.5 41 8.8 46 9.2 52L11 70.5C4 71.5 0 75 0 82C.5 90 3 96 10 100C24 102.5 38 104 49 105L58 113H180Z",
+    rearGlass:
+      "M182-1C166-2.5 150-3 134.5-3C132 10 130 24 129.5 37.5L182 41ZM128-3.5C112-4 96-4 82-3.5C70-2.5 61 0 54 5C47 10 41 17 37 24C35.5 27 36.5 28.8 39 29.3L123.5 36.5C124 22 125.5 9 128-3.5Z",
+    rearLines: "M131.5-9C129 8 126 24 126.5 40C127 62 130 84 136 106.7H180M11 70.5H51",
+    rearLamp:
+      "M16.5 37L28 38.5C31 39 31.5 42 30.5 45C28.5 50 24 55 18 58.5L12.5 60.8C11.5 52 12 43 16.5 37Z",
+    rearHandle: 190,
+    front:
+      "M243-8C254-6.5 262-2 272 4L290 16C302 24 314 33 328 41C344 43.5 360 49 374 56C385 62 392 70 395.5 82L399.5 85.5V100C399 108 396 112.5 389 113H243Z",
+    frontGlass: "M240-1H242C251 0 258 4 265 9.5L289 27V43.5L240 41Z",
+    frontLines: "M243 106.7H294C300 92 303.5 74 301 46M370 84.5H399",
+    frontLamp:
+      "M371 65.5C377 64 382 64.5 384.5 67C387.5 70.5 389.5 74 390 78.5C385 79 379.5 78.5 377 77C374 74 372 70 371 65.5Z",
+    mirror: "M288 45V33C288 29 290 27 294 27H298C302 27 304 30 304 34V45Z",
+    wheels: { rear: 82, front: 339, y: 104, tire: 28, rim: 19, arch: 33 },
+    step: false,
   },
 };
 
@@ -128,11 +180,17 @@ export function StretchCar({
   us?: { name: string; price: string };
 }) {
   const shape = shapes[body];
-  const { roof, sill, glass, doorBottom, wheels, handle } = shape;
+  const { cut, roof, sill, glass, doorBottom, wheels, handle } = shape;
+  // On a minivan both handles are next to the cut, so the rear one moves with it.
+  const handleMoves = shape.rearHandle > cut - STRAIGHT;
+  const rearHandle = (
+    <rect x={shape.rearHandle} y={handle} width="14" height="4" rx="2" className="fill-paper" />
+  );
   const extra = (Math.max(gap, 0) / 100) * US_LENGTH;
   const missing = (Math.max(-gap, 0) / 100) * US_LENGTH;
   const lost = Math.min(missing, CAN_LOSE);
   const sizes = {
+    "--cut": `${cut}px`,
     "--extra": extra,
     "--lost": lost,
     "--straight": (2 * STRAIGHT - lost) / (2 * STRAIGHT),
@@ -155,7 +213,7 @@ export function StretchCar({
         {/* Both are the front of the car, behind it: one goes further, and the other one stays. */}
         <g className={`car-more fill-more ${extra > 0 ? "" : "opacity-0"}`}>
           <rect
-            x={CUT + STRAIGHT - 2}
+            x={cut + STRAIGHT - 2}
             y={roof}
             width="100"
             height={sill - roof}
@@ -164,23 +222,16 @@ export function StretchCar({
           <path d={shape.front} className="car-extra-front" />
         </g>
         <g className={`fill-less ${missing > 0 ? "" : "opacity-0"}`}>
-          <rect x={CUT - STRAIGHT} y={roof} width={2 * STRAIGHT} height={sill - roof} />
+          <rect x={cut - STRAIGHT} y={roof} width={2 * STRAIGHT} height={sill - roof} />
           <path d={shape.front} />
         </g>
         <g className="car-body">
-          <Straight shape={shape} x={CUT - STRAIGHT} width={STRAIGHT} name="car-rear-door" />
+          <Straight shape={shape} x={cut - STRAIGHT} width={STRAIGHT} name="car-rear-door" />
           <path d={shape.rear} />
           <path d={shape.rearGlass} className="fill-paper" />
           <path d={shape.rearLines} {...lines} />
           <path d={shape.rearLamp} className="fill-paper" />
-          <rect
-            x={shape.rearHandle}
-            y={handle}
-            width="14"
-            height="4"
-            rx="2"
-            className="fill-paper"
-          />
+          {!handleMoves && rearHandle}
           {shape.step && (
             <>
               <rect y="24" width="16" height="66" rx="5" />
@@ -190,7 +241,7 @@ export function StretchCar({
           <circle cx={wheels.rear} cy={wheels.y} r={wheels.arch} className="fill-paper" />
           <Wheel x={wheels.rear} wheels={wheels} />
 
-          <Straight shape={shape} x={CUT} width={STRAIGHT} name="car-front-door" />
+          <Straight shape={shape} x={cut} width={STRAIGHT} name="car-front-door" />
 
           <g className="car-front">
             <path d={shape.front} />
@@ -204,9 +255,10 @@ export function StretchCar({
           </g>
 
           <g className="car-rear-pillar">
-            <rect x={CUT - 5} y={glass.y - 1} width="5" height={glass.height + 2} />
+            <rect x={cut - 5} y={glass.y - 1} width="5" height={glass.height + 2} />
+            {handleMoves && rearHandle}
             <rect
-              x={CUT - 0.7}
+              x={cut - 0.7}
               y={roof}
               width="1.4"
               height={doorBottom - roof}
@@ -214,8 +266,8 @@ export function StretchCar({
             />
           </g>
           <g className="car-front-pillar">
-            <rect x={CUT + 0.7} y={glass.y - 1} width="5" height={glass.height + 2} />
-            <rect x={CUT + 7} y={handle} width="14" height="4" rx="2" className="fill-paper" />
+            <rect x={cut + 0.7} y={glass.y - 1} width="5" height={glass.height + 2} />
+            <rect x={cut + 7} y={handle} width="14" height="4" rx="2" className="fill-paper" />
           </g>
         </g>
       </g>
@@ -240,7 +292,7 @@ export function StretchCar({
       {apart && (
         <text
           x="392"
-          y={gap > 0 ? roof - 12 : roof + 14}
+          y={roof - 12}
           textAnchor="end"
           className={`car-label ${gap > 0 ? "fill-more" : "fill-less"}`}
         >
