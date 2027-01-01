@@ -1,6 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
 import { HOMES } from "./pages";
-import { touching } from "./touching";
 
 const CARS = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
 
@@ -661,7 +660,10 @@ test("the picked car and town are still there after leaving the site and coming 
     await page.goto("about:blank");
     await page.goBack();
     // It is in the address, so wait for the code: only then can it change the car.
-    await expect(page.getByTestId("by-year")).toContainText(car);
+    await expect(page.getByRole("link", { name: /^(Por millas|By miles)$/ })).toHaveAttribute(
+      "href",
+      new RegExp(`anio=${year}`),
+    );
     await expect(page.getByLabel(/^(Modelo|Model)$/).locator("option:checked")).toHaveText(car);
     await expect(page.getByLabel(/^(Año|Year)$/).locator("option:checked")).toHaveText(year);
     expect(page.url(), car).toBe(address);
@@ -741,27 +743,6 @@ test("a model without the picked year shows the closest one with a price", async
   // The year someone chose comes back with a model that has it.
   await lookUp(page, "Yagrumo");
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2019");
-});
-
-test("the prices by year are of the picked car, and a missing one says so", async ({ page }) => {
-  await page.goto("/");
-  const picture = page.getByTestId("by-year");
-  await expect(picture).toContainText("Yunque Coquí por año");
-  await lookUp(page, "Ceiba");
-  await expect(picture).toContainText("Cordillera Ceiba por año");
-  await expect(picture).toContainText("Sin precio");
-  await expect(picture).toContainText("5 anuncios en total");
-  await expect(picture).toContainText("3 anuncios en total");
-  // Also on the narrowest phones, no year is left out.
-  for (const width of [320, 390]) {
-    await page.setViewportSize({ width, height: 700 });
-    for (const words of ["$23,900", "$26,300", "$28,500", "Sin precio", "2021", "2023"])
-      await expect(
-        picture.locator("b", { hasText: words }).filter({ visible: true }),
-        `${words}, ${width} wide`,
-        // 2018, 2019, and 2023 have too few ads.
-      ).toHaveCount(words === "Sin precio" ? 3 : 1);
-  }
 });
 
 test("the name of the site leads to the top, with the picked car", async ({ page }) => {
@@ -899,19 +880,6 @@ test("picking a car doesn't scroll the page", async ({ page }) => {
     await page.keyboard.press("ArrowDown");
     await expect(cars.nth(row)).toBeChecked();
     expect(await page.evaluate(() => window.scrollY), `row ${row + 1}`).toBe(start);
-  }
-});
-
-test("the words in the picture of every year never touch", async ({ page }) => {
-  await page.goto("/");
-  const picture = page.getByTestId("by-year");
-  // The first car has a price for every year. Ceiba has one without it.
-  for (const [car, width] of (["Coquí", "Ceiba"] as const).flatMap((car) =>
-    [320, 375, 390, 401, 430, 640, 1024, 1280].map((width) => [car, width] as const),
-  )) {
-    await page.setViewportSize({ width, height: 800 });
-    await lookUp(page, car);
-    expect(await touching(picture), `${car}, ${width} wide`).toEqual([]);
   }
 });
 
@@ -1074,7 +1042,7 @@ test("coming back to Home by a link also shows what a reload shows", async ({ pa
   await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
   // Home's own address also has the car, as "?carro=". Without the slash, this wouldn't wait.
   await expect(page).toHaveURL(/\/carro\/yunque-coqui/);
-  await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Puerto Rico Car Market" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(year(page).locator("option:checked")).toHaveText("2021");
   await expect(usual).toHaveText(before, { useInnerText: true });

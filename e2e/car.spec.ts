@@ -14,6 +14,11 @@ const CARS = [
   "cordillera-ceiba",
 ];
 
+/** More years than fit side by side, a price of six digits, and every odd case of the real cars. */
+const MANY = ["/carro/caguana-tabonuco-xl", "/en/car/caguana-tabonuco-xl"];
+/** Too few ads for any price. */
+const FEW = ["/carro/caguana-carey", "/en/car/caguana-carey"];
+
 const glass = (page: Page) => page.getByTestId("windshield").filter({ visible: true });
 const painted = (page: Page) => page.getByTestId("painted").filter({ visible: true });
 // Next.js keeps the page in the other language, hidden.
@@ -38,7 +43,7 @@ test("changing the year or the miles changes the price on the windshield", async
     await expect(glass(page)).toContainText("80,000");
     // The rest of the page is about the same car.
     await expect(page.getByTestId("by-miles")).toContainText("$22,000");
-    await expect(page.getByTestId("by-year")).toContainText("80,000");
+    await expect(page.getByTestId("by-year").locator("..")).toContainText("80,000");
     // The address has it too: it survives a reload.
     await expect(page).toHaveURL(/\?anio=2023&millas=80000$/);
     await page.reload();
@@ -125,7 +130,7 @@ test("the slider works with only a keyboard, and is read out loud", async ({ pag
 test("a keyboard can be seen on the year and on the miles", async ({ page }) => {
   await page.goto(COQUI[0]);
   for (const [control, ringed] of [
-    [year(page), ".year-field"],
+    [year(page), "[data-testid=controls] .year-field"],
     [miles(page), ".slider-car"],
   ] as const) {
     await page.keyboard.press("Tab");
@@ -242,10 +247,17 @@ test("a tap on the prices by year picks that year, also on its name", async ({ p
     if (!box) throw new Error(`No ${words}`);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   };
-  await tap("by-year", "$24,200");
+  // Until someone chooses the miles, each year has its usual ones.
+  await expect(page.getByTestId("by-year").locator("..")).toContainText("Con sus millas usuales");
+  await tap("by-year", "$25,900");
   await expect(year(page).locator("option:checked")).toHaveText("2023");
-  await expect(painted(page)).toHaveText("$24,200");
-  await expect(miles(page), "the price that was tapped is for these").toHaveValue("50000");
+  await expect(painted(page)).toHaveText("$25,900");
+  await expect(miles(page), "the price that was tapped is for these").toHaveValue("30000");
+  await miles(page).fill("50000");
+  await tap("by-year", "$20,900");
+  await expect(year(page).locator("option:checked")).toHaveText("2021");
+  await expect(painted(page)).toHaveText("$20,900");
+  await expect(miles(page), "the chosen ones stay").toHaveValue("50000");
   await tap("by-year", "2019");
   await expect(year(page).locator("option:checked")).toHaveText("2019");
   await tap("by-miles", "90,000");
@@ -256,7 +268,7 @@ test("the comparison says so when it is about another year or other miles", asyn
   await page.goto(COQUI[0]);
   const section = page.locator("section").filter({ has: page.getByTestId("us-price") });
   const note = "Esta comparación es del 2021, con 45,000 millas.";
-  await expect(section).toContainText("El Yunque Coquí 2021");
+  await expect(section).toContainText("El Yunque Coquí usado pide 28% más aquí.");
   await expect(section).not.toContainText(note);
   await year(page).selectOption("2020");
   await expect(section).toContainText(note);
@@ -467,7 +479,7 @@ for (const size of ["320x640", "390x800", "768x1024", "1024x768", "1280x720", "1
     await page.emulateMedia({ reducedMotion: "reduce" });
     const [width, height] = size.split("x").map(Number);
     await page.setViewportSize({ width, height });
-    for (const car of CARS)
+    for (const car of [...CARS, "caguana-tabonuco-xl"])
       for (const path of [`/carro/${car}`, `/en/car/${car}`]) {
         await page.goto(path);
         await page.evaluate(() => document.fonts.ready);
@@ -519,19 +531,148 @@ for (const size of ["320x640", "360x740", "412x839", "768x1024", "1280x720", "14
     }
   });
 
+for (const size of ["667x375", "740x360", "844x390", "932x430"])
+  test(`a phone held sideways shows the whole price on the first screen, ${size}`, async ({
+    page,
+  }) => {
+    const [width, height] = size.split("x").map(Number);
+    await page.setViewportSize({ width, height });
+    for (const path of [COQUI[0], MANY[1]]) {
+      await page.goto(path);
+      await expect(painted(page), path).toBeInViewport({ ratio: 1 });
+    }
+  });
+
+test("a car with many years has a road with every price, and a tap picks a year", async ({
+  page,
+}) => {
+  await page.goto(MANY[0]);
+  await expect(painted(page)).toHaveText("$114,200");
+  const years = page.getByTestId("by-year");
+  await expect(years.locator("..")).toContainText(/el del|la del 2010 pide \$[\d,]+ y la del 2025/);
+  // A screen reader gets each one. 2026, 2017, and 2014 have no price, and 2013 isn't here at all.
+  const prices = years.getByRole("listitem");
+  await expect(prices).toHaveCount(13);
+  await expect(prices.last()).toHaveText("2025: $114,200");
+  const road = years.getByTestId("road");
+  await road.scrollIntoViewIfNeeded();
+  const box = await road.boundingBox();
+  if (!box) throw new Error("No road");
+  const tap = (place: number) =>
+    page.mouse.click(box.x + (box.width * (place + 0.5)) / 16, box.y + box.height / 2);
+  await tap(10);
+  await expect(year(page).locator("option:checked")).toHaveText("2020");
+  await expect(years.getByTestId("prices")).toContainText(await painted(page).innerText());
+  // Nobody listed a 2013: the closest one.
+  await tap(3);
+  await expect(year(page).locator("option:checked")).toHaveText(/^201[24]$/);
+});
+
+test("a year says why it has no price, and never $0 less", async ({ page }) => {
+  for (const [asked, words] of [
+    ["2026", "9 anuncios parecidos no bastan para la del 2026."],
+    ["2014", "Solo 5 anuncios parecidos"],
+    ["1987", "Solo 1 anuncio parecido"],
+  ]) {
+    await page.goto(`${MANY[0]}?anio=${asked}`);
+    await expect(glass(page), asked).toContainText(words);
+    await expect(glass(page), asked).not.toContainText("$");
+  }
+  await page.goto(`${MANY[0]}?anio=2015`);
+  await expect(painted(page)).toContainText("$");
+  await expect(
+    page.getByRole("heading", {
+      name: "Los anuncios del 2015 no muestran cuánto baja con las millas.",
+    }),
+  ).toBeVisible();
+  await expect(page.getByText(/pierde \$0|pierde undefined/)).toHaveCount(0);
+});
+
+test("a car with too few ads says why, and search engines skip it", async ({ page, request }) => {
+  for (const [path, words, see] of [
+    [FEW[0], "Hay 11 anuncios, pero ningún año junta 8 parecidos", "Ver"],
+    [FEW[1], "There are 11 ads, but no year has 8 similar ones", "See it"],
+  ]) {
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Caguana Carey");
+    await expect(page.locator("main")).toContainText(words);
+    await expect(page.locator("main")).not.toContainText("$");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator("main").getByRole("link", { name: see })).toBeVisible();
+  }
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("carey");
+});
+
+test("the list leads to any model, also the ones without a price", async ({ page }) => {
+  const make = page.getByLabel(/^(Marca|Make)$/).filter({ visible: true });
+  const model = page.getByLabel(/^(Modelo|Model)$/).filter({ visible: true });
+  const see = page.getByRole("link", { name: /^(Ver|See it)$/ }).filter({ visible: true });
+  await page.goto(COQUI[0]);
+  // It starts with another car of the same make: the most listed one.
+  await expect(make.locator("option:checked")).toHaveText("Yunque");
+  await expect(model.locator("option:checked")).not.toHaveText("Coquí");
+  await make.selectOption("Caguana");
+  await expect(model.locator("option:checked")).toHaveText("Pitirre");
+  await expect(model.locator("option")).toHaveText(["Carey", "Pitirre", "Tabonuco-XL"]);
+  await model.selectOption("Carey");
+  await see.click();
+  await expect(page).toHaveURL(/\/carro\/caguana-carey$/);
+  await make.selectOption("Cordillera");
+  await model.selectOption("Ceiba");
+  await see.click();
+  await expect(page).toHaveURL(/\/carro\/cordillera-ceiba$/);
+  await expect(painted(page)).toHaveText("$28,000");
+});
+
+test("a make or a model picked before the page finishes loading stays", async ({ page }) => {
+  let release = () => {};
+  let held = Promise.resolve();
+  await page.route("**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  const see = page.getByRole("link", { name: "Ver", exact: true });
+  for (const [list, words, address] of [
+    ["Marca", "Cordillera", /\/carro\/cordillera-/],
+    ["Modelo", "Yagrumo", /\/carro\/yunque-yagrumo$/],
+  ] as const) {
+    held = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.goto(COQUI[0], { waitUntil: "domcontentloaded" });
+    await page.getByLabel(list).selectOption(words);
+    release();
+    await expect(see).toHaveAttribute("href", address);
+    await expect(page.getByLabel(list).locator("option:checked")).toHaveText(words);
+  }
+});
+
+test("a car compared with the US without an example shows only the percent", async ({ page }) => {
+  await page.goto("/carro/yunque-yagrumo");
+  const section = page.locator("section").filter({ has: page.getByAltText("Powered by Auto.dev") });
+  await expect(section).toContainText(/La Yunque Yagrumo usada pide \d+% (más|menos) aquí/);
+  await expect(section).toContainText(/anuncios aquí, al .* en Estados Unidos, al/);
+  await expect(section).not.toContainText("$");
+  // One isn't compared at all: it has no empty space for it.
+  await page.goto("/carro/caguana-pitirre");
+  await expect(page.getByAltText("Powered by Auto.dev")).toHaveCount(0);
+  await expect(page.locator(".here-or-there")).toHaveCount(0);
+});
+
 test("nothing is cut off with large letters", async ({ page }) => {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of [COQUI[0], `${CEIBA[1]}?anio=2018`]) {
+    for (const path of [COQUI[0], `${CEIBA[1]}?anio=2018`, MANY[0], FEW[0]]) {
       await page.goto(path);
       if (path.includes("2018")) await expect(painted(page)).toHaveText("No price");
       await page.addStyleTag({ content: "html { font-size: 32px }" });
       const { extra, spilled } = await page.evaluate(() => {
-        const pane = document.querySelector("[data-testid=windshield]") as Element;
-        const { top, bottom } = pane.getBoundingClientRect();
+        // A car without prices has no glass.
+        const pane = document.querySelector("[data-testid=windshield]");
+        const { top = 0, bottom = 0 } = pane?.getBoundingClientRect() ?? {};
         return {
           extra: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          spilled: [...pane.querySelectorAll("p, button")].filter((text) => {
+          spilled: [...(pane?.querySelectorAll("p, button") ?? [])].filter((text) => {
             const box = text.getBoundingClientRect();
             return box.top < top - 1 || box.bottom > bottom + 1;
           }).length,
@@ -546,7 +687,13 @@ test("nothing is cut off with large letters", async ({ page }) => {
 test("the prices in both pictures never touch", async ({ page }) => {
   for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of [...COQUI, `${CEIBA[0]}?anio=2020&millas=120000`]) {
+    for (const path of [
+      ...COQUI,
+      `${CEIBA[0]}?anio=2020&millas=120000`,
+      ...MANY,
+      `${MANY[0]}?anio=2013`,
+      `${MANY[0]}?anio=2014`,
+    ]) {
       await page.goto(path);
       if (path.includes("120000")) await expect(miles(page)).toHaveValue("120000");
       await page.evaluate(() => document.fonts.ready);

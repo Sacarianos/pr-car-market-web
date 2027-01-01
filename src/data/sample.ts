@@ -1,8 +1,11 @@
-import type { Comparison, Market, Model } from "./types";
+import { nameOf } from "@/lib/name";
+import { slugOf } from "@/lib/slug";
+import { mainYear } from "@/lib/start";
+import { manyYears, pricesByModel } from "./sample-prices";
+import type { Car, Cars, Comparison, Market, Model } from "./types";
 
 /**
- * Made-up cars and made-up numbers, for a computer without the real ones, for the checks, and for the
- * page of each car until issue #12. Only this file and sample-prices.ts have numbers. The cars have
+ * Made-up cars and made-up numbers, for a computer without the real ones, and for the checks. Only this file and sample-prices.ts have numbers. The cars have
  * invented names so that nobody takes them for a real finding.
  *
  * Nothing here is worked out by the site: every number arrives finished, like the real ones do.
@@ -808,6 +811,12 @@ export const placeByTown: Record<string, number> = {
   Yauco: 37,
 };
 
+/** Only for the pages of the cars: one with more years than fit side by side, and one without prices. */
+export const moreCars: Car[] = [
+  { make: "Caguana", model: "Tabonuco-XL", body: "pickup", ads: 260, years: manyYears },
+  { make: "Caguana", model: "Carey", body: "suv", ads: 11, years: [] },
+];
+
 /** For the small pictures of the pages to come. */
 export const previews = {
   deal: { make: "Yunque", model: "Coquí", year: 2021, price: 15_900 },
@@ -832,8 +841,29 @@ export const updated = { here: "2026-12-28", us: "2026-12-01" };
 export const sampleMarket: Market = {
   ads: allAds,
   updated,
-  models,
+  models: models.map((model): Model => ({ ...model, page: true })) as Market["models"],
   comparisons,
   adsByTown,
   placeByTown,
+};
+
+export const sampleCars: Cars = {
+  updated,
+  cars: [
+    ...models.map((model): Car => {
+      const name = nameOf(model);
+      const comparison = comparisons.find((one) => nameOf(one) === name);
+      const { make, body, ads, years } = model;
+      return {
+        make,
+        model: model.model,
+        body,
+        ads,
+        years: pricesByModel[slugOf(name)],
+        main: mainYear(years),
+        ...(comparison && { comparison }),
+      };
+    }),
+    ...moreCars,
+  ].sort((a, b) => b.ads - a.ads),
 };

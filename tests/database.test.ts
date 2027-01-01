@@ -1,9 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, expect, test } from "vitest";
-import { readMarket } from "@/data/read-market";
-import { adsByTown, allAds, comparisons, models, sampleMarket, updated } from "@/data/sample";
-import { MILES, pricesByModel } from "@/data/sample-prices";
+import { readCars, readMarket } from "@/data/read-market";
+import {
+  adsByTown,
+  allAds,
+  comparisons,
+  models,
+  moreCars,
+  sampleCars,
+  sampleMarket,
+  updated,
+} from "@/data/sample";
+import { pricesByModel } from "@/data/sample-prices";
+import { MILES, type YearPrices } from "@/data/types";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 
@@ -99,13 +109,44 @@ const LINES: Record<string, Record<string, number>> = {
 const LAST_PUBLIC_LINE = 24;
 
 const db = new PGlite();
-const add = async (table: string, row: Record<string, unknown>) => {
+const add = async (
+  table: string,
+  row: Record<string, unknown>,
+  one: Pick<PGlite, "query"> = db,
+) => {
   const names = Object.keys(row);
   const places = names.map((_, at) => `$${at + 1}`);
-  await db.query(
+  await one.query(
     `insert into ${table} (${names}) values (${places})`,
     names.map((name) => row[name]),
   );
+};
+const similarOf = ({ similar, prices }: YearPrices) => ({
+  similar_ads: similar,
+  fewest_miles: prices?.fewest,
+  most_miles: prices?.most,
+  usual_miles: prices?.usual,
+  miles_drop: prices?.drop,
+});
+const addPrices = async (
+  slug: string,
+  { year, similar, prices }: YearPrices,
+  one?: Pick<PGlite, "query">,
+) => {
+  for (const [at, middle] of prices?.middle.entries() ?? [])
+    await add(
+      "model_prices",
+      {
+        slug,
+        year,
+        miles: (prices?.from ?? 0) + at * MILES.step,
+        low: prices?.low[at],
+        middle,
+        high: prices?.high[at],
+        similar_ads: similar,
+      },
+      one,
+    );
 };
 /** Runs as one of the two that can sign in, and leaves everything as it was. */
 const as = (role: "website" | "uploader", sql: string) =>
@@ -159,22 +200,9 @@ beforeAll(async () => {
         dealer_price: price?.dealers.price,
         owner_ads: price?.owners.ads ?? found?.ads ?? 0,
         owner_price: price?.owners.price,
-        similar_ads: similar,
-        fewest_miles: prices?.fewest,
-        most_miles: prices?.most,
-        usual_miles: prices?.usual,
-        miles_drop: prices?.drop,
+        ...similarOf({ year, similar, prices }),
       });
-      for (const [at, middle] of prices?.middle.entries() ?? [])
-        await add("model_prices", {
-          slug,
-          year,
-          miles: (prices?.from ?? 0) + at * MILES.step,
-          low: prices?.low[at],
-          middle,
-          high: prices?.high[at],
-          similar_ads: similar,
-        });
+      await addPrices(slug, { year, similar, prices });
     }
   }
   for (const one of comparisons)
@@ -297,6 +325,67 @@ test("US prices without a date aren't shown, and neither is a map without a town
   await expect(
     homeAfter("delete from deals; delete from towns where town = 'Ponce'"),
   ).rejects.toThrow("no Ponce");
+});
+
+/** What the pages of the cars get, after a change that is undone right away. */
+const carsAfter = (change = "") =>
+  db.transaction(async (one) => {
+    for (const { make, model, body, ads, years } of moreCars) {
+      const slug = slugOf(nameOf({ make, model }));
+      await add("models", { slug, make, model, body, ads }, one);
+      for (const each of years) {
+        const row = { slug, year: each.year, ads: 0, dealer_ads: 0, owner_ads: 0 };
+        await add("model_years", { ...row, ...similarOf(each) }, one);
+        await addPrices(slug, each, one);
+      }
+    }
+    await one.exec(change);
+    await one.exec("set local role website");
+    const found = await readCars(async (question) => {
+      const { rows } = await one.query<Record<string, unknown>>(question);
+      return rows;
+    });
+    await one.rollback();
+    return found;
+  });
+
+test("the pages of the cars get every number as it was uploaded", async () => {
+  const { cars, updated } = await carsAfter();
+  expect(updated).toEqual(sampleCars.updated);
+  for (const [at, { main, ...car }] of cars.entries()) {
+    const { main: expected, ...rest } = sampleCars.cars[at];
+    expect(car).toEqual(rest);
+    if (expected) expect(main, car.model).toBe(expected);
+  }
+  expect(cars).toHaveLength(sampleCars.cars.length);
+});
+
+test("a car without a price by miles has no page, and Home knows it", async () => {
+  const gone = "delete from model_prices where slug = 'yunque-coqui'";
+  const { cars } = await carsAfter(gone);
+  const coqui = cars.find(({ model }) => model === "Coquí");
+  expect(coqui).toMatchObject({ ads: 640, years: [], main: 2021 });
+  const { models } = await homeAfter(gone);
+  expect(models.filter(({ page }) => !page).map(({ model }) => model)).toEqual(["Coquí"]);
+  await expect(carsAfter("delete from model_prices")).rejects.toThrow("no prices by miles yet");
+});
+
+test("a year with a hole in its prices shows none, and never one of other miles", async () => {
+  const { cars } = await carsAfter(
+    "delete from model_prices where slug = 'yunque-coqui' and year = 2021 and miles = 50000",
+  );
+  const years = cars.find(({ model }) => model === "Coquí")?.years;
+  expect(years?.find(({ year }) => year === 2021)).toEqual({ year: 2021, similar: 138 });
+  expect(years?.find(({ year }) => year === 2022)?.prices).toBeDefined();
+});
+
+test("a car's page has no US number without its date, nor an example that goes the other way", async () => {
+  const coquiAfter = async (change: string) =>
+    (await carsAfter(change)).cars.find(({ model }) => model === "Coquí");
+  expect(await coquiAfter("update market set us_on = null")).not.toHaveProperty("comparison");
+  const other = await coquiAfter("update versus_us set gap = -1 where slug = 'yunque-coqui'");
+  expect(other?.comparison).toMatchObject({ gap: -1 });
+  expect(other?.comparison).not.toHaveProperty("example");
 });
 
 test("the laptop replaces every number, and can't change the tables", async () => {

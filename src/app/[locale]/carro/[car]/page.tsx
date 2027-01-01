@@ -3,31 +3,49 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { CarValue, type Pick, type Price } from "@/components/car-value";
+import { Down } from "@/components/down";
+import { FindCar } from "@/components/find-car";
+import { NoPrice } from "@/components/no-price";
 import { SampleNotice } from "@/components/sample-notice";
 import { VersusUs } from "@/components/versus-us";
-import { comparisons, models, updated } from "@/data/sample";
-import { MILES, pricesByModel, type YearPrices } from "@/data/sample-prices";
-import type { Model } from "@/data/types";
+import { getCars, isSample } from "@/data/market";
+import { type Car, type Cars, MILES, type YearPrices } from "@/data/types";
 import { useFormats } from "@/lib/formats";
+import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 
 // A car that isn't here waits for its answer, so its address gets a real 404.
 export const ensureStatic = "navigation";
 
-const find = (slug: string) => models.find((model) => slugOf(nameOf(model)) === slug);
+const find = ({ cars }: Cars, slug: string) => cars.find((car) => slugOf(nameOf(car)) === slug);
 
-export function generateStaticParams() {
-  return models.map((model) => ({ car: slugOf(nameOf(model)) }));
+/** A price needs this many similar ads. */
+const FEWEST_ADS = 8;
+
+/** How many other cars a page shows. The rest are in a list. */
+const OTHERS = 8;
+
+/** Only the cars with a price. The rest get their page, which says why, when someone asks for it. */
+export async function generateStaticParams() {
+  const { cars = [] } = (await getCars()) ?? {};
+  const slugs = cars.filter(({ years }) => years.length > 0).map((car) => slugOf(nameOf(car)));
+  // Next.js needs at least one. Without the database, any address says that it is down.
+  return (slugs.length > 0 ? slugs : ["toyota-corolla"]).map((car) => ({ car }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/carro/[car]">): Promise<Metadata> {
-  const model = find((await params).car);
-  if (!model) return {};
+  const cars = await getCars();
+  const car = cars && find(cars, (await params).car);
+  if (!car) return {};
   const t = await getTranslations("Car");
-  return { title: t("title", { make: model.make, model: model.model, body: model.body }) };
+  return {
+    title: t("title", { make: car.make, model: car.model, gender: genderOf(car) }),
+    // A page that only says why there is no price has nothing for a search engine.
+    ...(car.years.length === 0 && { robots: { index: false } }),
+  };
 }
 
 /** Every number of miles a visitor can pick. */
@@ -36,12 +54,14 @@ const everyMiles = Array.from(
   (_, at) => MILES.fewest + at * MILES.step,
 );
 
-/** Every page starts with the year that is compared with the US. */
-const startOf = (name: string) => {
-  const compared = comparisons.find((other) => nameOf(other) === name)?.example?.year;
-  const place = pricesByModel[slugOf(name)].findIndex(({ year }) => year === compared);
-  return Math.max(place, 0);
-};
+/** The year that is compared with the US. Without one, the year with the most similar ads. */
+function startOf({ years, comparison }: Car) {
+  const compared = comparison?.example?.year;
+  const place = years.findIndex(({ year, prices }) => prices && year === compared);
+  if (place >= 0) return place;
+  const adsOf = ({ similar, prices }: YearPrices) => (prices ? similar : 0);
+  return years.reduce((best, one, index) => (adsOf(one) > adsOf(years[best]) ? index : best), 0);
+}
 
 /** The place of a price in its list, or nothing when there is none for those miles. */
 function priceAt({ prices }: YearPrices, at: number) {
@@ -53,12 +73,15 @@ function priceAt({ prices }: YearPrices, at: number) {
 
 /** The closest miles of that year with a price. Without any, those of the closest year. */
 function closestTo(years: YearPrices[], picked: Pick): Pick | undefined {
-  const all = years.flatMap((year, index) =>
-    everyMiles.flatMap((_, at) => (priceAt(year, at) ? [{ year: index, at }] : [])),
-  );
   const farOf = ({ year, at }: Pick) =>
     1000 * Math.abs(years[year].year - years[picked.year].year) + Math.abs(at - picked.at);
-  return all.sort((a, b) => farOf(a) - farOf(b))[0];
+  let closest: Pick | undefined;
+  for (const [index, year] of years.entries())
+    for (const at of everyMiles.keys()) {
+      const one = { year: index, at };
+      if (priceAt(year, at) && (!closest || farOf(one) < farOf(closest))) closest = one;
+    }
+  return closest;
 }
 
 /** The place of the miles that cars of that year usually have: the closest ones with a price. */
@@ -73,25 +96,73 @@ function usualOf(years: YearPrices[], year: number): number {
   return other ? usualOf(years, other.year) : 0;
 }
 
-function TheValue({ make, model, body }: Model) {
+/** Every make and its models by name, to go to any of them. */
+function AnyCar({ cars, shown }: { cars: Car[]; shown: Car }) {
   const t = useTranslations("Car");
-  const next = useTranslations("Next");
+  const search = useTranslations("Search");
+  const byName = (a: string, b: string) => a.localeCompare(b, "es");
+  const makes = [...new Set(cars.map((car) => car.make))].sort(byName).map((one) => ({
+    make: one,
+    models: cars
+      .filter((car) => car.make === one)
+      .map(({ model }) => model)
+      .sort(byName),
+    // They come from the most listed to the least.
+    first: cars.find((car) => car.make === one && car !== shown)?.model,
+  }));
+  return (
+    <FindCar
+      makes={makes}
+      start={makes.findIndex(({ make }) => make === shown.make)}
+      texts={{ title: t("find"), make: search("make"), model: search("model"), see: t("see") }}
+    />
+  );
+}
+
+function TheValue({ car, cars, updated }: { car: Car } & Cars) {
+  const t = useTranslations("Car");
   const { number, dollars, day } = useFormats();
-  const name = nameOf({ make, model });
+  const { make, model, body, years, comparison } = car;
+  const gender = genderOf(car);
+  const name = nameOf(car);
   const date = day(updated.here, "medium");
-  const years = pricesByModel[slugOf(name)];
-  const comparison = comparisons.find((other) => nameOf(other) === name);
   const example = comparison?.example;
-  const [firstMiles, ...otherMiles] = everyMiles.map((amount) => ({
+  /**
+   * The oldest and the newest year with a price: the two ends of the picture. For those miles, or
+   * without them, each year with its usual ones.
+   */
+  const endsAt = (at?: number) => {
+    const miles = at === undefined ? "usual" : number(everyMiles[at]);
+    const found = years.flatMap((one, index) => {
+      const price = priceAt(one, at ?? usualOf(years, index));
+      return price ? [{ year: String(one.year), price: dollars(price.middle) }] : [];
+    });
+    const [newest, oldest] = [found[0], found[found.length - 1]];
+    if (!newest) return t("yearsNone", { miles });
+    if (newest === oldest) return t("yearsOne", { miles, gender, year: newest.year });
+    const [old, low] = [oldest.year, oldest.price];
+    return t("yearsBoth", { miles, gender, old, low, new: newest.year, high: newest.price });
+  };
+  const [firstMiles, ...otherMiles] = everyMiles.map((amount, at) => ({
     amount,
     short: number(amount),
     text: t("withMiles", { miles: number(amount) }),
-    byYear: t("byYear", { miles: number(amount) }),
+    byYear: endsAt(at),
     others: t("othersAbout", { miles: number(amount), date }),
   }));
 
   /** Why there is no price, in the glass and in a few words. */
-  const whyNot = ({ similar, prices }: YearPrices, at: number) => {
+  const whyNot = ({ year, similar, prices }: YearPrices, at: number, whose = gender) => {
+    if (!prices && similar >= FEWEST_ADS)
+      return {
+        why: t("enough", {
+          ads: t("ads", { ads: similar }),
+          gender: whose,
+          year: String(year),
+          date,
+        }),
+        short: t("ads", { ads: similar }),
+      };
     if (!prices)
       return { why: t("few", { ads: similar, date }), short: t("only", { ads: similar }) };
     const past = everyMiles[at] > prices.most;
@@ -111,7 +182,7 @@ function TheValue({ make, model, body }: Model) {
       const text =
         instead.year === index
           ? t("seeMiles", { miles: number(everyMiles[instead.at]) })
-          : t("seeYear", { body, year: String(years[instead.year].year) });
+          : t("seeYear", { gender, year: String(years[instead.year].year) });
       return { ...whyNot(one, at), instead: { ...instead, text } };
     };
     const found = everyMiles.map((_, at) => {
@@ -135,28 +206,28 @@ function TheValue({ make, model, body }: Model) {
       found,
       band: t("band", { ads: number(similar) }),
       usual: usualOf(years, index),
-      byMiles: t("byMiles", { model: name, year: String(year) }),
-      worth: prices
+      worth: prices?.drop
         ? t("worth", {
-            body,
+            gender,
             year: String(year),
             amount: dollars(prices.drop),
             from: number(priced[0]),
             to: number(priced[priced.length - 1]),
           })
-        : t("worthNone"),
+        : t(prices ? "worthFlat" : "worthNone", { year: String(year) }),
     };
   };
   const [first, ...others] = years;
-  const startYear = startOf(name);
+  const startYear = startOf(car);
 
-  // The same kind of car goes first.
-  const cars = models
-    .filter((other) => nameOf(other) !== name)
+  // The same kind of car goes first, and then the most listed.
+  const alike = cars
+    .filter((other) => other.years.length > 0 && nameOf(other) !== name)
     .sort((a, b) => Number(b.body === body) - Number(a.body === body))
+    .slice(0, OTHERS)
     .map((other) => {
       const slug = slugOf(nameOf(other));
-      const [all, start] = [pricesByModel[slug], startOf(nameOf(other))];
+      const [all, start] = [other.years, startOf(other)];
       const year = all[start];
       const at = usualOf(all, start);
       const usual = priceAt(year, at);
@@ -186,13 +257,14 @@ function TheValue({ make, model, body }: Model) {
   return (
     <CarValue
       body={body}
-      title={t("title", { body, make, model })}
+      title={t("title", { gender, make, model })}
       miles={[firstMiles, ...otherMiles]}
       years={[write(first, 0), ...others.map((year, index) => write(year, index + 1))]}
       start={{ year: startYear, at: usualOf(years, startYear) }}
       texts={{
         year: t("year"),
         miles: t("miles"),
+        byYear: endsAt(),
         drag: t("drag"),
         noPrice: t("noPrice"),
         compared: example
@@ -202,28 +274,39 @@ function TheValue({ make, model, body }: Model) {
             })
           : "",
         tap: t("tap"),
-        similar: t("similar", { date: day(updated.here, "long") }),
-        otherYear: t("otherYear", { body, year: String(years[startYear].year) }),
+        similar: t("similar", { real: String(!isSample), date: day(updated.here, "long") }),
+        otherYear: t("otherYear", { gender, year: String(years[startYear].year) }),
       }}
       others={{
         title: t("others"),
         usual: t("othersUsual", { date }),
-        search: next("again"),
-        cars,
+        cars: alike,
       }}
+      find={<AnyCar cars={cars} shown={car} />}
     >
-      {comparison && example && <VersusUs {...comparison} example={example} />}
+      {comparison && updated.us && (
+        <VersusUs {...comparison} on={{ here: updated.here, us: updated.us }} />
+      )}
     </CarValue>
   );
 }
 
 export default async function CarPage({ params }: PageProps<"/[locale]/carro/[car]">) {
-  const model = find((await params).car);
-  if (!model) notFound();
+  const { car: slug } = await params;
+  const cars = await getCars();
+  if (!cars) return <Down />;
+  const car = find(cars, slug);
+  if (!car) notFound();
   return (
     <>
-      <SampleNotice />
-      <TheValue {...model} />
+      {isSample && <SampleNotice />}
+      {car.years.length > 0 ? (
+        <TheValue car={car} {...cars} />
+      ) : (
+        <NoPrice car={car} {...cars}>
+          <AnyCar cars={cars.cars} shown={car} />
+        </NoPrice>
+      )}
     </>
   );
 }

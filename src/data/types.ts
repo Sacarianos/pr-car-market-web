@@ -34,6 +34,8 @@ export type Model = {
   /** Every used one, of any year. */
   ads: number;
   years: [Year, ...Year[]];
+  /** Missing when no year has enough ads for a price by miles. Then it has no page of its own. */
+  page?: true;
 };
 
 /** How many ads were compared. Here, only the dealers' ones that say their miles. */
@@ -71,3 +73,43 @@ export type Market = {
   /** From the town with the most ads to the least. Towns with the same ads share a place. */
   placeByTown: Record<string, number>;
 };
+
+/** One year of a car on its page. */
+export type YearPrices = {
+  year: number;
+  /**
+   * How many similar ads there are: the same model, up to a year older or newer, that say their
+   * miles. With fewer than 8, there is no price.
+   */
+  similar: number;
+  /** Every price is already adjusted to the year and the miles it is for. */
+  prices?: {
+    /** The similar ads have from "fewest" to "most" miles. Outside of them there is no price. */
+    fewest: number;
+    most: number;
+    /** The middle miles of that year's ads. With fewer than 8, of its similar ads. */
+    usual: number;
+    /** The miles of the first price. Each next one has `MILES.step` more. */
+    from: number;
+    /** The middle price, and the middle half of the ads: from "low" to "high". */
+    middle: number[];
+    low: number[];
+    high: number[];
+    /** How much less the last price is than the first one. Missing when the ads can't show it. */
+    drop?: number;
+  };
+};
+
+/** The miles a visitor can pick. */
+export const MILES = { fewest: 10_000, most: 150_000, step: 10_000 };
+
+export type Car = Pick<Model, "make" | "model" | "body" | "ads"> & {
+  /** From the newest to the oldest. Empty when none has a price: then the car has no page. */
+  years: YearPrices[];
+  /** The year with the most ads, as Home starts with. Missing when Home doesn't have this car. */
+  main?: number;
+  comparison?: Comparison;
+};
+
+/** Everything the pages of the cars show: every model, from the most listed to the least. */
+export type Cars = { updated: Market["updated"]; cars: Car[] };

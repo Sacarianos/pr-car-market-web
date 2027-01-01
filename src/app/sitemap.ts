@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { models } from "@/data/sample";
+import { getCars } from "@/data/market";
+import type { Car } from "@/data/types";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { nameOf } from "@/lib/name";
@@ -8,17 +9,16 @@ import { slugOf } from "@/lib/slug";
 
 type Href = Parameters<typeof getPathname>[0]["href"];
 
-/** Every address of each page: the page of a car has one for each model. */
-const addresses: Record<keyof typeof routing.pathnames, Href[]> = {
+/** Every address of each page: the page of a car has one for each model with a price. */
+const addressesOf = (cars: Car[]): Record<keyof typeof routing.pathnames, Href[]> => ({
   "/": ["/"],
-  "/carro/[car]": models.map((model) => ({
-    pathname: "/carro/[car]",
-    params: { car: slugOf(nameOf(model)) },
-  })),
-};
+  "/carro/[car]": cars
+    .filter(({ years }) => years.length > 0)
+    .map((one) => ({ pathname: "/carro/[car]", params: { car: slugOf(nameOf(one)) } })),
+});
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return Object.values(addresses)
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  return Object.values(addressesOf((await getCars())?.cars ?? []))
     .flat()
     .flatMap((href) =>
       routing.locales.map((locale) => ({

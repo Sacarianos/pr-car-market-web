@@ -111,3 +111,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   only tried the cars that are always there. Try every car someone can search, too. (#40)
 - Vercel built the preview without the address of the database, and the page quietly showed made-up
   cars while every check passed. A missing setting must stop the build online, not hide. (#40)
+- With the real years, two prices of a picture touched, though none did with the made-up cars. The rule
+  counted places, and not how wide each price is. Check every real car, year, and a few miles. (#41)
+- The picture by year showed every year with the same 30,000 miles, so a car of 30 years was almost
+  blank: no old car has that few. Look at a new picture with the car that has the most data. (#41)
