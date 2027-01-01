@@ -83,7 +83,10 @@ export type Versus = {
   /** How many of those cost more here. */
   pricier: number;
   uncompared: Uncompared[];
-  /** The rest have too few dealers' ads. From the most listed to the least. */
+  /**
+   * The rest, from the most listed to the least. `pr-car-market` doesn't say which reason each one has:
+   * few dealers' ads, or versions that it can't tell apart.
+   */
   others: Pick<Model, "make" | "model">[];
 };
 
@@ -129,6 +132,9 @@ export type YearPrices = {
 
 /** A price needs this many similar ads. */
 export const FEWEST_ADS = 8;
+
+/** `pr-car-market` leaves older cars out of the comparison with the US. */
+export const OLDEST_COMPARED = 2015;
 
 /** With fewer ads here, a few more can change the gap with the US a lot. The page says so. */
 export const FEW_HERE = 20;

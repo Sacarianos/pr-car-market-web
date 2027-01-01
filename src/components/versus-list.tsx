@@ -1,7 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type CSSProperties, Fragment, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  Fragment,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { OLDEST_COMPARED } from "@/data/types";
 import { Link } from "@/i18n/navigation";
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { findModels } from "@/lib/find-model";
@@ -69,8 +78,8 @@ export function VersusList({
     | "search"
     | "sort"
     | "none"
-    | "allYears"
     | "close"
+    | "closeBelow"
     | "any"
     | "without"
     | "cheaperHere"
@@ -87,6 +96,24 @@ export function VersusList({
   const field = useRef<HTMLInputElement>(null);
   const buttons = useRef<HTMLFieldSetElement>(null);
   const arrived = useRef(false);
+  const rest = {
+    reason: others.reason,
+    cars: others.names.map((name) => ({ name, slug: slugOf(name) })),
+  };
+  const everyCar: (Named & { versions?: string[] })[] = [
+    ...cars,
+    ...uncompared.flatMap((one) => one.cars),
+    ...rest.cars,
+  ];
+  /** The address reaches the server. Only the name of a car goes there, not any text, as a phone number. */
+  const searchInAddress = (text: string) => {
+    const { models, close } = findModels(everyCar, text);
+    return text.trim() && models.length > 0 && !close ? text : "";
+  };
+  const keepSearch = useEffectEvent((text: string) => {
+    const kept = searchInAddress(text);
+    if (kept !== (remembered("busca") ?? "")) remember("busca", kept);
+  });
   // The list can be used before this code arrives. Then keep that. If not, the address decides, also
   // when a visitor comes back: Next.js kept the page as it was.
   useLayoutEffect(() => {
@@ -102,23 +129,15 @@ export function VersusList({
       order: isOrder(tapped) && tapped !== "pricier" ? tapped : isOrder(saved) ? saved : "pricier",
     } as const;
     show(now);
-    if (typed) remember("busca", now.search);
+    keepSearch(now.search);
     if (inAddress(now.order) !== (saved ?? "")) remember("orden", inAddress(now.order));
   }, []);
-  useInAddress("busca", search);
+  useInAddress("busca", searchInAddress(search));
   useInAddress("orden", inAddress(order));
 
   // Only for a search: "nissan altima" isn't compared, and it has its page.
-  const groups = search.trim()
-    ? [
-        ...uncompared,
-        { reason: others.reason, cars: others.names.map((name) => ({ name, slug: slugOf(name) })) },
-      ]
-    : uncompared;
-  const { models, close, year } = findModels<Named & { versions?: string[] }>(
-    [...cars, ...groups.flatMap((one) => one.cars)],
-    search,
-  );
+  const groups = search.trim() ? [...uncompared, rest] : uncompared;
+  const { models, close, year } = findModels(everyCar, search);
   const slugs = new Set(models.map(({ slug }) => slug));
   const found = cars.filter(({ slug }) => slugs.has(slug)).sort(ORDERS[order]);
   const without = groups
@@ -127,9 +146,16 @@ export function VersusList({
   const answer = () => {
     if (!search.trim()) return "";
     if (slugs.size === 0) return texts.none;
+    if (close) return found.length > 0 ? texts.close : texts.closeBelow;
     if (found.length === 0) return t("notYet", { count: slugs.size });
-    const count = close ? texts.close : t("found", { count: found.length });
-    return year ? `${count} ${texts.allYears}` : count;
+    const since = String(OLDEST_COMPARED);
+    return [
+      t("found", { count: found.length }),
+      year && year >= OLDEST_COMPARED && t("allYears", { since }),
+      year && year < OLDEST_COMPARED && t("older", { year: String(year), since }),
+    ]
+      .filter(Boolean)
+      .join(" ");
   };
 
   // One scale for the whole list, so a search doesn't move it.
@@ -175,7 +201,7 @@ export function VersusList({
               }}
               onChange={({ target }) => {
                 show({ search: target.value, order });
-                remember("busca", target.value);
+                remember("busca", searchInAddress(target.value));
               }}
               className="list-search"
             />

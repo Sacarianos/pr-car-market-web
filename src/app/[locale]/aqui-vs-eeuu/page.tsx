@@ -7,7 +7,7 @@ import { SampleNotice } from "@/components/sample-notice";
 import { VersusList } from "@/components/versus-list";
 import { signed, VersusLot } from "@/components/versus-lot";
 import { getVersus, isSample } from "@/data/market";
-import { FEW_HERE, type Ranked, type Uncompared, type Versus } from "@/data/types";
+import { FEW_HERE, OLDEST_COMPARED, type Ranked, type Uncompared, type Versus } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -79,7 +79,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             <AutoDevBadge />
           </div>
           <p className="mt-3 max-w-[34em] leading-snug text-pretty lg:text-lg">
-            {gapText("compared")}
+            {gapText("compared")} {t("since", { year: String(OLDEST_COMPARED) })}
           </p>
           <p className="mt-3 leading-snug">
             {t("fromHere", { real: String(!isSample), date: day(updated.here, "medium") })}
@@ -89,8 +89,17 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
         </div>
         <VersusLot compared={compared} />
       </section>
-      {/* The browser writes only how many cars it found. */}
-      <NextIntlClientProvider messages={{ Versus: { found: texts.found, notYet: texts.notYet } }}>
+      {/* The browser writes only the answer of a search. */}
+      <NextIntlClientProvider
+        messages={{
+          Versus: {
+            found: texts.found,
+            notYet: texts.notYet,
+            allYears: texts.allYears,
+            older: texts.older,
+          },
+        }}
+      >
         <VersusList
           cars={compared.map(write)}
           uncompared={(["versions_unknown", "few_matches"] as const).map((reason) => ({
@@ -103,7 +112,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             less: turn("less", compared.filter(({ gap }) => gap < 0).length),
           }}
           others={{
-            reason: t("few_ads"),
+            reason: t("no_row"),
             count: t("others", { count: others.length }),
             names: others.map(nameOf),
           }}
@@ -117,8 +126,8 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             name: t("byName"),
             none: t("none"),
             close: t("close"),
+            closeBelow: t("closeBelow"),
             any: t("any"),
-            allYears: t("allYears"),
             without: t("without"),
             cheaperHere: gapText("cheaper"),
             pricierHere: gapText("pricier"),

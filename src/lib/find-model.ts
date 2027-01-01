@@ -43,27 +43,36 @@ function has(slug: string, word: string) {
  * the "Ford F-150", and "glc 300" the GLC that has a version 300. If no model has them all, "close"
  * says that these are the closest ones.
  *
- * A year doesn't count, because the comparison is of the whole model. "year" says that there was one.
+ * A year doesn't count, because the comparison is of the whole model. "year" is the one in the search.
  */
 export function findModels<T extends Named>(models: T[], search: string) {
   const all = slugOf(search).split("-").filter(Boolean);
   const withoutYear = all.filter((word) => !YEAR.test(word));
-  const words = (withoutYear.length > 0 ? withoutYear : all).map((word) => NICKNAMES[word] ?? word);
-  const year = withoutYear.length > 0 && withoutYear.length < all.length;
+  const typed = (withoutYear.length > 0 ? withoutYear : all).map((word) => NICKNAMES[word] ?? word);
+  const year =
+    withoutYear.length > 0 ? Number(all.find((word) => YEAR.test(word))) || undefined : undefined;
+  // Only signs, like "???".
+  if (search.trim() && typed.length === 0) return { models: [], close: false, year };
   const ready = models.map((model) => ({
     model,
     texts: [model.slug, ...(model.versions ?? []).map(slugOf)],
   }));
-  const known = words.map((word) =>
-    ready.some(({ texts }) => texts.some((text) => has(text, word))),
+  const isKnown = (word: string) =>
+    ready.some(({ texts }) => texts.some((text) => has(text, word)));
+  // "glc300" is the GLC that has a version 300.
+  const words = typed.flatMap((word) =>
+    isKnown(word) ? [word] : (word.match(/[a-z]+|\d+/g) ?? [word]),
   );
+  const unknown = words.filter((word) => !isKnown(word));
   const scored = ready.map(({ model, texts }) => {
+    const parts = model.slug.split("-");
     const exact = words.filter((word) => texts.some((text) => has(text, word)));
-    const almost = words.filter(
-      (word, at) => !known[at] && model.slug.split("-").some((part) => misspelled(word, part)),
-    );
-    // One or two letters alone are in too many names to mean something.
-    const score = [...exact, ...almost].filter((word) => word.length > 2).length;
+    const almost = unknown.filter((word) => parts.some((part) => misspelled(word, part)));
+    const long = [...exact, ...almost].filter((word) => word.length > 2);
+    // A whole word of the name says more than a part of it or a version: "lexus is 300" is an IS, even
+    // if an ES has a version 300. One or two letters alone are in too many names to mean something.
+    const whole = exact.filter((word) => parts.includes(word));
+    const score = long.length > 0 ? long.length + 2 * whole.length : 0;
     return { model, every: exact.length === words.length, score };
   });
   const found = scored.filter(({ every }) => every);

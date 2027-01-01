@@ -137,7 +137,9 @@ test.describe("with the made-up cars", () => {
     const without = shown(page).locator("section").last();
     await expect(without).toContainText("Todavía no distinguimos sus versiones.");
     await expect(without).toContainText("Faltan anuncios de la misma versión");
-    await expect(without).toContainText("Otro modelo tiene muy pocos anuncios de dealers.");
+    await expect(without).toContainText(
+      "Y otro modelo con pocos anuncios de dealers, o con versiones que todavía no distinguimos.",
+    );
   });
 
   test("the search finds a car however it is written, also one without a comparison", async ({
@@ -146,7 +148,12 @@ test.describe("with the made-up cars", () => {
     await page.goto("/aqui-vs-eeuu");
     for (const [text, expected, says] of [
       ["coqui", ["Yunque Coquí"], "1 modelo."],
-      ["Coquí XSE 2021", ["Yunque Coquí"], "1 modelo. El porciento junta todos los años."],
+      ["Coquí XSE 2021", ["Yunque Coquí"], "1 modelo. El porciento junta los años desde el 2015."],
+      [
+        "coquí 2010",
+        ["Yunque Coquí"],
+        "1 modelo. El porciento no incluye el 2010: solo comparamos desde el 2015.",
+      ],
       ["coquí azul", ["Yunque Coquí"], "Quizás buscas:"],
       ["  COQUÍ yunque ", ["Yunque Coquí"], "1 modelo."],
       ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 modelo."],
@@ -165,7 +172,9 @@ test.describe("with the made-up cars", () => {
       1,
     );
     await search(page).fill("carey 2020");
-    await expect(shown(page)).toContainText("Muy pocos anuncios de dealers aquí.");
+    await expect(shown(page)).toContainText(
+      "Pocos anuncios de dealers, o todavía no distinguimos sus versiones.",
+    );
     await expect(page.getByRole("link", { name: "Caguana Carey" })).toHaveAttribute(
       "href",
       "/carro/caguana-carey",
@@ -174,6 +183,25 @@ test.describe("with the made-up cars", () => {
     await expect(page.getByRole("link", { name: "Caguana Tabonuco-XL" })).toBeVisible();
     await search(page).fill("");
     await expect(rows(page)).toHaveCount(7);
+    await expect(page).toHaveURL(/aqui-vs-eeuu$/);
+  });
+
+  test("only the name of a car goes to the address, not any text", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (request) => asked.push(request.url(), request.headers().referer ?? ""));
+    const clean = async () => {
+      await expect(page).toHaveURL(/aqui-vs-eeuu$/);
+      expect(asked.filter((url) => url.includes("555"))).toEqual([]);
+    };
+    await page.goto("/aqui-vs-eeuu");
+    for (const text of ["juan 787-555-0100", "coquí 787-555-0100", "7875550100"]) {
+      await search(page).fill("coquí");
+      await expect(page).toHaveURL(/busca=coqu/);
+      await search(page).fill(text);
+      await clean();
+    }
+    // From a link that somebody else made.
+    await page.goto("/aqui-vs-eeuu?busca=juan");
     await expect(page).toHaveURL(/aqui-vs-eeuu$/);
   });
 
@@ -222,6 +250,16 @@ test.describe("with the made-up cars", () => {
       await route.continue();
     });
     await page.goto("/aqui-vs-eeuu", { waitUntil: "commit" });
+    // Without the styles the page still moves, and a tap lands on something else.
+    await expect
+      .poll(() =>
+        shown(page)
+          .locator(".list-order")
+          .first()
+          .evaluate((label) => getComputedStyle(label).cursor)
+          .catch(() => ""),
+      )
+      .toBe("pointer");
     await search(page).fill("yunque");
     await order(page, "Más baratos aquí").check({ force: true });
     release();
