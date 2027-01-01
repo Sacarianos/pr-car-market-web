@@ -14,7 +14,8 @@ const CAN_LOSE = 52;
 
 /**
  * Drawn from the real measurements: a Toyota Corolla sedan (4,630 mm long, 2,700 between the
- * wheels) and a four-door Ford Bronco (4,810 and 2,949). The ground is at 132.
+ * wheels), a four-door Ford Bronco (4,810 and 2,949), a Ford F-150 with four doors (5,885 and 3,693),
+ * and a Toyota Sienna (5,175 and 3,060). The ground is at 132.
  */
 export const shapes = {
   car: {
@@ -59,6 +60,47 @@ export const shapes = {
     mirror: "M243 27V12C243 9 245 7 248 7H259C262 7 264 9 264 12V22C264 25 262 27 259 27Z",
     wheels: { rear: 87, front: 332, y: 98, tire: 34, rim: 21, arch: 39 },
     step: true,
+  },
+  pickup: {
+    roof: -1,
+    sill: 104,
+    glass: { y: 7, height: 29 },
+    doorBottom: 97,
+    handle: 45,
+    rear: "M157-1H134C129-1 127 1 126.6 5L124 42H7C4 42 2 44 2 47V89C2 95 5 98 10 98H20L24 104H157Z",
+    rearGlass: "M160 7H138C135.5 7 134.4 8 134.2 10.5L132.4 36H160Z",
+    rearLines: "M123 42V104M2 49H122M131.5 37V97.7H157",
+    rearLamp: "M2 50H10V72H2Z",
+    rearHandle: 134,
+    front:
+      "M223-1H233C240-1 244 1 247 6L266 35L380 39C390 40 394 44 394 52V76H397C399 76 400 77 400 79V94C400 100 397 104 391 104H223Z",
+    frontGlass: "M220 7H231C235 7 237 8 239 11L254 36H220Z",
+    frontLines: "M223 97.7H260V38M262 42H378M394 76H369",
+    frontLamp: "M394 48H383C380 48 379 50 379 53V61C379 64 380 66 383 66H394Z",
+    mirror: "M244 38V23C244 20 246 18 249 18H259C262 18 264 20 264 23V33C264 36 262 38 259 38Z",
+    wheels: { rear: 85, front: 336, y: 103.6, tire: 28.4, rim: 19.5, arch: 33 },
+    step: false,
+  },
+  van: {
+    roof: -2.5,
+    sill: 109,
+    glass: { y: 8, height: 34 },
+    doorBottom: 103,
+    handle: 55,
+    rear: "M157-2.5H42C27-2.5 18 1 14 12L5 46C3 54 2 60 2 68V95C2 104 6 109 14 109H157Z",
+    rearGlass: "M160 8H124V42H160ZM114 8H43C34 8 29 10 26.5 17L20 39C19.5 41 20 42 22 42H114Z",
+    rearLines: "M119 8V86M21 49H119M119 103.7H157",
+    rearLamp:
+      "M5.5 45H14C16 45 17 46.5 16.5 48.5L13 71C12.6 73 11.5 74 9.5 74H2V68C2 60 3.5 53 5.5 45Z",
+    rearHandle: 124,
+    front:
+      "M223-2.5C243-2.5 257 1 270 10L315 43C338 46 362 52 380 62C391 68 396 77 398 88L400 98C400 105 396 109 388 109H223Z",
+    frontGlass: "M220 8H228C243 8 253 11 262 18L292 42H220Z",
+    frontLines: "M223 103.7H278C284 88 291 68 291 46",
+    frontLamp: "M397 84C386 74 374 68 357 65C354 65 354 67 356 68C369 75 382 80 398 86Z",
+    mirror: "M266 46C265 38 269 34 276 34H284C288 34 290 37 290 40V46Z",
+    wheels: { rear: 87, front: 324, y: 104.6, tire: 27.4, rim: 19, arch: 31 },
+    step: false,
   },
 };
 

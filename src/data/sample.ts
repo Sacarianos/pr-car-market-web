@@ -44,8 +44,8 @@ export type Model = {
 export type Comparison = {
   make: string;
   model: string;
-  /** In Puerto Rico a "guagua" is an SUV, and it takes "una" instead of "un". */
-  body: "car" | "suv";
+  /** In Spanish only a "car" takes "un". An SUV, a pickup, and a van take "una". */
+  body: "car" | "suv" | "pickup" | "van";
   /** How far the asking price here is from the US one, in percent. Below zero is cheaper here. */
   gap: number;
   /** One typical car of this model, to show the gap in dollars. Both prices are for its miles. */
@@ -74,7 +74,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
   {
     make: "Borikén",
     model: "Guaraguao",
-    body: "suv",
+    body: "pickup",
     gap: 21,
     example: { year: 2022, version: "XLT", miles: 38_000, here: 33_900, us: 28_000, apart: 5_900 },
     ads: { here: 25, us: 80 },
@@ -114,7 +114,7 @@ export const comparisons: [Comparison, ...Comparison[]] = [
   {
     make: "Borikén",
     model: "Múcaro",
-    body: "car",
+    body: "van",
     gap: -5,
     example: { year: 2020, version: "LX", miles: 49_000, here: 17_100, us: 18_000, apart: 900 },
     ads: { here: 13, us: 85 },
@@ -280,7 +280,7 @@ export const models: [Model, ...Model[]] = [
   {
     make: "Borikén",
     model: "Guaraguao",
-    body: "suv",
+    body: "pickup",
     ads: 480,
     years: [
       {
@@ -546,7 +546,7 @@ export const models: [Model, ...Model[]] = [
   {
     make: "Borikén",
     model: "Múcaro",
-    body: "car",
+    body: "van",
     ads: 210,
     years: [
       {

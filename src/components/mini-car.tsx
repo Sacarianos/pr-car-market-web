@@ -5,9 +5,14 @@ import { type Body, shapes } from "./stretch-car";
 export const MINI = { width: 34, car: 28, height: 12 };
 
 /** Where each drawing starts and how long it is, so that every car starts right at its "x". */
-const FRAMES = { car: "1 -24 400 156", suv: "20 -24 380 156" };
+const FRAMES = {
+  car: "1 -24 400 156",
+  suv: "20 -24 380 156",
+  pickup: "2 -24 400 156",
+  van: "2 -24 400 156",
+};
 
-/** Goes on the page once. Every small car is a copy of one of these two drawings. */
+/** Goes on the page once. Every small car is a copy of one of these drawings. */
 export function MiniCarDrawings() {
   const locale = useLocale();
   return (
