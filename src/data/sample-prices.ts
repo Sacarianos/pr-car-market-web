@@ -14,7 +14,7 @@ export type YearPrices = {
     /** The similar ads have from "fewest" to "most" miles. Outside of them there is no price. */
     fewest: number;
     most: number;
-    /** The middle one of the ads: half have more. The page starts here. */
+    /** The middle miles of that year's ads. With fewer than 8, of its similar ads. */
     usual: number;
     /** The miles of the first price. Each next one has `STEP` more. */
     from: number;

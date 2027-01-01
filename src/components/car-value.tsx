@@ -148,17 +148,20 @@ export function CarValue({
       setPicked(next);
       save(next);
     };
-    if (!arrived.current && touched)
-      show({ year: now.year, at: moved ? now.at : years[now.year].usual, own: moved });
+    const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
+    const own = !Number.isNaN(askedMiles);
+    const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
+    // The miles in the address are somebody's choice too, so a year picked since then keeps them.
+    const withMiles = (year: number): Picked => ({
+      year,
+      at: own ? closest : years[year].usual,
+      own,
+    });
+    if (!arrived.current && touched) show(moved ? { ...now, own: true } : withMiles(now.year));
     else {
-      const [asked, askedMiles] = [remembered("anio"), Number(remembered("millas") ?? Number.NaN)];
       const place = years.findIndex((other) => String(other.year) === asked);
-      const closest = Math.min(Math.max(Math.round((askedMiles - fewest.amount) / step), 0), last);
       setUnknown(asked !== null && place < 0);
-      const askedYear = place < 0 ? start.year : place;
-      const own = !Number.isNaN(closest);
-      if (place >= 0 || own)
-        show({ year: askedYear, at: own ? closest : years[askedYear].usual, own });
+      if (place >= 0 || own) show(withMiles(place < 0 ? start.year : place));
       else setPicked(undefined);
     }
     arrived.current = true;
@@ -229,7 +232,8 @@ export function CarValue({
               onClick={() => {
                 const { year: other, at: otherMiles } = found.instead;
                 (other === yearAt ? slider : yearList).current?.focus();
-                pick({ year: other, at: otherMiles });
+                // Another year brings its own miles, unless the visitor chose some.
+                pick(own || other === yearAt ? { year: other, at: otherMiles } : { year: other });
               }}
             >
               {found.instead.text}

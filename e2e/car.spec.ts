@@ -288,18 +288,41 @@ test("a year or miles picked before the page finishes loading are the ones it sh
 
 test("a year picked before the page finishes loading also brings its miles", async ({ page }) => {
   let release = () => {};
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  let held = Promise.resolve();
   await page.route("**/*.js*", async (route) => {
     await held;
     await route.continue();
   });
-  await page.goto(COQUI[0], { waitUntil: "domcontentloaded" });
+  // Miles in the address are the visitor's own, so they stay. A reload shows the same price.
+  for (const [asked, price, amount] of [
+    ["", "$25,900", "30000"],
+    ["?millas=80000", "$22,000", "80000"],
+    ["?anio=2022&millas=80000", "$22,000", "80000"],
+  ]) {
+    held = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.goto(`${COQUI[0]}${asked}`, { waitUntil: "domcontentloaded" });
+    await year(page).selectOption("2023");
+    release();
+    await expect(painted(page), asked).toHaveText(price);
+    await expect(miles(page)).toHaveValue(amount);
+    await expect(page).toHaveURL(/anio=2023/);
+    await page.reload();
+    await expect(painted(page), `${asked}, again`).toHaveText(price);
+  }
+});
+
+test("the button to a year with a price doesn't choose the miles", async ({ page }) => {
+  await page.goto(CEIBA[0]);
+  await page.waitForLoadState("networkidle");
+  await year(page).selectOption("2018");
+  await glass(page).getByRole("button").click();
+  await expect(year(page).locator("option:checked")).toHaveText("2019");
+  await expect(painted(page)).toContainText("$");
+  await expect(page).toHaveURL(/\?anio=2019$/);
   await year(page).selectOption("2023");
-  release();
-  await expect(painted(page)).toHaveText("$25,900");
-  await expect(miles(page)).toHaveValue("30000");
+  await expect(miles(page), "the usual miles of a 2023").toHaveValue("30000");
 });
 
 test("the car is still there after leaving the site and coming back", async ({ page }) => {
