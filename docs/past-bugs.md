@@ -109,3 +109,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   too wide for a phone. Go through every real car at the narrowest width, not a few. (#40)
 - The chart of comparisons moved under the finger after searching a car that isn't in it. The check
   only tried the cars that are always there. Try every car someone can search, too. (#40)
+- Vercel built the preview without the address of the database, and the page quietly showed made-up
+  cars while every check passed. A missing setting must stop the build online, not hide. (#40)

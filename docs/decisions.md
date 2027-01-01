@@ -58,7 +58,7 @@ The owner wants it to look amazing, so design gets the most effort.
   for 10 days is hidden.
 - US prices come from Auto.dev once a month.
 - **Real or made up:** with `DATABASE_URL`, Home shows the real numbers. Without it, as in the checks
-  and on a laptop, it shows made-up cars and says so. A page that isn't real yet keeps that label.
+  and on a laptop, it shows made-up cars and says so. On Vercel, a build without it fails. A page that isn't real yet keeps that label.
 - **The database is down:** Home keeps its last good numbers, with their date. If it never had any,
   it says it can't read the prices now.
 - **A dollar example that contradicts the percent** of its model isn't shown, only the percent.

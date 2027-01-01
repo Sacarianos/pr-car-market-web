@@ -10,6 +10,10 @@ const address = process.env.DATABASE_URL;
 
 export const isSample = !address;
 
+// Online, made-up cars would pass for the real ones. Without this build, the last good site stays.
+if (isSample && process.env.VERCEL)
+  throw new Error(`DATABASE_URL is missing in Vercel, for ${process.env.VERCEL_ENV}`);
+
 /**
  * The real numbers, read again every hour. Nothing when the database doesn't answer while the site is
  * being built: then the page says so, and tries again a minute later.
