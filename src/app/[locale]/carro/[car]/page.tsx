@@ -167,7 +167,8 @@ function TheValue({ make, model, body }: Model) {
           from: usual
             ? t("usual", {
                 miles: number(everyMiles[at]),
-                ads: t("ads", { ads: year.similar }),
+                // On a narrow phone, the number never ends a line without its word.
+                ads: t("ads", { ads: year.similar }).replaceAll(" ", "\u00a0"),
               })
             : whyNot(year, at).short,
         },

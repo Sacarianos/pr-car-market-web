@@ -390,7 +390,7 @@ test("the chosen miles stay for the other cars", async ({ page }) => {
   const ceiba = page.getByRole("link", { name: /Cordillera Ceiba/ });
   // Until the car moves, each one is for its own usual miles, as its page is.
   await expect(ceiba).toHaveAccessibleName(
-    /^Cordillera Ceiba 2022 \$28,000 ?, 40,000 millas, 39 anuncios$/,
+    /^Cordillera Ceiba 2022 \$28,000 ?, 40,000 millas, 39\sanuncios$/,
   );
   await ceiba.click();
   await expect(page).toHaveURL(/cordillera-ceiba$/);
