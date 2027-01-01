@@ -130,6 +130,9 @@ export type YearPrices = {
 /** A price needs this many similar ads. */
 export const FEWEST_ADS = 8;
 
+/** With fewer ads here, a few more can change the gap with the US a lot. The page says so. */
+export const FEW_HERE = 20;
+
 /** The miles a visitor can pick. */
 export const MILES = { fewest: 10_000, most: 150_000, step: 10_000 };
 

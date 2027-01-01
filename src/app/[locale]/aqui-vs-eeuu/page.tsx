@@ -7,14 +7,11 @@ import { SampleNotice } from "@/components/sample-notice";
 import { VersusList } from "@/components/versus-list";
 import { signed, VersusLot } from "@/components/versus-lot";
 import { getVersus, isSample } from "@/data/market";
-import type { Ranked, Uncompared, Versus } from "@/data/types";
+import { FEW_HERE, type Ranked, type Uncompared, type Versus } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { versionOf } from "@/lib/version";
-
-/** With fewer ads here, a few more can change the gap a lot. The page says so. */
-const FEW = 20;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Versus");
@@ -36,6 +33,8 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
   const directionOf = (gap: number) => (gap > 0 ? "more" : gap < 0 ? "less" : "same");
   const change = (gap: number) =>
     t("change", { direction: directionOf(gap), percent: Math.abs(gap) });
+
+  const turn = (direction: string, count: number) => t("turn", { direction, count });
 
   const write = (one: Ranked) => {
     const { body, gap, ads, versions, byDrive } = one;
@@ -59,7 +58,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             })
           : undefined,
       unsure: [
-        ...(ads.here < FEW ? [t("few")] : []),
+        ...(ads.here < FEW_HERE ? [t("few")] : []),
         ...(byDrive ? [t("drive", { two: change(byDrive.two), four: change(byDrive.four) })] : []),
       ],
     };
@@ -98,6 +97,11 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             reason: t(reason),
             cars: uncompared.filter((one) => one.reason === reason).map(carOf),
           }))}
+          turns={{
+            more: turn("more", pricier),
+            same: turn("same", compared.filter(({ gap }) => gap === 0).length),
+            less: turn("less", compared.filter(({ gap }) => gap < 0).length),
+          }}
           others={others > 0 ? t("others", { count: others }) : ""}
           texts={{
             list: t("list"),
@@ -110,6 +114,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             none: t("none"),
             close: t("close"),
             any: t("any"),
+            wholeModel: gapText("wholeModel"),
             without: t("without"),
             cheaperHere: gapText("cheaper"),
             pricierHere: gapText("pricier"),

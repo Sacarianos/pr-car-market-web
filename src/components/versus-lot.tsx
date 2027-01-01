@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { Ranked } from "@/data/types";
+import { FEW_HERE, type Ranked } from "@/data/types";
 import { Link } from "@/i18n/navigation";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -27,6 +27,7 @@ function End(one: Ranked) {
         <Unbroken>{nameOf(one)}</Unbroken>
       </Link>
       <p>{t("end", { percent: signed(one.gap), ads: one.ads.here })}</p>
+      {one.ads.here < FEW_HERE && <p className="font-semibold text-balance">{t("few")}</p>}
     </>
   );
 }
@@ -46,11 +47,11 @@ export function VersusLot({ compared }: { compared: Ranked[] }) {
   const rows = Math.max(...inColumn.map((cars) => cars.length));
   const edges = Array.from({ length: columns + 1 }, (_, at) => (first + at) * STEP);
   // A percent under every second column, or fewer when there are many columns. Zero always has its own.
-  const every = 2 * STEP * Math.ceil(columns / 10);
+  const every = 2 * STEP * Math.ceil(columns / 8);
   const leftOf = (percent: number) => `${((percent / STEP - first) / columns) * 100}%`;
   return (
     <figure className="lot-by-gap">
-      <figcaption className="text-sm font-bold">{t("lot")}</figcaption>
+      <figcaption className="text-sm font-bold text-balance">{t("lot")}</figcaption>
       <div className="relative mt-3" aria-hidden="true">
         <svg
           viewBox={`0 0 ${columns * MINI.width} ${rows * (MINI.height + 2)}`}

@@ -12,7 +12,9 @@ const gaps = async (page: Page) =>
     Number(text.replace("−", "-").replace(/[+%]/g, "")),
   );
 const search = (page: Page) => shown(page).getByRole("searchbox");
-const order = (page: Page, name: string) => shown(page).getByRole("radio", { name });
+// On a phone, the orders go away while there is a search.
+const order = (page: Page, name: string) =>
+  shown(page).getByRole("radio", { name, includeHidden: true });
 
 test("every model has its gap, its ads, and its versions, from the priciest here", async ({
   page,
@@ -94,6 +96,27 @@ test("the four orders work", async ({ page }) => {
 test.describe("with the made-up cars", () => {
   test.skip(real, "they are made up");
 
+  test("the list says where the cars go to the other side of the US price", async ({ page }) => {
+    await page.goto("/aqui-vs-eeuu");
+    const turns = shown(page).locator(".versus-turn");
+    await expect(turns).toHaveText(["1 modelo pide lo mismo aquí", "2 modelos piden menos aquí"]);
+    await order(page, "Más baratos aquí").check({ force: true });
+    await expect(turns).toHaveText(["1 modelo pide lo mismo aquí", "4 modelos piden más aquí"]);
+    await order(page, "Nombre").check({ force: true });
+    await expect(turns).toHaveCount(0);
+  });
+
+  test("on a phone, the answer of a search fits over the keyboard", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "a computer has no keyboard on the screen");
+    await page.setViewportSize({ width: 390, height: 440 });
+    await page.goto("/aqui-vs-eeuu");
+    await search(page).tap();
+    await search(page).fill("coquí");
+    await expect(rows(page)).toHaveCount(1);
+    await expect(search(page)).toBeInViewport({ ratio: 1 });
+    await expect(rows(page).locator(".versus-value")).toBeInViewport({ ratio: 1 });
+  });
+
   test("an unsure number says why", async ({ page }) => {
     await page.goto("/aqui-vs-eeuu");
     const row = (name: string) => rows(page).filter({ hasText: name });
@@ -114,7 +137,7 @@ test.describe("with the made-up cars", () => {
     await page.goto("/aqui-vs-eeuu");
     for (const [text, expected, says] of [
       ["coqui", ["Yunque Coquí"], "1 carro comparado."],
-      ["Yunque Coquí XSE 2021", ["Yunque Coquí"], "1 carro comparado."],
+      ["Coquí XSE 2021", ["Yunque Coquí"], "1 carro comparado. El porciento es de todo el modelo."],
       ["coquí azul", ["Yunque Coquí"], "Quizás buscas:"],
       ["  COQUÍ yunque ", ["Yunque Coquí"], "1 carro comparado."],
       ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 carro comparado."],
@@ -144,8 +167,8 @@ test.describe("with the made-up cars", () => {
     await page.goto("/");
     await page.getByRole("link", { name: "Ver todos los carros comparados" }).click();
     await expect(page).toHaveURL(/aqui-vs-eeuu$/);
-    await search(page).fill("yunque");
     await order(page, "Nombre").check({ force: true });
+    await search(page).fill("yunque");
     const found = ["Yunque Coquí", "Yunque Reinita", "Yunque Yagrumo"];
     await expect.poll(() => names(page)).toEqual(found);
     await page.reload();
@@ -159,7 +182,7 @@ test.describe("with the made-up cars", () => {
     await expect.poll(() => names(page)).toEqual(found);
 
     await page.getByRole("link", { name: "English" }).click();
-    await expect(page).toHaveURL(/here-vs-us\?busca=yunque&orden=name/);
+    await expect(page).toHaveURL(/here-vs-us\?orden=name&busca=yunque/);
     await expect.poll(() => names(page)).toEqual(found);
     await expect(order(page, "Name")).toBeChecked();
 

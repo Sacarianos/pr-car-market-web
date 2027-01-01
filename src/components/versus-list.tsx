@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { findModels } from "@/lib/find-model";
@@ -32,6 +32,8 @@ type Row = Named & {
   unsure: string[];
 };
 
+const directionOf = (gap: number) => (gap > 0 ? "more" : gap < 0 ? "less" : "same");
+
 const ORDERS = {
   pricier: () => 0, // They come like that.
   cheaper: (a: Row, b: Row) => a.gap - b.gap,
@@ -49,12 +51,15 @@ const inAddress = (order: Order) => (order === "pricier" ? "" : order);
 export function VersusList({
   cars,
   uncompared,
+  turns,
   others,
   texts,
 }: {
   /** From the most expensive here to the cheapest. */
   cars: Row[];
   uncompared: { reason: string; cars: Named[] }[];
+  /** "5 modelos piden menos aquí" */
+  turns: Record<ReturnType<typeof directionOf>, string>;
   /** How many more there are. */
   others: string;
   texts: Record<
@@ -63,6 +68,7 @@ export function VersusList({
     | "search"
     | "sort"
     | "none"
+    | "wholeModel"
     | "close"
     | "any"
     | "without"
@@ -101,7 +107,7 @@ export function VersusList({
   useInAddress("busca", search);
   useInAddress("orden", inAddress(order));
 
-  const { models, close } = findModels<Named & { versions?: string[] }>(
+  const { models, close, year } = findModels<Named & { versions?: string[] }>(
     [...cars, ...uncompared.flatMap((one) => one.cars)],
     search,
   );
@@ -113,16 +119,22 @@ export function VersusList({
   const answer = () => {
     if (!search.trim()) return "";
     if (slugs.size === 0) return texts.none;
-    if (close) return texts.close;
-    return found.length > 0
-      ? t("found", { count: found.length })
-      : t("notYet", { count: slugs.size });
+    if (found.length === 0) return t("notYet", { count: slugs.size });
+    const count = close ? texts.close : t("found", { count: found.length });
+    return year ? `${count} ${texts.wholeModel}` : count;
   };
 
   // One scale for the whole list, so a search doesn't move it.
   const ends = cars.flatMap(({ gap, drives = [] }) => [gap, ...drives]);
   const [lowest, highest] = [Math.min(0, ...ends), Math.max(0, ...ends)];
   const place = (gap: number) => `${((gap - lowest) / (highest - lowest || 1)) * 100}%`;
+
+  /** If the cars go from one side of the US price to the other here. */
+  const turnsAt = (at: number) =>
+    at > 0 &&
+    !search.trim() &&
+    (order === "pricier" || order === "cheaper") &&
+    directionOf(found[at].gap) !== directionOf(found[at - 1].gap);
 
   const anyCar = (
     <Link
@@ -148,6 +160,10 @@ export function VersusList({
               spellCheck={false}
               enterKeyHint="search"
               value={search}
+              // On a phone, the keyboard covers half of the screen. The results need the other half.
+              onFocus={({ target }) => {
+                if (!window.matchMedia("(width >= 64rem)").matches) target.scrollIntoView();
+              }}
               onChange={({ target }) => {
                 show({ search: target.value, order });
                 remember("busca", target.value);
@@ -155,7 +171,7 @@ export function VersusList({
               className="list-search"
             />
           </label>
-          <fieldset ref={buttons} className="min-w-0">
+          <fieldset ref={buttons} className={`min-w-0 ${search ? "max-lg:hidden" : ""}`}>
             <legend className="font-bold">{texts.sort}</legend>
             <div className="mt-1.5 flex flex-wrap gap-2">
               {orders.map((one) => (
@@ -190,66 +206,71 @@ export function VersusList({
               </div>
             </div>
             <ol>
-              {found.map(({ slug, name, body, gap, drives, short, long, ads, unsure, ...one }) => (
-                <li key={slug} className="versus-row versus-car" data-testid="versus-car">
-                  <h3 className="versus-name">
-                    <Link
-                      href={{ pathname: "/carro/[car]", params: { car: slug } }}
-                      prefetch={false}
-                      className="versus-link"
-                    >
-                      <Unbroken>{name}</Unbroken>
-                    </Link>
-                  </h3>
-                  <p
-                    className={`versus-value figure ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : ""}`}
-                  >
-                    <span aria-hidden="true">{short}</span>
-                    <span className="sr-only">{long}</span>
-                  </p>
-                  <div
-                    aria-hidden="true"
-                    className={`versus-plot ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : "text-ink"}`}
-                  >
-                    <span className="chart-us" />
-                    {drives && (
-                      <span
-                        className="versus-drives"
-                        style={{
-                          left: place(drives[0]),
-                          right: `calc(100% - ${place(drives[1])})`,
-                        }}
-                      />
-                    )}
-                    <span
-                      className="versus-stem"
-                      style={{
-                        left: place(Math.min(gap, 0)),
-                        right: `calc(100% - ${place(Math.max(gap, 0))})`,
-                      }}
-                    />
-                    <svg
-                      viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
-                      className={`versus-mini ${gap > 0 ? "versus-over" : gap < 0 ? "versus-under" : ""}`}
-                      style={{ left: place(gap) }}
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <MiniCar body={body} x={0} y={0} />
-                    </svg>
-                  </div>
-                  <div className="versus-more">
-                    <p className="font-semibold">{ads}</p>
-                    <p className={one.comparedShort && "max-lg:hidden"}>{one.compared}</p>
-                    {one.comparedShort && <p className="lg:hidden">{one.comparedShort}</p>}
-                    {unsure.map((why) => (
-                      <p key={why} className="versus-unsure">
-                        {why}
+              {found.map(
+                ({ slug, name, body, gap, drives, short, long, ads, unsure, ...one }, at) => (
+                  <Fragment key={slug}>
+                    {turnsAt(at) && <li className="versus-turn">{turns[directionOf(gap)]}</li>}
+                    <li className="versus-row versus-car" data-testid="versus-car">
+                      <h3 className="versus-name">
+                        <Link
+                          href={{ pathname: "/carro/[car]", params: { car: slug } }}
+                          prefetch={false}
+                          className="versus-link"
+                        >
+                          <Unbroken>{name}</Unbroken>
+                        </Link>
+                      </h3>
+                      <p
+                        className={`versus-value figure ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : ""}`}
+                      >
+                        <span aria-hidden="true">{short}</span>
+                        <span className="sr-only">{long}</span>
                       </p>
-                    ))}
-                  </div>
-                </li>
-              ))}
+                      <div
+                        aria-hidden="true"
+                        className={`versus-plot ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : "text-ink"}`}
+                      >
+                        <span className="chart-us" />
+                        {drives && (
+                          <span
+                            className="versus-drives"
+                            style={{
+                              left: place(drives[0]),
+                              right: `calc(100% - ${place(drives[1])})`,
+                            }}
+                          />
+                        )}
+                        <span
+                          className="versus-stem"
+                          style={{
+                            left: place(Math.min(gap, 0)),
+                            right: `calc(100% - ${place(Math.max(gap, 0))})`,
+                          }}
+                        />
+                        <svg
+                          viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
+                          className={`versus-mini ${gap > 0 ? "versus-over" : gap < 0 ? "versus-under" : ""}`}
+                          style={{ left: place(gap) }}
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <MiniCar body={body} x={0} y={0} />
+                        </svg>
+                      </div>
+                      <div className="versus-more">
+                        <p className="font-semibold">{ads}</p>
+                        <p className={one.comparedShort && "max-lg:hidden"}>{one.compared}</p>
+                        {one.comparedShort && <p className="lg:hidden">{one.comparedShort}</p>}
+                        {unsure.map((why) => (
+                          <p key={why} className="versus-unsure">
+                            {why}
+                          </p>
+                        ))}
+                      </div>
+                    </li>
+                  </Fragment>
+                ),
+              )}
             </ol>
           </div>
         )}

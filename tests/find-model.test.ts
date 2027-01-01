@@ -6,6 +6,10 @@ const models = [
   { slug: "toyota-corolla-cross", versions: ["LE"] },
   { slug: "ford-f-150", versions: ["XLT", "KING RANCH"] },
   { slug: "ram-2500" },
+  { slug: "chevrolet-silverado" },
+  { slug: "genesis-gv70", versions: ["2.5T"] },
+  { slug: "honda-civic", versions: ["SPORT"] },
+  { slug: "honda-cr-v" },
   { slug: "mercedes-benz-glc", versions: ["300", "350E"] },
   { slug: "toyota-rav4", versions: ["XLE PREMIUM"] },
   { slug: "peugeot-2008" },
@@ -24,6 +28,8 @@ test("a model is found however it is written, with its year or its version too",
     ["Mercedes-Benz GLC 300 2020", "mercedes-benz-glc"],
     ["glc 300", "mercedes-benz-glc"],
     ["king ranch", "ford-f-150"],
+    ["Chevy Silverado", "chevrolet-silverado"],
+    ["cr v", "honda-cr-v"],
     ["RAM 2500", "ram-2500"],
     ["CRÓSS corolla", "toyota-corolla-cross"],
     ["2008", "peugeot-2008"],
@@ -33,7 +39,16 @@ test("a model is found however it is written, with its year or its version too",
 });
 
 test("without a model with every word, the closest ones, or none", () => {
+  expect(find("civic si")).toEqual(["close", "honda-civic"]);
+  expect(find("corola")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);
+  expect(find("corrola 2021")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);
   expect(find("toyota corolla azul")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);
   expect(find("Tesla Model 3")).toEqual(["found"]);
   expect(find("2031")).toEqual(["found"]);
+});
+
+test("it says when a year didn't count", () => {
+  expect(findModels(models, "corolla 2021").year).toBe(true);
+  for (const search of ["corolla", "2008", "ram 2500", ""])
+    expect(findModels(models, search).year, search).toBe(false);
 });
