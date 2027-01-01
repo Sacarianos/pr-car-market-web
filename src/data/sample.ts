@@ -1,135 +1,120 @@
+import type { Comparison, Market, Model } from "./types";
+
 /**
- * Made-up cars and made-up numbers, until issue #10 brings the real ones. Only this file and
- * sample-prices.ts have numbers. The cars have invented names so that nobody takes them for a real
- * finding.
+ * Made-up cars and made-up numbers, for a computer without the real ones, for the checks, and for the
+ * page of each car until issue #12. Only this file and sample-prices.ts have numbers. The cars have
+ * invented names so that nobody takes them for a real finding.
  *
- * Nothing here is worked out by the site: every number arrives finished, like the real ones will.
+ * Nothing here is worked out by the site: every number arrives finished, like the real ones do.
  */
-type Seller = {
-  /** The typical price. Missing with fewer than 8 ads. */
-  price?: number;
-  ads: number;
-};
 
-export type Year = {
-  year: number;
-  ads: number;
-  /** The middle half of the ads goes from "low" to "high". Missing with fewer than 8 ads. */
-  price?: {
-    low: number;
-    high: number;
-    /** Where the first column of the picture ends, and where the last one starts. */
-    under: number;
-    over: number;
-    dealers: Seller;
-    owners: Seller;
-  };
-  /**
-   * How many ads ask each price, in 12 columns. The middle 4 split "low" to "high" evenly. The other
-   * columns are as wide, and the first and the last also hold everything past them.
-   */
-  lot?: number[];
-};
-
-export type Model = {
-  /** "Toyota" is the make, and "Corolla" is the model. */
-  make: string;
-  model: string;
-  body: Comparison["body"];
-  /** Every used one, of any year. */
-  ads: number;
-  years: [Year, ...Year[]];
-};
-
-export type Comparison = {
-  make: string;
-  model: string;
-  /** In Spanish only a "car" takes "un". An SUV, a pickup, and a van take "una". */
-  body: "car" | "suv" | "pickup" | "van";
-  /** How far the asking price here is from the US one, in percent. Below zero is cheaper here. */
-  gap: number;
-  /** One typical car of this model, to show the gap in dollars. Both prices are for its miles. */
-  example: {
-    year: number;
-    version: string;
-    miles: number;
-    here: number;
-    us: number;
-    apart: number;
-  };
-  /** Of the example's year. Here, the dealers' ads that say their miles: the price needs them. */
-  ads: { here: number; us: number };
-};
-
-/** From the most expensive here to the cheapest. The first one is shown first. */
-export const comparisons: [Comparison, ...Comparison[]] = [
+/** One has no example, like some real ones. Caguana Pitirre isn't compared at all. */
+export const comparisons: Comparison[] = [
   {
     make: "Yunque",
     model: "Coquí",
     body: "car",
     gap: 28,
-    example: { year: 2021, version: "SE", miles: 45_000, here: 21_500, us: 16_800, apart: 4_700 },
-    ads: { here: 33, us: 96 },
+    ads: { here: 71, us: 240 },
+    example: {
+      year: 2021,
+      version: "SE",
+      miles: 45_000,
+      here: 21_500,
+      us: 16_800,
+      apart: 4_700,
+      ads: { here: 33, us: 96 },
+    },
   },
   {
     make: "Borikén",
     model: "Guaraguao",
     body: "pickup",
     gap: 21,
-    example: { year: 2022, version: "XLT", miles: 38_000, here: 33_900, us: 28_000, apart: 5_900 },
-    ads: { here: 25, us: 80 },
-  },
-  {
-    make: "Caguana",
-    model: "Pitirre",
-    body: "car",
-    gap: 14,
-    example: { year: 2020, version: "LE", miles: 52_000, here: 17_100, us: 15_000, apart: 2_100 },
-    ads: { here: 24, us: 91 },
+    ads: { here: 58, us: 212 },
+    example: {
+      year: 2022,
+      version: "XLT",
+      miles: 38_000,
+      here: 33_900,
+      us: 28_000,
+      apart: 5_900,
+      ads: { here: 25, us: 80 },
+    },
   },
   {
     make: "Cordillera",
     model: "Flamboyán Cross",
     body: "suv",
     gap: 9,
-    example: { year: 2021, version: "SE", miles: 47_000, here: 25_600, us: 23_500, apart: 2_100 },
-    ads: { here: 28, us: 100 },
+    ads: { here: 64, us: 251 },
+    example: {
+      year: 2021,
+      version: "SE",
+      miles: 47_000,
+      here: 25_600,
+      us: 23_500,
+      apart: 2_100,
+      ads: { here: 28, us: 100 },
+    },
   },
   {
     make: "Yunque",
     model: "Yagrumo",
     body: "suv",
     gap: 4,
-    example: { year: 2019, version: "LX", miles: 61_000, here: 20_800, us: 20_000, apart: 800 },
-    ads: { here: 19, us: 78 },
+    ads: { here: 37, us: 160 },
   },
   {
     make: "Cordillera",
     model: "Ceiba",
     body: "suv",
     gap: 0,
-    example: { year: 2022, version: "XLT", miles: 33_000, here: 28_900, us: 28_900, apart: 0 },
-    ads: { here: 11, us: 72 },
+    ads: { here: 19, us: 131 },
+    example: {
+      year: 2022,
+      version: "XLT",
+      miles: 33_000,
+      here: 28_900,
+      us: 28_900,
+      apart: 0,
+      ads: { here: 11, us: 72 },
+    },
   },
   {
     make: "Borikén",
     model: "Múcaro",
     body: "van",
     gap: -5,
-    example: { year: 2020, version: "LX", miles: 49_000, here: 17_100, us: 18_000, apart: 900 },
-    ads: { here: 13, us: 85 },
+    ads: { here: 29, us: 148 },
+    example: {
+      year: 2020,
+      version: "LX",
+      miles: 49_000,
+      here: 17_100,
+      us: 18_000,
+      apart: 900,
+      ads: { here: 13, us: 85 },
+    },
   },
   {
     make: "Yunque",
     model: "Reinita",
     body: "car",
     gap: -12,
-    example: { year: 2021, version: "LE", miles: 40_000, here: 13_200, us: 15_000, apart: 1_800 },
-    ads: { here: 16, us: 88 },
+    ads: { here: 34, us: 173 },
+    example: {
+      year: 2021,
+      version: "LE",
+      miles: 40_000,
+      here: 13_200,
+      us: 15_000,
+      apart: 1_800,
+      ads: { here: 16, us: 88 },
+    },
   },
 ];
 
-/** From the most listed to the least. The search starts with the first one, from 2021. */
 export const models: [Model, ...Model[]] = [
   {
     make: "Yunque",
@@ -200,7 +185,8 @@ export const models: [Model, ...Model[]] = [
           dealers: { price: 16800, ads: 29 },
           owners: { price: 15300, ads: 20 },
         },
-        lot: [2, 3, 3, 4, 5, 7, 6, 6, 6, 3, 2, 2],
+        // So many at one price that each small car stands for a few ads.
+        lot: [2, 3, 3, 4, 2, 12, 4, 6, 6, 3, 2, 2],
       },
     ],
   },
@@ -822,12 +808,6 @@ export const placeByTown: Record<string, number> = {
   Yauco: 37,
 };
 
-/** The towns with the most ads, and how much of all of them they have together, in percent. */
-export const mostAds = { towns: ["San Juan", "Caguas"], share: 31 };
-
-/** 1 of every 7 ads is for one of the 5 most listed models. */
-export const mostListed = { models: 5, of: 7 };
-
 /** For the small pictures of the pages to come. */
 export const previews = {
   deal: { make: "Yunque", model: "Coquí", year: 2021, price: 15_900 },
@@ -848,3 +828,12 @@ export const previews = {
 };
 
 export const updated = { here: "2026-12-28", us: "2026-12-01" };
+
+export const sampleMarket: Market = {
+  ads: allAds,
+  updated,
+  models,
+  comparisons,
+  adsByTown,
+  placeByTown,
+};

@@ -177,7 +177,7 @@ export function StretchCar({
   /** "+$4,700", written beside the line where the US car ends. */
   apart?: string;
   /** "EE. UU." and "$16,800", beside the line where the US car ends. */
-  us?: { name: string; price: string };
+  us?: { name: string; price?: string };
 }) {
   const shape = shapes[body];
   const { cut, roof, sill, glass, doorBottom, wheels, handle } = shape;

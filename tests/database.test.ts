@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, expect, test } from "vitest";
-import { adsByTown, allAds, comparisons, models, updated } from "@/data/sample";
+import { readMarket } from "@/data/read-market";
+import { adsByTown, allAds, comparisons, models, sampleMarket, updated } from "@/data/sample";
 import { MILES, pricesByModel } from "@/data/sample-prices";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -183,13 +184,13 @@ beforeAll(async () => {
       here_ads: one.ads.here,
       us_ads: one.ads.us,
       versions: "{SE,LE}",
-      example_year: one.example.year,
-      example_version: one.example.version,
-      example_miles: one.example.miles,
-      example_here: one.example.here,
-      example_us: one.example.us,
-      example_here_ads: one.ads.here,
-      example_us_ads: one.ads.us,
+      example_year: one.example?.year,
+      example_version: one.example?.version,
+      example_miles: one.example?.miles,
+      example_here: one.example?.here,
+      example_us: one.example?.us,
+      example_here_ads: one.example?.ads.here,
+      example_us_ads: one.example?.ads.us,
     });
   await add("deals", DEAL);
   await db.exec("commit");
@@ -241,6 +242,54 @@ test("the website can't change anything", async () => {
   await expect(as("website", "create temporary table mine (a int)")).rejects.toThrow(
     "permission denied",
   );
+});
+
+/** What Home gets, after a change that is undone right away. */
+const homeAfter = (change = "") =>
+  db.transaction(async (one) => {
+    await one.exec(change);
+    await one.exec("set local role website");
+    const market = await readMarket(async (question) => {
+      const { rows } = await one.query<Record<string, unknown>>(question);
+      return rows;
+    });
+    await one.rollback();
+    return market;
+  });
+
+test("Home gets every number as it was uploaded, and a missing one stays missing", async () => {
+  expect(await homeAfter()).toEqual(sampleMarket);
+});
+
+test("Home leaves out an example that goes the other way, and a price of $0 or less", async () => {
+  const { models, comparisons } = await homeAfter(`
+    update versus_us set gap = -1 where slug = 'yunque-coqui';
+    update model_years set lot_under = -150 where slug = 'yunque-coqui' and year = 2021;
+  `);
+  const coqui = comparisons.find(({ model }) => model === "Coquí");
+  expect(coqui).toMatchObject({ gap: -1, ads: { here: 71, us: 240 } });
+  expect(coqui).not.toHaveProperty("example");
+  const price = models[0].years.find(({ year }) => year === 2021)?.price;
+  expect(price).toMatchObject({ low: 19_000, over: 24_250 });
+  expect(price).not.toHaveProperty("under");
+});
+
+test("a model without years is nowhere on Home", async () => {
+  const { models, comparisons } = await homeAfter(
+    "delete from model_years where slug = 'yunque-coqui'",
+  );
+  for (const cars of [models, comparisons])
+    expect(cars.map(({ model }) => model)).not.toContain("Coquí");
+});
+
+test("without US prices there is no comparison, and without cars there is no page", async () => {
+  const { comparisons, updated } = await homeAfter(
+    "delete from versus_us; update market set us_on = null",
+  );
+  expect(comparisons).toEqual([]);
+  expect(updated).toEqual({ here: sampleMarket.updated.here });
+  await expect(homeAfter("delete from models")).rejects.toThrow("no numbers yet");
+  await expect(homeAfter("delete from market")).rejects.toThrow("no numbers yet");
 });
 
 test("the laptop replaces every number, and can't change the tables", async () => {

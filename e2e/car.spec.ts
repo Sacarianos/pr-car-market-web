@@ -355,17 +355,6 @@ test("a car that isn't here is a page that doesn't exist", async ({ page }) => {
     expect((await page.goto(path))?.status(), path).toBe(404);
 });
 
-test("the searched car on Home leads to its page, with its year", async ({ page }) => {
-  await page.goto("/?carro=yunque-reinita-2020");
-  await page.getByRole("link", { name: "Por millas" }).click();
-  await expect(page).toHaveURL(/\/carro\/yunque-reinita\?anio=2020(&millas=50000)?$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Yunque Reinita");
-  await expect(year(page).locator("option:checked")).toHaveText("2020");
-  await page.goBack();
-  await expect(page).toHaveURL(/\?carro=yunque-reinita-2020$/);
-  await expect(page.getByTestId("answer")).toContainText("$10,500 a $11,900");
-});
-
 test("the US car stays while any of it is on the screen", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto(COQUI[0]);
@@ -426,27 +415,6 @@ test("coming back by a link shows the price that a reload shows", async ({ page 
   await expect(painted(page)).toHaveText("$20,900");
   await page.reload();
   await expect(painted(page)).toHaveText("$20,900");
-});
-
-test("coming back to Home by a link also shows what a reload shows", async ({ page }) => {
-  const town = page.getByLabel("Busca tu pueblo").filter({ visible: true });
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  const usual = page.getByTestId("answer").filter({ visible: true });
-  const before = await usual.innerText();
-  await year(page).selectOption("2023");
-  await expect(page).toHaveURL(/carro=yunque-coqui-2023/);
-  const first = await town.locator("option:checked").innerText();
-  await town.selectOption("Ponce");
-  await expect(page).toHaveURL(/pueblo=ponce/);
-  await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
-  // Home's own address also has the car, as "?carro=". Without the slash, this wouldn't wait.
-  await expect(page).toHaveURL(/\/carro\/yunque-coqui/);
-  await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(year(page).locator("option:checked")).toHaveText("2021");
-  await expect(usual).toHaveText(before, { useInnerText: true });
-  await expect(town.locator("option:checked")).toHaveText(first);
 });
 
 test("a quick tap on another car doesn't take the year along", async ({ page }) => {

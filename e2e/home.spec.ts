@@ -1,8 +1,10 @@
 import { expect, type Page, test } from "@playwright/test";
+import { HOMES } from "./pages";
 import { touching } from "./touching";
 
-const HOMES = ["/", "/en"];
 const CARS = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
+
+const year = (page: Page) => page.getByLabel(/^(Año|Year)$/).filter({ visible: true });
 
 /** Who makes each made-up model. */
 const MAKES = {
@@ -144,7 +146,7 @@ test("the chart works with a finger or a mouse", async ({ page, isMobile }) => {
   await row.evaluate((last) => last.scrollIntoView({ block: "end" }));
   await (isMobile ? row.tap() : row.click());
   await expect(page.getByTestId("finding")).toHaveText(
-    "Un Yunque Reinita 2021 pide 12% menos aquí.",
+    "Un Yunque Reinita usado pide 12% menos aquí.",
   );
   await expect(page.getByTestId("us-price")).toContainText("$15,000");
   // The answer is in sight right after picking the last car, even on a phone.
@@ -390,9 +392,7 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await page.goto("/");
   await lookUp(page, "Reinita");
   await page.getByLabel("Año").selectOption("2020");
-  await expect(
-    page.getByRole("heading", { name: /A 2021 Yunque Reinita|Un Yunque Reinita 2021/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^(A used|Un) Yunque Reinita/ })).toBeVisible();
   await expect(page).toHaveURL("/?carro=yunque-reinita-2020");
 
   await page.getByRole("link", { name: "English" }).click();
@@ -401,9 +401,7 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(page.getByLabel("Model", { exact: true }).locator("option:checked")).toHaveText(
     "Reinita",
   );
-  await expect(
-    page.getByRole("heading", { name: /A 2021 Yunque Reinita|Un Yunque Reinita 2021/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^(A used|Un) Yunque Reinita/ })).toBeVisible();
 
   // Next.js keeps the Spanish page as it was, so the new car must get there too.
   await lookUp(page, "Flamboyán Cross");
@@ -413,11 +411,9 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(page.getByLabel("Año").locator("option:checked")).toHaveText("2020");
 
   // Picking a car in the comparison changes the search and the address too.
-  await expect(page.getByText("Todavía no comparamos la del 2020.")).toBeVisible();
   await page.getByRole("radio", { name: /^Cordillera Ceiba/ }).check({ force: true });
   await expect(page.getByLabel("Modelo").locator("option:checked")).toHaveText("Ceiba");
   await expect(page).toHaveURL(/\?carro=cordillera-ceiba-2022$/);
-  await expect(page.getByText("Todavía no comparamos la del 2020.")).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("finding")).toContainText("Ceiba");
   // An address that isn't a car changes nothing.
@@ -429,20 +425,60 @@ test("a searched car stays: in the comparison, the address, and the other langua
   await expect(sorry).toHaveCount(0);
 });
 
+test("a car that isn't compared says so, and one without an example shows no dollars", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await lookUp(page, "Pitirre");
+  await expect(page.getByRole("link", { name: "Compara otros con EE. UU." })).toBeVisible();
+  await expect(page.getByText("Todavía no comparamos el Caguana Pitirre.")).toBeVisible();
+  await expect(page.getByTestId("finding")).toContainText("Coquí");
+
+  await lookUp(page, "Yagrumo");
+  await expect(page.getByText(/^Todavía no comparamos/)).toHaveCount(0);
+  await expect(page.getByTestId("finding")).toHaveText(
+    "Una Yunque Yagrumo usada pide 4% más aquí.",
+  );
+  await expect(page.getByText("faltan anuncios para un ejemplo en dólares")).toBeVisible();
+  for (const [price, ads] of [
+    ["here-price", "37"],
+    ["us-price", "160"],
+  ]) {
+    const seen = page.getByTestId(price).locator("p").filter({ visible: true });
+    await expect(seen).toHaveText([ads, /^anuncios de .*De dealers, al /]);
+  }
+  const drawn = page.locator(".car-scene").first();
+  await expect(drawn).toContainText("+4%");
+  await expect(drawn).not.toContainText("$");
+});
+
+test("with many ads at one price, each small car stands for a few and the picture says so", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const answer = page.getByTestId("answer");
+  await expect(answer).toContainText("Cada carro es un anuncio");
+  await page.getByLabel("Año").selectOption("2019");
+  await expect(answer).toContainText("Cada carro es hasta 2 anuncios");
+  const columns = await answer
+    .locator(".lot-column")
+    .evaluateAll((all) => all.map((column) => column.childElementCount));
+  // Half of 2, 3, 3, 4, 2, 12, 4, 6, 6, 3, 2, 2. A single ad still has its car.
+  expect(columns).toEqual([1, 2, 2, 2, 1, 6, 2, 3, 3, 2, 1, 1]);
+});
+
 test("the links inside the page lead to the right place, in both languages", async ({ page }) => {
   await page.goto("/");
   // The Spanish page stays alive behind the English one.
   await page.getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL("/en");
   await page.getByRole("link", { name: "Compare it with the US" }).click();
-  await expect(page.getByRole("heading", { name: /^A 2021 Yunque Coquí/ })).toBeInViewport({
+  await expect(page.getByRole("heading", { name: /^A used Yunque Coquí/ })).toBeInViewport({
     ratio: 1,
   });
   await page.getByRole("link", { name: "Look up another car" }).click();
   await expect(page.getByLabel("Make")).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
-  await page.getByLabel("Year").selectOption("2019");
-  await expect(page.getByRole("link", { name: "Compare the 2021 with the US" })).toBeVisible();
 });
 
 test("the map tells how many ads any town has", async ({ page, isMobile }) => {
@@ -476,7 +512,7 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
 test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
   const top = page.locator("section", {
-    hasText: "Los 5 más anunciados son 1 de cada 7 anuncios.",
+    hasText: "El Yunque Coquí es el carro más anunciado: 640 anuncios.",
   });
   await expect(top.getByRole("listitem")).toHaveCount(5);
   await expect(top.getByRole("listitem").first()).toHaveText("Yunque Coquí 640 anuncios");
@@ -563,8 +599,6 @@ test("the copied link opens the same car", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
   await lookUp(page, "Yagrumo");
-  await expect(page.getByRole("link", { name: "con Estados Unidos" })).toContainText(/la del 2019/);
-  await page.getByLabel("Año").selectOption("2019");
   await expect(page.getByRole("link", { name: "Compárala con Estados Unidos" })).toBeVisible();
   await lookUp(page, "Reinita");
   await page.getByRole("button", { name: "Copiar enlace" }).click();
@@ -689,9 +723,9 @@ test("the road leads to every part of the page", async ({ page }) => {
   await page.goto("/en");
   const road = page.getByRole("navigation", { name: "On this page" });
   for (const [link, title] of [
-    ["Here vs. US", /^A 2021 Yunque Coquí costs/],
-    ["Most listed", "The 5 most listed are 1 in 7 ads."],
-    ["By town", /of the ads are in San Juan/],
+    ["Here vs. US", /^A used Yunque Coquí costs/],
+    ["Most listed", /^The Yunque Coquí is the most listed car/],
+    ["By town", /^San Juan has more ads/],
     ["Coming up", "More on the way"],
   ] as const) {
     await road.getByRole("link", { name: link }).click();
@@ -906,17 +940,17 @@ test("nothing is cut off with large letters", async ({ page }) => {
 
 test("the chart works with only a keyboard", async ({ page }) => {
   await page.goto("/en");
-  const first = page.getByRole("radio", { name: /^2021 Yunque Coquí: / });
+  const first = page.getByRole("radio", { name: /^Yunque Coquí: / });
   for (let i = 0; i < 20; i++) {
     if (await first.evaluate((radio) => radio === document.activeElement)) break;
     await page.keyboard.press("Tab");
   }
   await expect(first).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  const second = page.getByRole("radio", { name: /^2022 Borikén Guaraguao: / });
+  const second = page.getByRole("radio", { name: /^Borikén Guaraguao: / });
   await expect(second).toBeChecked();
   await expect(page.getByTestId("finding")).toHaveText(
-    "A 2022 Borikén Guaraguao costs 21% more here.",
+    "A used Borikén Guaraguao costs 21% more here.",
   );
   const outline = await second.evaluate((radio) => getComputedStyle(radio).outlineStyle);
   expect(outline, "shows where the keyboard is").toBe("solid");
@@ -960,11 +994,11 @@ for (const size of ["412x839", "320x640", "768x1024", "900x700", "1023x700", "12
 test("a screen reader gets every number, how many ads, and the date", async ({ page }) => {
   await page.goto("/");
   const chart = page.getByRole("group", { name: "Escoge otro carro" });
-  await expect(chart.getByRole("radio")).toHaveCount(8);
+  await expect(chart.getByRole("radio")).toHaveCount(7);
   for (const name of [
-    "Yunque Coquí 2021: 28% más caro aquí, 33 anuncios aquí y 96 en Estados Unidos",
-    "Cordillera Ceiba 2022: mismo precio aquí, 11 anuncios aquí y 72 en Estados Unidos",
-    "Borikén Múcaro 2020: 5% más barato aquí, 13 anuncios aquí y 85 en Estados Unidos",
+    "Yunque Coquí: 28% más caro aquí, 71 anuncios aquí y 240 en Estados Unidos",
+    "Cordillera Ceiba: mismo precio aquí, 19 anuncios aquí y 131 en Estados Unidos",
+    "Borikén Múcaro: 5% más barato aquí, 29 anuncios aquí y 148 en Estados Unidos",
   ])
     await expect(chart.getByRole("radio", { name, exact: true })).toHaveCount(1);
   await expect(chart).toContainText("Puerto Rico, al 28 de diciembre de 2026");
@@ -1014,3 +1048,57 @@ for (const width of [320, 390, 768, 1024, 1280, 1920])
       );
       expect(extra, `${path}, ${width}: pixels wider than the screen`).toBeLessThanOrEqual(0);
     });
+
+test("the searched car on Home leads to its page, with its year", async ({ page }) => {
+  await page.goto("/?carro=yunque-reinita-2020");
+  await page.getByRole("link", { name: "Por millas" }).click();
+  await expect(page).toHaveURL(/\/carro\/yunque-reinita\?anio=2020(&millas=50000)?$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Yunque Reinita");
+  await expect(year(page).locator("option:checked")).toHaveText("2020");
+  await page.goBack();
+  await expect(page).toHaveURL(/\?carro=yunque-reinita-2020$/);
+  await expect(page.getByTestId("answer")).toContainText("$10,500 a $11,900");
+});
+
+test("coming back to Home by a link also shows what a reload shows", async ({ page }) => {
+  const town = page.getByLabel("Busca tu pueblo").filter({ visible: true });
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const usual = page.getByTestId("answer").filter({ visible: true });
+  const before = await usual.innerText();
+  await year(page).selectOption("2023");
+  await expect(page).toHaveURL(/carro=yunque-coqui-2023/);
+  const first = await town.locator("option:checked").innerText();
+  await town.selectOption("Ponce");
+  await expect(page).toHaveURL(/pueblo=ponce/);
+  await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
+  // Home's own address also has the car, as "?carro=". Without the slash, this wouldn't wait.
+  await expect(page).toHaveURL(/\/carro\/yunque-coqui/);
+  await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(year(page).locator("option:checked")).toHaveText("2021");
+  await expect(usual).toHaveText(before, { useInnerText: true });
+  await expect(town.locator("option:checked")).toHaveText(first);
+});
+
+test("a make picked the moment the page appears keeps the year in the address", async ({
+  page,
+}) => {
+  await page.goto("/?carro=yunque-reinita-2020");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => {
+    const watch = new MutationObserver(() => {
+      const list = [...document.querySelectorAll("select")].find(
+        (one) => one.labels?.[0]?.textContent?.trim() === "Make" || one.ariaLabel === "Make",
+      );
+      if (!list) return;
+      watch.disconnect();
+      list.selectedIndex = [...list.options].findIndex(({ text }) => text === "Cordillera");
+      list.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+  });
+  await page.getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL("/en?carro=cordillera-flamboyan-cross-2020");
+  await expect(year(page).locator("option:checked")).toHaveText("2020");
+});

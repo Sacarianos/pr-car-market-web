@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
-import { type Comparison, updated } from "@/data/sample";
+import { updated } from "@/data/sample";
+import type { Comparison } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { AutoDevBadge } from "./auto-dev-badge";
@@ -7,7 +8,14 @@ import { Price } from "./price";
 import { StretchCar } from "./stretch-car";
 
 /** One car here and in the US. The length of each is its price. */
-export function VersusUs({ make, model, body, gap, example, ads }: Comparison) {
+export function VersusUs({
+  make,
+  model,
+  body,
+  gap,
+  example,
+}: Comparison & Required<Pick<Comparison, "example">>) {
+  const { ads } = example;
   const t = useTranslations("Gap");
   const car = useTranslations("Car");
   const { number, dollars, day } = useFormats();

@@ -2,7 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 
 const url = process.env.SITE_URL ?? "http://localhost:3100";
 
-const PAGES = ["site.spec.ts", "home.spec.ts", "car.spec.ts"];
+/** The real numbers have checks of their own. The ones in home.spec.ts know the made-up cars by name. */
+const home = process.env.REAL_NUMBERS ? "real.spec.ts" : "home.spec.ts";
+const PAGES = ["site.spec.ts", "car.spec.ts", home];
 
 export default defineConfig({
   testDir: "e2e",
