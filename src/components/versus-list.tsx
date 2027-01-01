@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { type CSSProperties, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { remember, remembered, useInAddress } from "@/lib/address";
-import { slugOf } from "@/lib/slug";
+import { findModels } from "@/lib/find-model";
 import { MINI, MiniCar } from "./mini-car";
 import type { Body } from "./stretch-car";
 import { Unbroken } from "./unbroken";
@@ -23,7 +23,11 @@ type Row = Named & {
   /** "13% más caro aquí" */
   long: string;
   ads: string;
-  versions: string;
+  versions: string[];
+  /** "Comparamos: SE, LE" */
+  compared: string;
+  /** For a phone, when they are too many: "Comparamos: SE, LE, XSE y 4 más" */
+  comparedShort?: string;
   /** Why the number isn't sure. Empty when it is. */
   unsure: string[];
 };
@@ -41,12 +45,6 @@ const isOrder = (text: string | null | undefined): text is Order => orders.inclu
 /** The order it starts with isn't in the address. */
 const inAddress = (order: Order) => (order === "pricier" ? "" : order);
 
-/** "f150" and "ford f 150" find the "Ford F-150": every word in any order, without signs. */
-function finds(search: string) {
-  const words = slugOf(search).split("-");
-  return ({ slug }: Named) => words.every((word) => slug.replaceAll("-", "").includes(word));
-}
-
 /** Every compared model, to search and sort, and the ones that aren't compared with the reason. */
 export function VersusList({
   cars,
@@ -60,7 +58,16 @@ export function VersusList({
   /** How many more there are. */
   others: string;
   texts: Record<
-    Order | "list" | "search" | "sort" | "none" | "without" | "cheaperHere" | "pricierHere",
+    | Order
+    | "list"
+    | "search"
+    | "sort"
+    | "none"
+    | "close"
+    | "any"
+    | "without"
+    | "cheaperHere"
+    | "pricierHere",
     string
   >;
 }) {
@@ -94,17 +101,37 @@ export function VersusList({
   useInAddress("busca", search);
   useInAddress("orden", inAddress(order));
 
-  const match = finds(search);
-  const found = cars.filter(match).sort(ORDERS[order]);
+  const { models, close } = findModels<Named & { versions?: string[] }>(
+    [...cars, ...uncompared.flatMap((one) => one.cars)],
+    search,
+  );
+  const slugs = new Set(models.map(({ slug }) => slug));
+  const found = cars.filter(({ slug }) => slugs.has(slug)).sort(ORDERS[order]);
   const without = uncompared
-    .map((one) => ({ ...one, cars: one.cars.filter(match) }))
+    .map((one) => ({ ...one, cars: one.cars.filter(({ slug }) => slugs.has(slug)) }))
     .filter((one) => one.cars.length > 0);
-  const left = without.reduce((total, one) => total + one.cars.length, 0);
+  const answer = () => {
+    if (!search.trim()) return "";
+    if (slugs.size === 0) return texts.none;
+    if (close) return texts.close;
+    return found.length > 0
+      ? t("found", { count: found.length })
+      : t("notYet", { count: slugs.size });
+  };
 
   // One scale for the whole list, so a search doesn't move it.
   const ends = cars.flatMap(({ gap, drives = [] }) => [gap, ...drives]);
   const [lowest, highest] = [Math.min(0, ...ends), Math.max(0, ...ends)];
   const place = (gap: number) => `${((gap - lowest) / (highest - lowest || 1)) * 100}%`;
+
+  const anyCar = (
+    <Link
+      href="/"
+      className="mt-6 inline-flex min-h-12 items-center border-2 border-current px-5 py-3 font-bold hover:underline"
+    >
+      {texts.any}
+    </Link>
+  );
 
   return (
     <>
@@ -151,11 +178,9 @@ export function VersusList({
           </fieldset>
         </div>
         <p role="status" className="mt-5 min-h-[1lh] font-semibold">
-          {search.trim() &&
-            (found.length + left > 0
-              ? t("found", { compared: found.length, uncompared: left })
-              : texts.none)}
+          {answer()}
         </p>
+        {slugs.size === 0 && anyCar}
         {found.length > 0 && (
           <div className="mt-3" style={{ "--us": place(0) } as CSSProperties}>
             <div aria-hidden="true" className="versus-row text-sm font-bold">
@@ -165,72 +190,71 @@ export function VersusList({
               </div>
             </div>
             <ol>
-              {found.map(
-                ({ slug, name, body, gap, drives, short, long, ads, versions, unsure }) => (
-                  <li key={slug} className="versus-row versus-car" data-testid="versus-car">
-                    <h3 className="versus-name">
-                      <Link
-                        href={{ pathname: "/carro/[car]", params: { car: slug } }}
-                        prefetch={false}
-                        className="versus-link"
-                      >
-                        <Unbroken>{name}</Unbroken>
-                      </Link>
-                    </h3>
-                    <p
-                      className={`versus-value figure ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : ""}`}
+              {found.map(({ slug, name, body, gap, drives, short, long, ads, unsure, ...one }) => (
+                <li key={slug} className="versus-row versus-car" data-testid="versus-car">
+                  <h3 className="versus-name">
+                    <Link
+                      href={{ pathname: "/carro/[car]", params: { car: slug } }}
+                      prefetch={false}
+                      className="versus-link"
                     >
-                      <span aria-hidden="true">{short}</span>
-                      <span className="sr-only">{long}</span>
-                    </p>
-                    <div
-                      aria-hidden="true"
-                      className={`versus-plot ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : "text-ink"}`}
-                    >
-                      <span className="chart-us" />
-                      {drives && (
-                        <span
-                          className="versus-drives"
-                          style={{
-                            left: place(drives[0]),
-                            right: `calc(100% - ${place(drives[1])})`,
-                          }}
-                        />
-                      )}
+                      <Unbroken>{name}</Unbroken>
+                    </Link>
+                  </h3>
+                  <p
+                    className={`versus-value figure ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : ""}`}
+                  >
+                    <span aria-hidden="true">{short}</span>
+                    <span className="sr-only">{long}</span>
+                  </p>
+                  <div
+                    aria-hidden="true"
+                    className={`versus-plot ${gap > 0 ? "text-more" : gap < 0 ? "text-less" : "text-ink"}`}
+                  >
+                    <span className="chart-us" />
+                    {drives && (
                       <span
-                        className="versus-stem"
+                        className="versus-drives"
                         style={{
-                          left: place(Math.min(gap, 0)),
-                          right: `calc(100% - ${place(Math.max(gap, 0))})`,
+                          left: place(drives[0]),
+                          right: `calc(100% - ${place(drives[1])})`,
                         }}
                       />
-                      <svg
-                        viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
-                        className="versus-mini"
-                        style={{ left: place(gap) }}
-                        fill="currentColor"
-                        aria-hidden="true"
-                      >
-                        <MiniCar body={body} x={0} y={0} />
-                      </svg>
-                    </div>
-                    <div className="versus-more">
-                      <p className="font-semibold">{ads}</p>
-                      <p>{versions}</p>
-                      {unsure.map((why) => (
-                        <p key={why} className="versus-unsure">
-                          {why}
-                        </p>
-                      ))}
-                    </div>
-                  </li>
-                ),
-              )}
+                    )}
+                    <span
+                      className="versus-stem"
+                      style={{
+                        left: place(Math.min(gap, 0)),
+                        right: `calc(100% - ${place(Math.max(gap, 0))})`,
+                      }}
+                    />
+                    <svg
+                      viewBox={`0 0 ${MINI.car} ${MINI.height - 1}`}
+                      className={`versus-mini ${gap > 0 ? "versus-over" : gap < 0 ? "versus-under" : ""}`}
+                      style={{ left: place(gap) }}
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <MiniCar body={body} x={0} y={0} />
+                    </svg>
+                  </div>
+                  <div className="versus-more">
+                    <p className="font-semibold">{ads}</p>
+                    <p className={one.comparedShort && "max-lg:hidden"}>{one.compared}</p>
+                    {one.comparedShort && <p className="lg:hidden">{one.comparedShort}</p>}
+                    {unsure.map((why) => (
+                      <p key={why} className="versus-unsure">
+                        {why}
+                      </p>
+                    ))}
+                  </div>
+                </li>
+              ))}
             </ol>
           </div>
         )}
       </section>
-      {(without.length > 0 || others) && (
+      {(without.length > 0 || !search.trim()) && (
         <section className="gutter on-ink bg-ink py-14 text-paper lg:py-20">
           <h2 className="title">{texts.without}</h2>
           <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-2">
@@ -254,6 +278,7 @@ export function VersusList({
             ))}
           </div>
           {others && <p className="mt-8 leading-snug">{others}</p>}
+          {anyCar}
         </section>
       )}
     </>

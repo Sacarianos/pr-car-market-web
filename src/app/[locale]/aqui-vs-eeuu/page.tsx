@@ -5,12 +5,13 @@ import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Down } from "@/components/down";
 import { SampleNotice } from "@/components/sample-notice";
 import { VersusList } from "@/components/versus-list";
-import { VersusLot } from "@/components/versus-lot";
+import { signed, VersusLot } from "@/components/versus-lot";
 import { getVersus, isSample } from "@/data/market";
 import type { Ranked, Uncompared, Versus } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
+import { versionOf } from "@/lib/version";
 
 /** With fewer ads here, a few more can change the gap a lot. The page says so. */
 const FEW = 20;
@@ -20,6 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const gap = await getTranslations("Gap");
   return { title: t("title"), description: gap("compared") };
 }
+
+/** How many versions of a model a phone shows. */
+const SHORT = 3;
+const versionsOf = (versions: string[]) => versions.map(versionOf).join(", ");
 
 const carOf = (one: Ranked | Uncompared) => ({ slug: slugOf(nameOf(one)), name: nameOf(one) });
 
@@ -40,10 +45,19 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
       gap,
       adsHere: ads.here,
       drives: byDrive && [byDrive.two, byDrive.four].sort((a, b) => a - b),
-      short: `${gap > 0 ? "+" : gap < 0 ? "−" : ""}${Math.abs(gap)}%`,
+      short: signed(gap),
       long: gapText("gap", { direction: directionOf(gap), percent: Math.abs(gap) }),
       ads: t("ads", { here: number(ads.here), us: number(ads.us) }),
-      versions: t("versions", { count: versions.length, list: versions.join(", ") }),
+      versions,
+      compared: t("versions", { list: versionsOf(versions) }),
+      // A phone shows only the first ones. One more takes as much room as saying that there is one.
+      comparedShort:
+        versions.length > SHORT + 1
+          ? t("fewVersions", {
+              list: versionsOf(versions.slice(0, SHORT)),
+              more: versions.length - SHORT,
+            })
+          : undefined,
       unsure: [
         ...(ads.here < FEW ? [t("few")] : []),
         ...(byDrive ? [t("drive", { two: change(byDrive.two), four: change(byDrive.four) })] : []),
@@ -68,18 +82,16 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
           <p className="mt-3 max-w-[34em] leading-snug text-pretty lg:text-lg">
             {gapText("compared")}
           </p>
-          <p className="mt-3 max-w-[34em] leading-snug">
-            {t("from", {
-              real: String(!isSample),
-              here: day(updated.here, "medium"),
-              us: day(updated.us, "medium"),
-            })}
+          <p className="mt-3 leading-snug">
+            {t("fromHere", { real: String(!isSample), date: day(updated.here, "medium") })}
+            <br />
+            {t("fromUs", { date: day(updated.us, "medium") })}
           </p>
         </div>
         <VersusLot compared={compared} />
       </section>
       {/* The browser writes only how many cars it found. */}
-      <NextIntlClientProvider messages={{ Versus: { found: texts.found } }}>
+      <NextIntlClientProvider messages={{ Versus: { found: texts.found, notYet: texts.notYet } }}>
         <VersusList
           cars={compared.map(write)}
           uncompared={(["versions_unknown", "few_matches"] as const).map((reason) => ({
@@ -96,6 +108,8 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             ads: t("byAds"),
             name: t("byName"),
             none: t("none"),
+            close: t("close"),
+            any: t("any"),
             without: t("without"),
             cheaperHere: gapText("cheaper"),
             pricierHere: gapText("pricier"),

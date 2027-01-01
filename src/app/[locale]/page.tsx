@@ -19,6 +19,7 @@ import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
+import { versionOf } from "@/lib/version";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.5, wide: 17.5 };
@@ -87,7 +88,7 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
             example: t("example", {
               model: name,
               year: String(example.year),
-              version: example.version,
+              version: versionOf(example.version),
             }),
             hereWho: t("here", { miles: number(example.miles) }),
             here: dollars(example.here),

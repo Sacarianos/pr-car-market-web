@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { useFormats } from "@/lib/formats";
 import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
+import { versionOf } from "@/lib/version";
 import { AutoDevBadge } from "./auto-dev-badge";
 import { Price } from "./price";
 import { StretchCar } from "./stretch-car";
@@ -66,7 +67,7 @@ export function VersusUs({
               {car("version", {
                 model: name,
                 year: String(example.year),
-                version: example.version,
+                version: versionOf(example.version),
                 miles: number(example.miles),
               })}
             </p>

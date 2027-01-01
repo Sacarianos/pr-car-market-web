@@ -603,6 +603,13 @@
     font-weight: 700;
     translate: -50%;
   }
+  /* The ones at both ends stay inside of the picture. */
+  .lot-first {
+    translate: 0;
+  }
+  .lot-last {
+    translate: -100%;
+  }
   .lot-us {
     position: absolute;
     inset-block: 0 1.75rem;
@@ -650,12 +657,12 @@
     }
   }
 
-  /* Half of a car fits at both ends. */
+  /* A car fits at both ends. */
   .versus-plot {
     position: relative;
     align-self: stretch;
-    min-height: 2.25rem;
-    margin-inline: 1.25rem;
+    min-height: 1.75rem;
+    margin-inline: 2.625rem;
     @media (width >= 64rem) {
       min-height: 2.75rem;
       margin-block: -0.875rem;
@@ -684,8 +691,12 @@
     align-items: center;
     padding-block: 0.875rem;
     border-top: 1px solid #c9d0da;
+    /* The color under a mouse and the ring of a keyboard don't touch the letters. */
     &:hover {
       background: #f6f8fa;
+      box-shadow:
+        -0.75rem 0 #f6f8fa,
+        0.75rem 0 #f6f8fa;
     }
   }
   /* "vw" keeps the name and the percent apart on a phone with large letters. */
@@ -696,9 +707,13 @@
     line-height: 1.2;
   }
   /* All of the row leads to the page of the car. */
+  .versus-link {
+    text-decoration: underline 1px;
+    text-underline-offset: 0.25em;
+  }
   .versus-link::after {
     position: absolute;
-    inset: 0;
+    inset: 0 -0.75rem;
     content: "";
   }
   .versus-link:focus-visible {
@@ -709,8 +724,7 @@
     }
   }
   .versus-car:hover .versus-link {
-    text-decoration: underline 2px;
-    text-underline-offset: 0.25em;
+    text-decoration-thickness: 2px;
   }
   .versus-value {
     font-size: min(1.625rem, 9vw);
@@ -770,6 +784,13 @@
     bottom: calc(50% - 5px);
     width: 2.5rem;
     translate: -50%;
+  }
+  /* Past the end of its road, so no car is on the other side of the US price. */
+  .versus-over {
+    translate: 0;
+  }
+  .versus-under {
+    translate: -100%;
   }
   .versus-more {
     grid-column: 1 / -1;

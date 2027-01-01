@@ -28,7 +28,7 @@ test("every model has its gap, its ads, and its versions, from the priciest here
     );
     for (const row of await rows(page).allInnerTexts()) {
       expect(row).toMatch(/\d anuncios aquí, \d+ allá|\d ads here, \d+ there/);
-      expect(row).toMatch(/Versi(ón|ones|on|ons): \S/);
+      expect(row).toMatch(/(Comparamos|We compared): \S/);
     }
   }
 });
@@ -47,6 +47,28 @@ test("the badge of Auto.dev is once, right under the first number", async ({ pag
     expect(under).toBeGreaterThanOrEqual(10);
     expect(under).toBeLessThan(40);
   }
+});
+
+test("the picture leads to the cheapest and the priciest car", async ({ page }) => {
+  await page.goto("/aqui-vs-eeuu");
+  const all = await names(page);
+  const ends = page.locator("figure").getByRole("link");
+  expect(await ends.allInnerTexts()).toEqual([all[all.length - 1], all[0]]);
+});
+
+test("every small car is on its own side of the US price", async ({ page }) => {
+  await page.goto("/aqui-vs-eeuu");
+  const wrong = await rows(page).evaluateAll((all) =>
+    all.flatMap((row) => {
+      const [car, line] = [".versus-mini", ".chart-us"].map((part) =>
+        (row.querySelector(part) as Element).getBoundingClientRect(),
+      );
+      const gap = row.querySelector(".versus-value [aria-hidden]")?.textContent ?? "";
+      const right = gap.startsWith("+") ? car.left >= line.right - 1 : car.right <= line.left + 1;
+      return gap === "0%" || right ? [] : [row.textContent];
+    }),
+  );
+  expect(wrong).toEqual([]);
 });
 
 test("the four orders work", async ({ page }) => {
@@ -92,16 +114,23 @@ test.describe("with the made-up cars", () => {
     await page.goto("/aqui-vs-eeuu");
     for (const [text, expected, says] of [
       ["coqui", ["Yunque Coquí"], "1 carro comparado."],
+      ["Yunque Coquí XSE 2021", ["Yunque Coquí"], "1 carro comparado."],
+      ["coquí azul", ["Yunque Coquí"], "Quizás buscas:"],
       ["  COQUÍ yunque ", ["Yunque Coquí"], "1 carro comparado."],
       ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 carro comparado."],
-      ["tabonuco xl", [], "Ningún carro comparado, 1 sin comparar."],
-      ["cordillera", ["Cordillera Flamboyán Cross", "Cordillera Ceiba"], "2 carros comparados, 1"],
+      ["tabonuco xl", [], "No lo comparamos todavía. Abajo está la razón."],
+      ["cordillera", ["Cordillera Flamboyán Cross", "Cordillera Ceiba"], "2 carros comparados."],
       ["xyz", [], "No comparamos ningún carro con ese nombre."],
     ] as const) {
       await search(page).fill(text);
       await expect(shown(page).getByRole("status")).toContainText(says);
       expect(await names(page), text).toEqual(expected);
     }
+    // The last search found nothing at all.
+    await expect(page.getByRole("heading", { name: "Sin comparar" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Busca cuánto vale cualquier carro" })).toHaveCount(
+      1,
+    );
     await search(page).fill("tabonuco");
     await expect(page.getByRole("link", { name: "Caguana Tabonuco-XL" })).toBeVisible();
     await search(page).fill("");
