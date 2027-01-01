@@ -27,7 +27,7 @@
     "lot": "{unit, plural, =1 {Each car is one ad} other {Each car is up to # ads}}, with any mileage.",
     "dealers": "Dealers ask",
     "owners": "Private sellers ask",
-    "few": "{ads, plural, =0 {No similar ad says its miles} one {Only # ad} other {Only # ads}}",
+    "few": "{ads, plural, one {Only # ad} other {Only # ads}}",
     "fewWhy": "It takes 8 to give a price. As of {date}.",
     "missing": "No price",
     "missingAds": "{ads, plural, one {Only # ad} other {Only # ads}}",
@@ -141,7 +141,7 @@
     "fair": "Fair price: {low} to {high}",
     "half": "Half of the {ads} similar ads ask this. As of {date}.",
     "noPrice": "No price",
-    "few": "{ads, plural, one {Only # similar ad} other {Only # similar ads}}, and it takes 8. As of {date}.",
+    "few": "{ads, plural, =0 {No similar ad says its miles} one {Only # similar ad} other {Only # similar ads}}, and it takes 8. As of {date}.",
     "past": "No similar ad has over {miles} miles. There are {ads}, as of {date}.",
     "under": "No similar ad has under {miles} miles. There are {ads}, as of {date}.",
     "seeYear": "{gender, select, other {See the}} {year}",
@@ -176,7 +176,10 @@
     "tooFew": "{ads, plural, one {There is only # ad} other {There are # ads}}, but no year has 8 similar ones that say their miles. Without that, we don't give a price. As of {date}.",
     "unclear": "Most of the ads don't say if it's the {other}, and the ones that do are the priciest. The price would be too high, so we don't give one. That's {ads} ads, as of {date}.",
     "seeOther": "See the {other}",
-    "seeHome": "See its ads by year"
+    "seeHome": "See its ads by year",
+    "yearsAds": "Similar ads: {lowAds} for {gender, select, other {the}} {old} and {highAds} for the {new}.",
+    "yearAds": "{ads, plural, one {# similar ad} other {# similar ads}}.",
+    "tooFar": "There are {ads} ads, but the ones that say their miles aren't enough to price any year. As of {date}."
   },
   "Missing": {
     "title": "This page doesn't exist",

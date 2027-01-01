@@ -25,9 +25,13 @@ export function FindCar({
   const { models } = makes[make];
   const makeList = useRef<HTMLSelectElement>(null);
   const modelList = useRef<HTMLSelectElement>(null);
-  // The lists can be used before this code arrives. Then keep what is already picked.
+  // The lists can be used before this code arrives. Then keep what is already picked. When a visitor
+  // comes back to this page, it starts again: Next.js kept the lists as they were.
+  const arrived = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
   useLayoutEffect(() => {
+    if (arrived.current) return pick(firstOf(start));
+    arrived.current = true;
     const [makeNow, modelNow] = [makeList, modelList].map(
       ({ current }) => current?.selectedIndex ?? 0,
     );

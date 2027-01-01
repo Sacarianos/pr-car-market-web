@@ -27,7 +27,7 @@
     "lot": "{unit, plural, =1 {Cada carro es un anuncio} other {Cada carro es hasta # anuncios}}, de cualquier millaje.",
     "dealers": "Dealers piden",
     "owners": "Dueños piden",
-    "few": "{ads, plural, =0 {Ningún anuncio parecido dice sus millas} one {Solo # anuncio} other {Solo # anuncios}}",
+    "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
     "fewWhy": "Hacen falta 8 para dar un precio. Al {date}.",
     "missing": "Sin precio",
     "missingAds": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
@@ -141,7 +141,7 @@
     "fair": "Precio justo: {low} a {high}",
     "half": "La mitad de los {ads} anuncios parecidos pide esto. Al {date}.",
     "noPrice": "Sin precio",
-    "few": "{ads, plural, one {Solo # anuncio parecido} other {Solo # anuncios parecidos}}, y hacen falta 8. Al {date}.",
+    "few": "{ads, plural, =0 {Ningún anuncio parecido dice sus millas} one {Solo # anuncio parecido} other {Solo # anuncios parecidos}}, y hacen falta 8. Al {date}.",
     "past": "Ningún anuncio parecido pasa de {miles} millas. Son {ads}, al {date}.",
     "under": "Ningún anuncio parecido baja de {miles} millas. Son {ads}, al {date}.",
     "seeYear": "Ver {gender, select, un {el} other {la}} del {year}",
@@ -176,7 +176,10 @@
     "tooFew": "{ads, plural, one {Solo hay # anuncio} other {Hay # anuncios}}, pero ningún año junta 8 parecidos que digan sus millas. Sin eso no damos un precio. Al {date}.",
     "unclear": "La mayoría de los anuncios no dice si es la {other}, y los que sí lo aclaran son los más caros. El precio saldría muy alto, así que no lo damos. Son {ads} anuncios, al {date}.",
     "seeOther": "Ver la {other}",
-    "seeHome": "Ver sus anuncios por año"
+    "seeHome": "Ver sus anuncios por año",
+    "yearsAds": "Anuncios parecidos: {lowAds} para {gender, select, un {el} other {la}} del {old} y {highAds} para {gender, select, un {el} other {la}} del {new}.",
+    "yearAds": "{ads, plural, one {# anuncio parecido} other {# anuncios parecidos}}.",
+    "tooFar": "Hay {ads} anuncios, pero los que dicen sus millas no bastan para darle precio a ningún año. Al {date}."
   },
   "Missing": {
     "title": "Esta página no existe",

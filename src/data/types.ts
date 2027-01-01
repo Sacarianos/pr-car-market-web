@@ -100,12 +100,17 @@ export type YearPrices = {
   };
 };
 
+/** A price needs this many similar ads. */
+export const FEWEST_ADS = 8;
+
 /** The miles a visitor can pick. */
 export const MILES = { fewest: 10_000, most: 150_000, step: 10_000 };
 
 export type Car = Pick<Model, "make" | "model" | "body" | "ads"> & {
   /** From the newest to the oldest. Empty when none has a price: then the car has no page. */
   years: YearPrices[];
+  /** Without years: the most similar ads that any year has. */
+  similar?: number;
   /** The year with the most ads, as Home starts with. Missing when Home doesn't have this car. */
   main?: number;
   comparison?: Comparison;

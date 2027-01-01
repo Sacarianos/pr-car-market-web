@@ -115,3 +115,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   counted places, and not how wide each price is. Check every real car, year, and a few miles. (#41)
 - The picture by year showed every year with the same 30,000 miles, so a car of 30 years was almost
   blank: no old car has that few. Look at a new picture with the car that has the most data. (#41)
+- "Solo 0 anuncios parecidos" showed on a third of the real cars: the better text went to another message
+  with the same name, and no made-up year had 0. Give the made-up cars every odd case of the real. (#41)

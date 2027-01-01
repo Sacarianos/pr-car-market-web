@@ -59,6 +59,9 @@ type Picked = Pick & { own: boolean };
 
 const isPrice = (found: Price | Nothing): found is Price => "price" in found;
 
+/** The headline of the picture by year, and the number of ads of its two prices. */
+type Ends = { text: string; ads: string };
+
 type Miles = {
   amount: number;
   /** "50,000" */
@@ -66,13 +69,13 @@ type Miles = {
   /** "50,000 millas" */
   text: string;
   /** "Con 50,000 millas, el del 2016 pide $8,900 y el del 2025, $27,000." */
-  byYear: string;
+  byYear: Ends;
   /** "Con 50,000 millas. Al 28 dic 2026." */
   others: string;
 };
 
 type Texts = Record<
-  "byYear" | "year" | "miles" | "drag" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
+  "year" | "miles" | "drag" | "noPrice" | "compared" | "tap" | "similar" | "otherYear",
   string
 >;
 
@@ -85,6 +88,7 @@ export function CarValue({
   title,
   miles,
   years,
+  usualByYear,
   start,
   texts,
   others,
@@ -95,6 +99,8 @@ export function CarValue({
   title: string;
   miles: [Miles, ...Miles[]];
   years: [Year, ...Year[]];
+  /** Before the visitor chooses the miles, when each year has its usual ones. */
+  usualByYear: Ends;
   /** The year is the one that is compared with the US. */
   start: Pick;
   texts: Texts;
@@ -200,12 +206,13 @@ export function CarValue({
   // Until the visitor chooses the miles, each year has its usual ones: an old car with few miles
   // almost never has a price.
   const inYears = (one: Year) => one.found[own ? at : one.usual];
+  const ends = own ? miles[at].byYear : usualByYear;
   // The price that was tapped is the one on the glass.
   const pickYear = (index: number) => pick(own ? { year: index, at } : { year: index });
   // On the road, a year without ads is a gap.
   const everyYear = Array.from({ length: newest - oldest + 1 }, (_, past) => {
     const one = drawn.find((other) => other.year === oldest + past);
-    return { year: oldest + past, index: one?.index, found: one && inYears(one) };
+    return { year: oldest + past, index: one?.index, ads: one?.ads, found: one && inYears(one) };
   });
 
   return (
@@ -353,7 +360,7 @@ export function CarValue({
               road={road}
               highest={highest}
               ticks={miles.map(({ short }) => short)}
-              spoken={miles.map(({ text }) => text)}
+              spoken={road.map((one, place) => `${miles[place].text}: ${one?.price}`)}
               at={at}
               onPick={(next) => pick({ at: next })}
               noPrice={texts.noPrice}
@@ -362,9 +369,13 @@ export function CarValue({
           <div className="flex h-full flex-col gap-3">
             <div className="mb-auto">
               <Steady
-                shown={own ? miles[at].byYear : texts.byYear}
-                all={[texts.byYear, ...miles.map(({ byYear }) => byYear)]}
+                shown={ends.text}
+                all={[usualByYear, ...miles.map(({ byYear }) => byYear)].map(({ text }) => text)}
               />
+              {/* Side by side, each year has its own. */}
+              {drawn.length > SIDE_BY_SIDE && (
+                <p className="mt-3 min-h-[2lh] text-sm">{ends.ads}</p>
+              )}
             </div>
             {drawn.length <= SIDE_BY_SIDE ? (
               <PriceByYear
@@ -386,10 +397,15 @@ export function CarValue({
               <RoadOfPrices
                 name="by-year"
                 body={body}
-                road={everyYear.map(({ found: one }) => (one && isPrice(one) ? one : undefined))}
+                // Without the band of the other picture: it would need the ads of every year.
+                road={everyYear.map(({ found: one }) =>
+                  one && isPrice(one) ? { middle: one.middle, price: one.price } : undefined,
+                )}
                 highest={highest}
                 ticks={everyYear.map((one) => String(one.year))}
-                spoken={everyYear.map((one) => String(one.year))}
+                spoken={everyYear.map(({ year, found: one, ads }) =>
+                  one && isPrice(one) ? `${year}: ${one.price}, ${ads}` : "",
+                )}
                 at={everyYear.findIndex((one) => one.index === yearAt)}
                 onPick={(place) => {
                   const closest = drawn.reduce((a, b) =>

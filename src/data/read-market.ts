@@ -90,6 +90,7 @@ select json_strip_nulls(json_build_object(
         'body', body,
         'ads', ads,
         'main', main,
+        'similar', case when years is null then closest end,
         'years', coalesce(years, '[]'),
         'comparison', (
           select ${COMPARISON}
@@ -104,6 +105,7 @@ select json_strip_nulls(json_build_object(
       select
         slug,
         (array_agg(year order by ads desc, year desc))[1] as main,
+        max(similar_ads) as closest,
         case when count(first) > 0 then json_agg(
           json_build_object(
             'year', year,

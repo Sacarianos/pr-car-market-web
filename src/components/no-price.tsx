@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import type { Car, Cars } from "@/data/types";
+import { type Car, type Cars, FEWEST_ADS } from "@/data/types";
 import { Link } from "@/i18n/navigation";
 import { useFormats } from "@/lib/formats";
 import { genderOf } from "@/lib/gender";
@@ -38,7 +38,7 @@ export function NoPrice({
         <p className="mt-3 max-w-[36em] text-lg leading-snug text-pretty">
           {other
             ? t("unclear", { other: nameOf(other), ads: number(ads), date })
-            : t("tooFew", { ads, date })}
+            : t((car.similar ?? 0) >= FEWEST_ADS ? "tooFar" : "tooFew", { ads, date })}
         </p>
         {(other || main) && (
           <Link

@@ -899,5 +899,5 @@ export const manyYears: YearPrices[] = [
   { year: 2008, similar: 3 },
   { year: 2005, similar: 3 },
   { year: 1999, similar: 1 },
-  { year: 1987, similar: 1 },
+  { year: 1987, similar: 0 },
 ];

@@ -9,7 +9,7 @@ import { NoPrice } from "@/components/no-price";
 import { SampleNotice } from "@/components/sample-notice";
 import { VersusUs } from "@/components/versus-us";
 import { getCars, isSample } from "@/data/market";
-import { type Car, type Cars, MILES, type YearPrices } from "@/data/types";
+import { type Car, type Cars, FEWEST_ADS, MILES, type YearPrices } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
@@ -19,9 +19,6 @@ import { slugOf } from "@/lib/slug";
 export const ensureStatic = "navigation";
 
 const find = ({ cars }: Cars, slug: string) => cars.find((car) => slugOf(nameOf(car)) === slug);
-
-/** A price needs this many similar ads. */
-const FEWEST_ADS = 8;
 
 /** How many other cars a page shows. The rest are in a list. */
 const OTHERS = 8;
@@ -135,13 +132,21 @@ function TheValue({ car, cars, updated }: { car: Car } & Cars) {
     const miles = at === undefined ? "usual" : number(everyMiles[at]);
     const found = years.flatMap((one, index) => {
       const price = priceAt(one, at ?? usualOf(years, index));
-      return price ? [{ year: String(one.year), price: dollars(price.middle) }] : [];
+      if (!price) return [];
+      return [{ year: String(one.year), price: dollars(price.middle), ads: one.similar }];
     });
     const [newest, oldest] = [found[0], found[found.length - 1]];
-    if (!newest) return t("yearsNone", { miles });
-    if (newest === oldest) return t("yearsOne", { miles, gender, year: newest.year });
-    const [old, low] = [oldest.year, oldest.price];
-    return t("yearsBoth", { miles, gender, old, low, new: newest.year, high: newest.price });
+    if (!newest) return { text: t("yearsNone", { miles }), ads: "" };
+    if (newest === oldest)
+      return {
+        text: t("yearsOne", { miles, gender, year: newest.year }),
+        ads: t("yearAds", { ads: newest.ads }),
+      };
+    const ends = { gender, old: oldest.year, new: newest.year };
+    return {
+      text: t("yearsBoth", { ...ends, miles, low: oldest.price, high: newest.price }),
+      ads: t("yearsAds", { ...ends, lowAds: number(oldest.ads), highAds: number(newest.ads) }),
+    };
   };
   const [firstMiles, ...otherMiles] = everyMiles.map((amount, at) => ({
     amount,
@@ -260,11 +265,11 @@ function TheValue({ car, cars, updated }: { car: Car } & Cars) {
       title={t("title", { gender, make, model })}
       miles={[firstMiles, ...otherMiles]}
       years={[write(first, 0), ...others.map((year, index) => write(year, index + 1))]}
+      usualByYear={endsAt()}
       start={{ year: startYear, at: usualOf(years, startYear) }}
       texts={{
         year: t("year"),
         miles: t("miles"),
-        byYear: endsAt(),
         drag: t("drag"),
         noPrice: t("noPrice"),
         compared: example

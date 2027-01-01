@@ -549,11 +549,17 @@ test("a car with many years has a road with every price, and a tap picks a year"
   await page.goto(MANY[0]);
   await expect(painted(page)).toHaveText("$114,200");
   const years = page.getByTestId("by-year");
-  await expect(years.locator("..")).toContainText(/el del|la del 2010 pide \$[\d,]+ y la del 2025/);
+  await expect(years.locator("..")).toContainText(
+    /la del 2010 pide \$[\d,]+ y la del 2025, \$114,200\./,
+  );
+  // Every price says how many ads it comes from.
+  await expect(years.locator("..")).toContainText(
+    /Anuncios parecidos: \d+ para la del 2010 y 46 para la del 2025\./,
+  );
   // A screen reader gets each one. 2026, 2017, and 2014 have no price, and 2013 isn't here at all.
   const prices = years.getByRole("listitem");
   await expect(prices).toHaveCount(13);
-  await expect(prices.last()).toHaveText("2025: $114,200");
+  await expect(prices.last()).toHaveText("2025: $114,200, 46 anuncios");
   const road = years.getByTestId("road");
   await road.scrollIntoViewIfNeeded();
   const box = await road.boundingBox();
@@ -572,7 +578,8 @@ test("a year says why it has no price, and never $0 less", async ({ page }) => {
   for (const [asked, words] of [
     ["2026", "9 anuncios parecidos no bastan para la del 2026."],
     ["2014", "Solo 5 anuncios parecidos"],
-    ["1987", "Solo 1 anuncio parecido"],
+    ["1999", "Solo 1 anuncio parecido"],
+    ["1987", "Ningún anuncio parecido dice sus millas, y hacen falta 8."],
   ]) {
     await page.goto(`${MANY[0]}?anio=${asked}`);
     await expect(glass(page), asked).toContainText(words);
@@ -622,6 +629,15 @@ test("the list leads to any model, also the ones without a price", async ({ page
   await see.click();
   await expect(page).toHaveURL(/\/carro\/cordillera-ceiba$/);
   await expect(painted(page)).toHaveText("$28,000");
+  // Coming back by a link, the lists are as after a reload.
+  await page.locator('main a[href$="/yunque-coqui"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/yunque-coqui$/);
+  await make.selectOption("Borikén");
+  await page.locator('main a[href$="cordillera-ceiba"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/cordillera-ceiba$/);
+  await page.locator('main a[href$="/yunque-coqui"]').filter({ visible: true }).first().click();
+  await expect(page).toHaveURL(/yunque-coqui$/);
+  await expect(make.locator("option:checked")).toHaveText("Yunque");
 });
 
 test("a make or a model picked before the page finishes loading stays", async ({ page }) => {

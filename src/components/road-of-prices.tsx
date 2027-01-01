@@ -70,7 +70,7 @@ export function RoadOfPrices({
   highest: number;
   /** Under each place: "50,000", or "2021" */
   ticks: string[];
-  /** Each place for a screen reader: "50,000 millas" */
+  /** Each price for a screen reader: "50,000 millas: $20,900" */
   spoken: string[];
   /** The picked place. Under 0 when it isn't on the road. */
   at: number;
@@ -135,8 +135,8 @@ export function RoadOfPrices({
   return (
     <div data-testid={name}>
       <ul className="sr-only">
-        {spots.map(({ place, price }) => (
-          <li key={place}>{`${spoken[place]}: ${price}`}</li>
+        {spots.map(({ place }) => (
+          <li key={place}>{spoken[place]}</li>
         ))}
       </ul>
       {/* The slider and the list do the same for a keyboard and a screen reader. */}

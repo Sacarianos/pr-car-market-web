@@ -364,7 +364,7 @@ test("a car without a price by miles has no page, and Home knows it", async () =
   const gone = "delete from model_prices where slug = 'yunque-coqui'";
   const { cars } = await carsAfter(gone);
   const coqui = cars.find(({ model }) => model === "Coquí");
-  expect(coqui).toMatchObject({ ads: 640, years: [], main: 2021 });
+  expect(coqui).toMatchObject({ ads: 640, years: [], main: 2021, similar: 138 });
   const { models } = await homeAfter(gone);
   expect(models.filter(({ page }) => !page).map(({ model }) => model)).toEqual(["Coquí"]);
   await expect(carsAfter("delete from model_prices")).rejects.toThrow("no prices by miles yet");
