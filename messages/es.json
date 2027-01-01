@@ -198,7 +198,7 @@
     "ads": "{here} anuncios aquí, {us} allá",
     "versions": "Comparamos: {list}",
     "fewVersions": "Comparamos: {list} y {more} más",
-    "few": "Pocos anuncios aquí: puede cambiar bastante.",
+    "few": "Pocos anuncios aquí: puede cambiar.",
     "drive": "Muchos no dicen la tracción: {two} si son 4x2, {four} si son 4x4 o AWD.",
     "change": "{direction, select, more {{percent}% más} less {{percent}% menos} other {lo mismo}}",
     "found": "{count, plural, one {# carro comparado} other {# carros comparados}}.",

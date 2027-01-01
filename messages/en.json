@@ -198,7 +198,7 @@
     "ads": "{here} ads here, {us} there",
     "versions": "We compared: {list}",
     "fewVersions": "We compared: {list}, and {more} more",
-    "few": "Few ads here: this could change a lot.",
+    "few": "Few ads here: this could change.",
     "drive": "Many don't say the drive: {two} if they're 2WD, {four} if they're 4WD or AWD.",
     "change": "{direction, select, more {{percent}% more} less {{percent}% less} other {the same}}",
     "found": "{count, plural, one {# compared car} other {# compared cars}}.",
