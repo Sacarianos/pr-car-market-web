@@ -1,2 +1,5 @@
-/** The page starts with the most listed model, and with its third year: 2021. */
-export const startYear = 2;
+import type { Year } from "@/data/types";
+
+/** The year of a model with the most ads: the one with the best answer. */
+export const mainYear = (years: [Year, ...Year[]]) =>
+  years.reduce((a, b) => (b.ads > a.ads ? b : a)).year;

@@ -9,7 +9,8 @@
   },
   "Sample": {
     "notice": "Muestra: carros y números inventados.",
-    "more": "Los de verdad salen pronto."
+    "more": "Los de verdad salen pronto.",
+    "examples": "Ejemplos: carros y números inventados."
   },
   "Search": {
     "before": "¿Cuánto vale {body, select, car {un} other {una}}",
@@ -17,10 +18,13 @@
     "make": "Marca",
     "model": "Modelo",
     "year": "Año",
-    "about": "{ads} anuncios en línea de carros usados en Puerto Rico, al {date}.",
+    "about": "{ads} anuncios de carros usados de ClasificadosOnline, al <date></date>.",
+    "aboutSample": "{ads} anuncios en línea de carros usados en Puerto Rico, al <date></date>.",
+    "down": "Ahora mismo no podemos leer los precios. Vuelve en unos minutos.",
+    "title": "¿Cuánto vale ese carro de verdad?",
     "usual": "Precio usual",
     "range": "{low} a {high}",
-    "lot": "Cada carro es un anuncio, de cualquier millaje.",
+    "lot": "{unit, plural, =1 {Cada carro es un anuncio} other {Cada carro es hasta # anuncios}}, de cualquier millaje.",
     "dealers": "Dealers piden",
     "owners": "Dueños piden",
     "few": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
@@ -38,7 +42,7 @@
     "middle": "Precio usual",
     "above": "o más",
     "half": "La mitad de los {ads} anuncios pide esto. Al {date}.",
-    "next": "{same, select, true {{body, select, car {Compáralo} other {Compárala}} con Estados Unidos} other {Compara {body, select, car {el} other {la}} del {year} con Estados Unidos}}",
+    "next": "{compared, select, true {{body, select, car {Compáralo} other {Compárala}} con Estados Unidos} other {Compara otros con EE. UU.}}",
     "byMiles": "Por millas"
   },
   "Road": {
@@ -49,19 +53,24 @@
     "next": "En camino"
   },
   "Top": {
-    "title": "Los {models} más anunciados son 1 de cada {of} anuncios.",
+    "title": "{body, select, car {El} other {La}} {model} es el carro más anunciado: {ads} anuncios.",
     "note": "Anuncios, no ventas. Cada carro son {unit} de los {all} anuncios. Al {date}. Escoge uno para ver su precio.",
     "ads": "{ads} anuncios"
   },
   "Gap": {
-    "finding": "{body, select, car {Un} other {Una}} {make}<narrow></narrow> {model}<narrow></narrow> {year}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
+    "finding": "{body, select, car {Un} other {Una}} {make}<narrow></narrow> {model}<narrow></narrow> {body, select, car {usado} other {usada}}<wide></wide> pide<narrow></narrow> {direction, select, more {<more>{percent}% más</more> aquí} less {<less>{percent}% menos</less> aquí} other {lo mismo aquí}}.",
     "compared": "Precios que piden los dealers por la misma versión y año, ajustados a las mismas millas. El precio de allá no incluye flete ni arbitrios.",
     "length": "El largo muestra el precio. La línea entrecortada marca el de Estados Unidos.",
-    "example": "{model} {year}",
-    "car": "<light>{make}</light> {model} <light>{year}</light>",
+    "wholeModel": "El porciento es de todo el modelo.",
+    "example": "Un ejemplo: {model} {year}, versión {version}",
+    "noExample": "{model}: faltan anuncios para un ejemplo en dólares.",
+    "car": "<light>{make}</light> {model}",
     "usShort": "EE. UU.",
     "here": "Dealers de aquí, a {miles} millas",
     "us": "Dealers de Estados Unidos",
+    "adsHere": "anuncios de aquí",
+    "adsThere": "anuncios de Estados Unidos",
+    "on": "De dealers, al {date}",
     "from": "{ads} anuncios, al {date}",
     "fromHere": "{ads} anuncios que dicen sus millas, al {date}",
     "apart": "{direction, select, more {{amount} más que allá} less {{amount} menos que allá} other {Igual que allá}}",
@@ -72,12 +81,12 @@
     "gap": "{direction, select, more {{percent}% más caro aquí} less {{percent}% más barato aquí} other {mismo precio aquí}}",
     "ads": "{here} aquí, {us} allá",
     "adsLong": "{here} anuncios aquí y {us} en Estados Unidos",
-    "chartFrom": "Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
+    "chartFrom": "Los más anunciados. Bajo cada nombre, los anuncios comparados. Puerto Rico, al {here}. Estados Unidos, al {us}.",
     "more": "La lista completa viene en camino.",
-    "notYet": "Todavía no comparamos {body, select, car {el} other {la}} del {year}."
+    "notYet": "Todavía no comparamos {body, select, car {el} other {la}} {model}."
   },
   "Towns": {
-    "title": "El {share}% de los anuncios está en {first} y {second}.",
+    "title": "{town} tiene más anuncios que ningún otro pueblo: {ads}.",
     "note": "De {all} anuncios de carros usados. Al {date}.",
     "ads": "{count, plural, one {{ads} anuncio} other {{ads} anuncios}}",
     "pick": "Busca tu pueblo",
@@ -104,6 +113,7 @@
     "trend": "Subidas y bajadas",
     "trendAbout": "Precios mes a mes, cuando haya 3 meses de datos.",
     "note": "Así se verán las próximas páginas. Números al {date}.",
+    "noteLater": "Así se verán las próximas páginas.",
     "checkGood": "Buen precio",
     "budgetCar": "{amount} al mes",
     "budgetShort": "con {amount} al mes en mano",

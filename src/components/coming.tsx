@@ -4,10 +4,10 @@ import { models, previews, updated } from "@/data/sample";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
-import { startYear } from "@/lib/start";
+import { mainYear } from "@/lib/start";
 import { MINI, MiniCar } from "./mini-car";
 import { OpenCar } from "./open-car";
-import { SendShown } from "./send-shown";
+import { SampleNotice } from "./sample-notice";
 import { ShownPrices } from "./shown-prices";
 
 /** The pages to come without a picture. Each one becomes a link when it exists. */
@@ -147,14 +147,22 @@ function Preview({
 
 type OneOf = { make: string; model: string; year: number };
 
-/** The pages that come next: a small picture of the big ones, and a line for the rest. */
-export function Coming() {
+/**
+ * The pages that come next: a small picture of the big ones, and a line for the rest. Their pictures
+ * use made-up cars until each page exists, also when the rest of Home is real. Then it says so.
+ */
+export function Coming({
+  isSample,
+  sending,
+}: {
+  isSample: boolean;
+  /** The button that sends the car of the page. */
+  sending: ReactNode;
+}) {
   const t = useTranslations("Next");
   const { dollars, day } = useFormats();
   const { deal, check, budget, helper } = previews;
   const locale = useLocale();
-  const search = useTranslations("Search");
-  const sample = useTranslations("Sample");
   const carOf = (car: OneOf) => t("oneCar", { model: nameOf(car), year: String(car.year) });
   /** The same numbers as in the search. */
   const foundOf = (car: OneOf) => {
@@ -168,142 +176,156 @@ export function Coming() {
   };
   const usualDeal = foundOf(deal).price;
   const suggested = foundOf(helper);
-  const start = `${slugOf(nameOf(models[0]))}-${models[0].years[startYear].year}`;
+  const start = `${slugOf(nameOf(models[0]))}-${mainYear(models[0].years)}`;
   const perMonth = t("budgetCar", { amount: dollars(budget.car) });
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
       <h2 id={`next-${locale}`} className="title">
         {t("title")}
       </h2>
-      <p className="mt-4 text-lg leading-snug">{t("note", { date: day(updated.here, "long") })}</p>
-      <ul className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-        <Preview
-          title={t("car")}
-          about={t("carAbout")}
-          wide
-          link={<OpenCar start={start}>{t("open")}</OpenCar>}
+      <p className="mt-4 text-lg leading-snug">
+        {isSample ? t("note", { date: day(updated.here, "long") }) : t("noteLater")}
+      </p>
+      <div>
+        {!isSample && <div className="h-6" />}
+        {!isSample && <SampleNotice only="examples" />}
+        <ul
+          className={`${isSample ? "mt-10" : "mt-4"} grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4`}
         >
-          <ShownPrices
-            models={models.map((model) => ({
-              slug: slugOf(nameOf(model)),
-              body: model.body,
-              title: t("carByYear", { model: nameOf(model) }),
-              years: model.years
-                .map(({ year, ads, price }) => ({
-                  year,
-                  amount: price?.dealers.price,
-                  price: price?.dealers.price ? dollars(price.dealers.price) : t("noPrice"),
-                  // With so few ads, nobody counted the dealers' ones apart.
-                  ads: price ? t("ads", { ads: price.dealers.ads }) : t("allAds", { ads }),
-                }))
-                .reverse(),
-            }))}
-          />
-        </Preview>
-        <Preview
-          title={t("check")}
-          about={t("checkAbout")}
-          car={t("example", { car: carOf(check) })}
-          usual={usualOf(check)}
-          short={
-            <>
-              <p className="text-xs font-bold">{carOf(check)}</p>
-              <p className="figure mt-1 text-[1.75rem]">{dollars(check.price)}</p>
-              <p className="-rotate-4 mt-1 w-fit bg-less px-1.5 py-0.5 text-base leading-tight font-extrabold text-white font-stretch-[78%]">
+          <Preview
+            title={t("car")}
+            about={t("carAbout")}
+            wide
+            link={
+              <OpenCar start={start} pages={models.map((model) => slugOf(nameOf(model)))}>
+                {t("open")}
+              </OpenCar>
+            }
+          >
+            <ShownPrices
+              models={models.map((model) => ({
+                slug: slugOf(nameOf(model)),
+                body: model.body,
+                title: t("carByYear", { model: nameOf(model) }),
+                years: model.years
+                  .map(({ year, ads, price }) => ({
+                    year,
+                    amount: price?.dealers.price,
+                    price: price?.dealers.price ? dollars(price.dealers.price) : t("noPrice"),
+                    // With so few ads, nobody counted the dealers' ones apart.
+                    ads: price ? t("ads", { ads: price.dealers.ads }) : t("allAds", { ads }),
+                  }))
+                  .reverse(),
+              }))}
+            />
+          </Preview>
+          <Preview
+            title={t("check")}
+            about={t("checkAbout")}
+            car={t("example", { car: carOf(check) })}
+            usual={usualOf(check)}
+            short={
+              <>
+                <p className="text-xs font-bold">{carOf(check)}</p>
+                <p className="figure mt-1 text-[1.75rem]">{dollars(check.price)}</p>
+                <p className="-rotate-4 mt-1 w-fit bg-less px-1.5 py-0.5 text-base leading-tight font-extrabold text-white font-stretch-[78%]">
+                  {t("checkGood")}
+                </p>
+              </>
+            }
+          >
+            <div className="@container">
+              <p className="figure w-fit bg-white px-[5cqi] pt-[4cqi] pb-[7cqi] text-[21cqi]">
+                {dollars(check.price)}
+              </p>
+              <p className="-mt-[6cqi] -rotate-4 relative ml-auto w-fit bg-less px-[3.5cqi] py-[1.5cqi] text-[10cqi] leading-none font-extrabold whitespace-nowrap text-white font-stretch-[78%]">
                 {t("checkGood")}
               </p>
-            </>
-          }
-        >
-          <div className="@container">
-            <p className="figure w-fit bg-white px-[5cqi] pt-[4cqi] pb-[7cqi] text-[21cqi]">
-              {dollars(check.price)}
-            </p>
-            <p className="-mt-[6cqi] -rotate-4 relative ml-auto w-fit bg-less px-[3.5cqi] py-[1.5cqi] text-[10cqi] leading-none font-extrabold whitespace-nowrap text-white font-stretch-[78%]">
-              {t("checkGood")}
-            </p>
-          </div>
-        </Preview>
-        <Preview
-          title={t("deals")}
-          about={t("dealsAbout")}
-          car={t("example", { car: carOf(deal) })}
-          usual={usualOf(deal)}
-          short={
-            <div>
-              <p className="text-xs font-bold">{carOf(deal)}</p>
-              <p className="figure text-[1.75rem] text-less">{dollars(deal.price)}</p>
-              <OneCar className="mt-1 w-full max-w-28 text-less border-ink border-b-2" />
             </div>
-          }
-        >
-          {usualDeal && <Deal price={deal.price} low={usualDeal.low} high={usualDeal.high} />}
-        </Preview>
-        <Preview
-          title={t("budget")}
-          about={t("budgetAbout")}
-          short={
-            <>
-              <p className="figure text-[1.75rem]">{perMonth}</p>
-              <p className="mt-1 text-xs leading-tight">
-                {t("budgetShort", { amount: dollars(budget.pay) })}
-              </p>
-            </>
-          }
-        >
-          <p className="figure text-[min(2.75rem,11vw)] xl:text-5xl">{perMonth}</p>
-          <p className="mt-1 lg:text-lg">
-            {t("budgetPay", {
-              months: budget.months,
-              rate: budget.rate,
-              amount: dollars(budget.pay),
-            })}
-          </p>
-          <ul className="mt-5 grid grid-cols-3 gap-x-3 text-sm leading-tight lg:mt-8">
-            {budget.cars.map((car) => {
-              const dealers = foundOf(car).price?.dealers;
-              return (
-                <li key={carOf(car)}>
-                  <OneCar className="w-4/5 max-w-32" />
-                  <p className="border-ink border-t-2 pt-1.5">{carOf(car)}</p>
-                  {dealers?.price && (
-                    <>
-                      <p className="figure my-0.5 text-xl lg:text-2xl">{dollars(dealers.price)}</p>
-                      <p>{t("adsDealers", { ads: dealers.ads })}</p>
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Preview>
-        <Preview
-          title={t("helper")}
-          about={t("helperAbout")}
-          short={
-            <div className="grid gap-1.5 text-[0.8125rem] leading-tight">
-              <span className="ml-auto bg-ink px-2 py-1.5 text-paper">{t("helperShort")}</span>
-              <span className="mr-auto bg-white px-2 py-1.5">{carOf(helper)}</span>
+          </Preview>
+          <Preview
+            title={t("deals")}
+            about={t("dealsAbout")}
+            car={t("example", { car: carOf(deal) })}
+            usual={usualOf(deal)}
+            short={
+              <div>
+                <p className="text-xs font-bold">{carOf(deal)}</p>
+                <p className="figure text-[1.75rem] text-less">{dollars(deal.price)}</p>
+                <OneCar className="mt-1 w-full max-w-28 text-less border-ink border-b-2" />
+              </div>
+            }
+          >
+            {usualDeal && <Deal price={deal.price} low={usualDeal.low} high={usualDeal.high} />}
+          </Preview>
+          <Preview
+            title={t("budget")}
+            about={t("budgetAbout")}
+            short={
+              <>
+                <p className="figure text-[1.75rem]">{perMonth}</p>
+                <p className="mt-1 text-xs leading-tight">
+                  {t("budgetShort", { amount: dollars(budget.pay) })}
+                </p>
+              </>
+            }
+          >
+            <p className="figure text-[min(2.75rem,11vw)] xl:text-5xl">{perMonth}</p>
+            <p className="mt-1 lg:text-lg">
+              {t("budgetPay", {
+                months: budget.months,
+                rate: budget.rate,
+                amount: dollars(budget.pay),
+              })}
+            </p>
+            <ul className="mt-5 grid grid-cols-3 gap-x-3 text-sm leading-tight lg:mt-8">
+              {budget.cars.map((car) => {
+                const dealers = foundOf(car).price?.dealers;
+                return (
+                  <li key={carOf(car)}>
+                    <OneCar className="w-4/5 max-w-32" />
+                    <p className="border-ink border-t-2 pt-1.5">{carOf(car)}</p>
+                    {dealers?.price && (
+                      <>
+                        <p className="figure my-0.5 text-xl lg:text-2xl">
+                          {dollars(dealers.price)}
+                        </p>
+                        <p>{t("adsDealers", { ads: dealers.ads })}</p>
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </Preview>
+          <Preview
+            title={t("helper")}
+            about={t("helperAbout")}
+            short={
+              <div className="grid gap-1.5 text-[0.8125rem] leading-tight">
+                <span className="ml-auto bg-ink px-2 py-1.5 text-paper">{t("helperShort")}</span>
+                <span className="mr-auto bg-white px-2 py-1.5">{carOf(helper)}</span>
+              </div>
+            }
+          >
+            <div className="flex w-full flex-col gap-3 text-xl leading-snug xl:text-lg">
+              <p className="max-w-[90%] self-end bg-ink px-4 py-3 text-paper">{t("helperAsk")}</p>
+              {suggested.price && (
+                <p className="max-w-[90%] self-start bg-white px-4 py-3">
+                  {t("helperAnswer", {
+                    body: suggested.body,
+                    model: nameOf(helper),
+                    year: String(helper.year),
+                    low: dollars(suggested.price.low),
+                    high: dollars(suggested.price.high),
+                    ads: suggested.ads,
+                  })}
+                </p>
+              )}
             </div>
-          }
-        >
-          <div className="flex w-full flex-col gap-3 text-xl leading-snug xl:text-lg">
-            <p className="max-w-[90%] self-end bg-ink px-4 py-3 text-paper">{t("helperAsk")}</p>
-            {suggested.price && (
-              <p className="max-w-[90%] self-start bg-white px-4 py-3">
-                {t("helperAnswer", {
-                  body: suggested.body,
-                  model: nameOf(helper),
-                  year: String(helper.year),
-                  low: dollars(suggested.price.low),
-                  high: dollars(suggested.price.high),
-                  ads: suggested.ads,
-                })}
-              </p>
-            )}
-          </div>
-        </Preview>
-      </ul>
+          </Preview>
+        </ul>
+      </div>
       <ul className="mt-10 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
         {OTHERS.map((page) => (
           <li key={page}>
@@ -323,30 +345,7 @@ export function Coming() {
             <path d="M10 22V4M2 11l8-8 8 8" fill="none" stroke="currentColor" strokeWidth="4" />
           </svg>
         </a>
-        <SendShown
-          start={start}
-          label={t("send")}
-          sent={Object.fromEntries(
-            models.flatMap((model) =>
-              model.years.map(({ year, ads, price }) => {
-                const range = price
-                  ? search("range", { low: dollars(price.low), high: dollars(price.high) })
-                  : t("noPrice");
-                const date = day(updated.here, "medium");
-                const text = t("sent", {
-                  model: nameOf(model),
-                  year: String(year),
-                  price: range,
-                  ads,
-                  date,
-                });
-                return [`${slugOf(nameOf(model))}-${year}`, `${text} ${sample("notice")}`];
-              }),
-            ),
-          )}
-          texts={{ copied: search("copied"), copyHere: search("copyHere") }}
-          className="text-xl font-bold font-stretch-[100%] tracking-normal"
-        />
+        {sending}
       </div>
     </section>
   );

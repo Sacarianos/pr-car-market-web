@@ -1,8 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
-import { allAds, models, mostListed, updated, type Year } from "@/data/sample";
+import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
+import { mainYear } from "@/lib/start";
 import { LookUp } from "./look-up";
 import { MINI, MiniCar } from "./mini-car";
 
@@ -17,26 +18,22 @@ function lengthOf(ads: number) {
   return whole * MINI.width + (part < 0.2 ? 0 : part * MINI.car);
 }
 
-/** The year of a model with the most ads: the one with the best answer. */
-const mainYear = (years: Year[]) => years.reduce((a, b) => (b.ads > a.ads ? b : a)).year;
-
 /** The most listed models, as lanes of traffic: the longer the line of cars, the more ads. */
-export function TopModels() {
+export function TopModels({ ads: allAds, models, updated }: Market) {
   const t = useTranslations("Top");
   const { number, day } = useFormats();
-  const top = models.slice(0, mostListed.models);
-  const [{ ads: most }] = top;
-  const longest = lengthOf(most);
+  const [first] = models;
+  const longest = lengthOf(first.ads);
   return (
     <section className="gutter on-ink bg-ink py-14 text-paper lg:py-24">
-      <h2 id={`top-${useLocale()}`} className="title">
-        {t("title", mostListed)}
+      <h2 id={`top-${useLocale()}`} className="title max-w-[18em]">
+        {t("title", { body: first.body, model: nameOf(first), ads: number(first.ads) })}
       </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { unit: UNIT, all: number(allAds), date: day(updated.here, "long") })}
       </p>
       <ol className="mt-10">
-        {top.map((model) => {
+        {models.slice(0, 5).map((model) => {
           const { body, ads, years } = model;
           const name = nameOf(model);
           const width = lengthOf(ads);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { useLocale, useTranslations } from "next-intl";
+import { NextIntlClientProvider, useLocale, useMessages, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { AutoDevBadge } from "@/components/auto-dev-badge";
@@ -7,36 +7,38 @@ import { Coming } from "@/components/coming";
 import { Finding } from "@/components/finding";
 import { SampleNotice } from "@/components/sample-notice";
 import { Search } from "@/components/search";
+import { SendShown } from "@/components/send-shown";
 import { ShownCar } from "@/components/shown-car";
 import { TopModels } from "@/components/top-models";
 import { TownMap } from "@/components/town-map";
-import {
-  allAds,
-  type Comparison,
-  comparisons,
-  type Model,
-  models,
-  updated,
-  type Year,
-} from "@/data/sample";
+import { getMarket, isSample } from "@/data/market";
+import type { Comparison, Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
-import { startYear } from "@/lib/start";
+import { mainYear } from "@/lib/start";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.5, wide: 17.5 };
 
-function TheFinding() {
+/** How many models the chart always has. The others get in when a visitor picks them. */
+const LISTED = 10;
+
+function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate: string }) {
   const t = useTranslations("Gap");
   const { number, dollars, day } = useFormats();
+  const names = models.map(nameOf);
+  const placeOf = (one: Comparison) => names.indexOf(nameOf(one));
+  const mostListed = [...comparisons].sort((a, b) => placeOf(a) - placeOf(b)).slice(0, LISTED);
+  const on = { here: day(updated.here, "medium"), us: day(usDate, "medium") };
 
-  const write = ({ make, model, body, gap, example, ads }: Comparison) => {
-    const name = nameOf({ make, model });
+  const write = (one: Comparison) => {
+    const { make, model, body, gap, example, ads } = one;
+    const name = nameOf(one);
     const direction = gap > 0 ? "more" : gap < 0 ? "less" : "same";
     const sign = { more: "+", less: "−", same: "" }[direction];
     const percent = Math.abs(gap);
-    const values = { make, model, body, direction, percent, year: String(example.year) };
+    const values = { make, model, body, direction, percent };
     // A headline with a longer line gets smaller letters. That way every headline takes the same
     // space, and nothing moves when a visitor picks another car.
     const size = (breaks: keyof typeof LETTERS) => {
@@ -50,15 +52,13 @@ function TheFinding() {
       const longest = Math.max(...text.split("\n").map((line) => line.trim().length));
       return Math.min(1, LETTERS[breaks] / longest);
     };
+    const gapShort = `${sign}${percent}%`;
+    const gapLong = t("gap", { direction, percent });
     return {
       slug: slugOf(name),
-      year: example.year,
-      // Someone can search a year that has no comparison. Then the page says so.
-      notYet: Object.fromEntries(
-        (models.find((other) => nameOf(other) === name)?.years ?? [])
-          .filter(({ year }) => year !== example.year)
-          .map(({ year }) => [year, t("notYet", { body, year: String(year) })]),
-      ),
+      fullName: name,
+      year: example?.year ?? mainYear(models[placeOf(one)].years),
+      listed: mostListed.includes(one),
       body,
       gap,
       headlineSize: { "--narrow": size("narrow"), "--wide": size("wide") } as CSSProperties,
@@ -72,32 +72,52 @@ function TheFinding() {
       name: t.rich("car", {
         make,
         model,
-        year: String(example.year),
         light: (text) => <span className="font-normal">{text}</span>,
       }),
-      example: t("example", { model: name, year: String(example.year) }),
-      hereWho: t("here", { miles: number(example.miles) }),
-      here: dollars(example.here),
-      hereFrom: t("fromHere", { ads: number(ads.here), date: day(updated.here, "medium") }),
-      us: dollars(example.us),
-      usFrom: t("from", { ads: number(ads.us), date: day(updated.us, "medium") }),
-      apart: t("apart", { direction, amount: dollars(example.apart) }),
-      apartShort: gap === 0 ? undefined : `${sign}${dollars(example.apart)}`,
-      gapShort: `${sign}${percent}%`,
-      gapLong: t("gap", { direction, percent }),
+      gapShort,
+      gapLong,
       ads: t("ads", { here: number(ads.here), us: number(ads.us) }),
       adsLong: t("adsLong", { here: number(ads.here), us: number(ads.us) }),
+      ...(example
+        ? {
+            longer: (example.here / example.us - 1) * 100,
+            example: t("example", {
+              model: name,
+              year: String(example.year),
+              version: example.version,
+            }),
+            hereWho: t("here", { miles: number(example.miles) }),
+            here: dollars(example.here),
+            hereFrom: t("fromHere", { ads: number(example.ads.here), date: on.here }),
+            us: dollars(example.us),
+            usWho: t("us"),
+            usFrom: t("from", { ads: number(example.ads.us), date: on.us }),
+            usPrice: dollars(example.us),
+            apart: t("apart", { direction, amount: dollars(example.apart) }),
+            apartShort: gap === 0 ? undefined : `${sign}${dollars(example.apart)}`,
+          }
+        : {
+            longer: gap,
+            example: t("noExample", { model: name }),
+            hereWho: t("adsHere"),
+            here: number(ads.here),
+            hereFrom: t("on", { date: on.here }),
+            us: number(ads.us),
+            usWho: t("adsThere"),
+            usFrom: t("on", { date: on.us }),
+            apart: gapLong,
+            apartShort: gap === 0 ? undefined : gapShort,
+          }),
     };
   };
-  const [first, ...others] = comparisons;
 
   return (
     <Finding
-      cars={[write(first), ...others.map(write)]}
-      compared={t("compared")}
+      cars={comparisons.map(write)}
+      first={comparisons.indexOf(mostListed[0])}
+      compared={`${t("compared")} ${t("wholeModel")}`}
       badge={<AutoDevBadge />}
       texts={{
-        us: t("us"),
         usShort: t("usShort"),
         length: t("length"),
         chart: t("chart"),
@@ -105,107 +125,29 @@ function TheFinding() {
         cheaper: t("cheaper"),
         pricier: t("pricier"),
         more: t("more"),
-        chartFrom: t("chartFrom", { here: day(updated.here, "long"), us: day(updated.us, "long") }),
-      }}
-    />
-  );
-}
-
-function TheSearch() {
-  const t = useTranslations("Search");
-  const { number, dollars, day } = useFormats();
-  const date = day(updated.here, "medium");
-  const seller = ({ price, ads }: { price?: number; ads: number }) => ({
-    price: price ? dollars(price) : t("missing"),
-    ads: price ? t("ads", { ads }) : t("missingAds", { ads }),
-  });
-  /** The way down to the comparison. It says which year is there, when it isn't the searched one. */
-  const next = (name: string, body: Model["body"], year: number) => {
-    const compared = comparisons.find((other) => nameOf(other) === name)?.example.year ?? year;
-    return t("next", { same: String(compared === year), body, year: String(compared) });
-  };
-  /** The closest year that has a price, for a year without one. */
-  const instead = (years: Year[], year: number) => {
-    const [closest] = years
-      .filter(({ price }) => price)
-      .sort((a, b) => Math.abs(a.year - year) - Math.abs(b.year - year));
-    return (
-      closest && {
-        year: closest.year,
-        text: t("instead", { year: String(closest.year), ads: closest.ads }),
-      }
-    );
-  };
-  const write = ({ make, model, ads: all, body, years }: Model) => ({
-    make,
-    model,
-    ads: all,
-    slug: slugOf(nameOf({ make, model })),
-    body,
-    before: t("before", { body }),
-    years: years.map(({ year, ads, price, lot }) => ({
-      year,
-      ads,
-      title: price ? t("usual") : t("notUsual"),
-      answer: price
-        ? t("range", { low: dollars(price.low), high: dollars(price.high) })
-        : t("few", { ads }),
-      from: price ? t("half", { ads: number(ads), date }) : t("fewWhy", { date }),
-      price: price && {
-        edges: [price.under, price.low, price.high, price.over].map(dollars),
-        dealers: seller(price.dealers),
-        owners: seller(price.owners),
-      },
-      lot,
-      next: next(nameOf({ make, model }), body, year),
-      instead: price ? undefined : instead(years, year),
-    })),
-  });
-  const [first, ...others] = [...models].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es"));
-  const start = [first, ...others].findIndex((one) => nameOf(one) === nameOf(models[0]));
-  return (
-    <Search
-      models={[write(first), ...others.map(write)]}
-      start={{ model: start, year: startYear }}
-      yearFirst={useLocale() === "en"}
-      texts={{
-        after: t("after"),
-        make: t("make"),
-        model: t("model"),
-        year: t("year"),
-        below: t("below"),
-        usual: t("middle"),
-        above: t("above"),
-        lot: t("lot"),
-        dealers: t("dealers"),
-        owners: t("owners"),
-        unknown: t("unknown", {
-          model: nameOf(models[0]),
-          body: models[0].body,
-          year: String(models[0].years[startYear].year),
+        chartFrom: t("chartFrom", {
+          here: day(updated.here, "long"),
+          us: day(usDate, "long"),
         }),
-        copy: t("copy"),
-        byMiles: t("byMiles"),
-        copied: t("copied"),
-        copyHere: t("copyHere"),
-        about: t("about", { ads: number(allAds), date }),
       }}
     />
   );
 }
 
 /** The road under the search leads to every part of the page. */
-function Road() {
+function Road({ compared }: { compared: boolean }) {
   const t = useTranslations("Road");
   const locale = useLocale();
   return (
     <nav aria-label={t("label")} className="gutter road on-ink text-paper">
       <ul className="grid grid-cols-[auto_auto] gap-x-4 sm:flex">
-        {(["finding", "top", "towns", "next"] as const).map((part) => (
-          <li key={part}>
-            <a href={`#${part}-${locale}`}>{t(part)}</a>
-          </li>
-        ))}
+        {([...(compared ? (["finding"] as const) : []), "top", "towns", "next"] as const).map(
+          (part) => (
+            <li key={part}>
+              <a href={`#${part}-${locale}`}>{t(part)}</a>
+            </li>
+          ),
+        )}
       </ul>
     </nav>
   );
@@ -216,18 +158,69 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("home") };
 }
 
-export default function Home() {
+function TheMarket(market: Market) {
+  const { models, comparisons, ads, updated } = market;
+  const { Search: search, Gap, Next, Sample } = useMessages();
+  const { number, day } = useFormats();
+  const [most] = models;
+  const date = { day: updated.here, text: day(updated.here, "medium") };
+  const byName = [...models].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es"));
+  return (
+    // The browser gets every price, and writes only the texts of the car on the screen.
+    <NextIntlClientProvider
+      messages={{
+        Search: search,
+        Gap: { notYet: Gap.notYet },
+        Next: { send: Next.send, sent: Next.sent, noPrice: Next.noPrice },
+        Sample: { notice: Sample.notice },
+      }}
+    >
+      <ShownCar models={byName}>
+        <Search
+          first={byName.indexOf(most)}
+          compared={comparisons.map((one) => slugOf(nameOf(one)))}
+          ads={number(ads)}
+          date={date}
+          isSample={isSample}
+        />
+        <Road compared={comparisons.length > 0} />
+        {updated.us && comparisons.length > 0 && <TheFinding {...market} usDate={updated.us} />}
+        <TopModels {...market} />
+        <TownMap {...market} />
+        <Coming
+          isSample={isSample}
+          sending={
+            <SendShown
+              start={`${slugOf(nameOf(most))}-${mainYear(most.years)}`}
+              date={date.text}
+              isSample={isSample}
+              className="text-xl font-bold font-stretch-[100%] tracking-normal"
+            />
+          }
+        />
+      </ShownCar>
+    </NextIntlClientProvider>
+  );
+}
+
+/** Said instead of showing nothing, or old numbers without a date. */
+function Down() {
+  const t = useTranslations("Search");
+  return (
+    <section className="gutter py-16 lg:py-24">
+      <h1 className="title">{t("title")}</h1>
+      <p className="mt-6 text-lg leading-snug">{t("down")}</p>
+    </section>
+  );
+}
+
+export default async function Home() {
+  const market = await getMarket();
+  if (!market) return <Down />;
   return (
     <>
-      <SampleNotice />
-      <ShownCar>
-        <TheSearch />
-        <Road />
-        <TheFinding />
-        <TopModels />
-        <TownMap />
-        <Coming />
-      </ShownCar>
+      {isSample && <SampleNotice />}
+      <TheMarket {...market} />
     </>
   );
 }

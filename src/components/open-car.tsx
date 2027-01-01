@@ -4,10 +4,20 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 import { useShownCar } from "./shown-car";
 
-/** Leads to the page of the car that Home shows, with its year. */
-export function OpenCar({ start, children }: { start: string; children: ReactNode }) {
+/** Leads to the page of the car that Home shows, with its year. If it has none yet, to the first one. */
+export function OpenCar({
+  start,
+  pages,
+  children,
+}: {
+  start: string;
+  /** The cars that have a page, as in the address: "yunque-coqui" */
+  pages: string[];
+  children: ReactNode;
+}) {
   const { car = start } = useShownCar();
-  const [, slug, year] = car.match(/^(.*)-(\d+)$/) ?? [];
+  const partsOf = (name: string) => name.match(/^(.*)-(\d+)$/)?.slice(1) ?? [];
+  const [slug, year] = partsOf(pages.includes(partsOf(car)[0]) ? car : start);
   return (
     <Link
       href={{ pathname: "/carro/[car]", params: { car: slug }, query: { anio: year } }}

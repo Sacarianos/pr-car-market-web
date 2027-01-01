@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { slugOf } from "@/lib/slug";
 import { Field } from "./field";
@@ -51,7 +51,7 @@ export function TownPicker({
   const list = useRef<HTMLSelectElement>(null);
   const arrived = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the page appears
-  useEffect(() => {
+  useLayoutEffect(() => {
     // The list can be used before this code arrives. Then show the town that is already picked. If
     // nobody touched it, show the one in the address, or the first one again if it has none.
     const now = list.current?.selectedIndex ?? start;

@@ -1,3 +1,6 @@
+/** Home in both languages. */
+export const HOMES = ["/", "/en"];
+
 /** The address of every page, read from the site's own site map. */
 export async function everyPage(siteUrl: string): Promise<string[]> {
   const response = await fetch(new URL("/sitemap.xml", siteUrl));

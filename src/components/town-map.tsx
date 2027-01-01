@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
-import { adsByTown, allAds, mostAds, placeByTown, updated } from "@/data/sample";
 import { towns } from "@/data/towns";
+import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { TownPicker } from "./town-picker";
 
@@ -18,19 +18,19 @@ const shadeOf = (ads: number) => SHADES.findLast(([least]) => ads >= least)?.[1]
 const MAP = { left: 4, top: -12, width: 958, height: 322 };
 
 /** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
-export function TownMap() {
+export function TownMap({ ads: allAds, adsByTown, placeByTown, updated }: Market) {
   const t = useTranslations("Towns");
   // Next.js keeps the page in the other language alive, so each drawing carries the language.
   const locale = useLocale();
   const { number, day } = useFormats();
   const byName = [...towns].sort((a, b) => a.name.localeCompare(b.name, "es"));
   const top = [...towns].sort((a, b) => adsByTown[b.name] - adsByTown[a.name]).slice(0, 6);
-  const [first, second] = mostAds.towns;
+  const [first, second] = top;
   const ads = (name: string) => t("ads", { count: adsByTown[name], ads: number(adsByTown[name]) });
   return (
     <section className="gutter py-14 lg:py-24">
       <h2 id={`towns-${locale}`} className="title max-w-[18em]">
-        {t("title", { first, second, share: mostAds.share })}
+        {t("title", { town: first.name, ads: number(adsByTown[first.name]) })}
       </h2>
       <p className="mt-4 text-lg leading-snug">
         {t("note", { all: number(allAds), date: day(updated.here, "long") })}
@@ -43,13 +43,13 @@ export function TownMap() {
           x,
           y,
         }))}
-        start={byName.findIndex(({ name }) => name === top[0].name)}
+        start={byName.findIndex(({ name }) => name === first.name)}
         label={t("pick")}
         most={{
           title: t("top"),
           towns: top.map(({ name }) => byName.findIndex((town) => town.name === name)),
         }}
-        second={byName.findIndex(({ name }) => name === second)}
+        second={byName.findIndex(({ name }) => name === second.name)}
         frame={MAP}
         map={byName.map(({ name, d }, index) => (
           <g

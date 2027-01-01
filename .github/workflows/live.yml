@@ -20,6 +20,8 @@ permissions:
 
 env:
   SITE_URL: https://pr-car-market.vercel.app
+  # Home has the real numbers there, so it gets their checks.
+  REAL_NUMBERS: "1"
 
 jobs:
   live:

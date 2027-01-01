@@ -5,8 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { CarValue, type Pick, type Price } from "@/components/car-value";
 import { SampleNotice } from "@/components/sample-notice";
 import { VersusUs } from "@/components/versus-us";
-import { comparisons, type Model, models, updated } from "@/data/sample";
+import { comparisons, models, updated } from "@/data/sample";
 import { MILES, pricesByModel, type YearPrices } from "@/data/sample-prices";
+import type { Model } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -37,7 +38,7 @@ const everyMiles = Array.from(
 
 /** Every page starts with the year that is compared with the US. */
 const startOf = (name: string) => {
-  const compared = comparisons.find((other) => nameOf(other) === name)?.example.year;
+  const compared = comparisons.find((other) => nameOf(other) === name)?.example?.year;
   const place = pricesByModel[slugOf(name)].findIndex(({ year }) => year === compared);
   return Math.max(place, 0);
 };
@@ -80,6 +81,7 @@ function TheValue({ make, model, body }: Model) {
   const date = day(updated.here, "medium");
   const years = pricesByModel[slugOf(name)];
   const comparison = comparisons.find((other) => nameOf(other) === name);
+  const example = comparison?.example;
   const [firstMiles, ...otherMiles] = everyMiles.map((amount) => ({
     amount,
     short: number(amount),
@@ -193,10 +195,10 @@ function TheValue({ make, model, body }: Model) {
         miles: t("miles"),
         drag: t("drag"),
         noPrice: t("noPrice"),
-        compared: comparison
+        compared: example
           ? t("otherCompared", {
-              year: String(comparison.example.year),
-              miles: number(comparison.example.miles),
+              year: String(example.year),
+              miles: number(example.miles),
             })
           : "",
         tap: t("tap"),
@@ -210,7 +212,7 @@ function TheValue({ make, model, body }: Model) {
         cars,
       }}
     >
-      {comparison && <VersusUs {...comparison} />}
+      {comparison && example && <VersusUs {...comparison} example={example} />}
     </CarValue>
   );
 }
