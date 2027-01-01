@@ -27,7 +27,7 @@
     "fewWhy": "Hacen falta 8 para dar un precio. Al {date}.",
     "missing": "Sin precio",
     "missingAds": "{ads, plural, one {Solo # anuncio} other {Solo # anuncios}}",
-    "unknown": "No tenemos ese carro. Este es {body, select, car {el} other {la}} {model} {year}.",
+    "unknown": "No tenemos ese carro. {body, select, car {Este es el} other {Esta es la}} {model} {year}.",
     "ads": "{ads, plural, one {# anuncio} other {# anuncios}}",
     "notUsual": "Sin precio usual",
     "instead": "Ver {year}: {ads, plural, one {# anuncio} other {# anuncios}}",
