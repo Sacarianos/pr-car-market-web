@@ -5,6 +5,7 @@ import { type CSSProperties, Fragment, useId, useLayoutEffect, useRef, useState 
 import { Link } from "@/i18n/navigation";
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { findModels } from "@/lib/find-model";
+import { slugOf } from "@/lib/slug";
 import { MINI, MiniCar } from "./mini-car";
 import type { Body } from "./stretch-car";
 import { Unbroken } from "./unbroken";
@@ -60,15 +61,15 @@ export function VersusList({
   uncompared: { reason: string; cars: Named[] }[];
   /** "5 modelos piden menos aquí" */
   turns: Record<ReturnType<typeof directionOf>, string>;
-  /** How many more there are. */
-  others: string;
+  /** The rest of the models: too many to show them all before a search. */
+  others: { reason: string; count: string; names: string[] };
   texts: Record<
     | Order
     | "list"
     | "search"
     | "sort"
     | "none"
-    | "wholeModel"
+    | "allYears"
     | "close"
     | "any"
     | "without"
@@ -107,13 +108,20 @@ export function VersusList({
   useInAddress("busca", search);
   useInAddress("orden", inAddress(order));
 
+  // Only for a search: "nissan altima" isn't compared, and it has its page.
+  const groups = search.trim()
+    ? [
+        ...uncompared,
+        { reason: others.reason, cars: others.names.map((name) => ({ name, slug: slugOf(name) })) },
+      ]
+    : uncompared;
   const { models, close, year } = findModels<Named & { versions?: string[] }>(
-    [...cars, ...uncompared.flatMap((one) => one.cars)],
+    [...cars, ...groups.flatMap((one) => one.cars)],
     search,
   );
   const slugs = new Set(models.map(({ slug }) => slug));
   const found = cars.filter(({ slug }) => slugs.has(slug)).sort(ORDERS[order]);
-  const without = uncompared
+  const without = groups
     .map((one) => ({ ...one, cars: one.cars.filter(({ slug }) => slugs.has(slug)) }))
     .filter((one) => one.cars.length > 0);
   const answer = () => {
@@ -121,7 +129,7 @@ export function VersusList({
     if (slugs.size === 0) return texts.none;
     if (found.length === 0) return t("notYet", { count: slugs.size });
     const count = close ? texts.close : t("found", { count: found.length });
-    return year ? `${count} ${texts.wholeModel}` : count;
+    return year ? `${count} ${texts.allYears}` : count;
   };
 
   // One scale for the whole list, so a search doesn't move it.
@@ -147,7 +155,8 @@ export function VersusList({
 
   return (
     <>
-      <section className="gutter bg-white py-14 lg:py-20">
+      {/* While someone searches on a phone, a shorter list doesn't move the box under their eyes. */}
+      <section className={`gutter bg-white py-14 lg:py-20 ${search ? "max-lg:min-h-svh" : ""}`}>
         <h2 className="title">{texts.list}</h2>
         <div className="mt-6 flex flex-wrap items-end gap-x-10 gap-y-5">
           <label className="block grow basis-64 lg:max-w-sm">
@@ -298,7 +307,9 @@ export function VersusList({
               </div>
             ))}
           </div>
-          {others && <p className="mt-8 leading-snug">{others}</p>}
+          {!search.trim() && others.names.length > 0 && (
+            <p className="mt-8 leading-snug">{others.count}</p>
+          )}
           {anyCar}
         </section>
       )}

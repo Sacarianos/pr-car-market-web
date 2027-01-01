@@ -22,7 +22,7 @@ function End(one: Ranked) {
       <Link
         href={{ pathname: "/carro/[car]", params: { car: slugOf(nameOf(one)) } }}
         prefetch={false}
-        className="inline-block py-1 text-lg leading-tight font-bold underline decoration-1 underline-offset-4 hover:decoration-2"
+        className="inline-block py-2 text-lg leading-tight font-bold underline decoration-1 underline-offset-4 hover:decoration-2"
       >
         <Unbroken>{nameOf(one)}</Unbroken>
       </Link>
@@ -62,6 +62,7 @@ export function VersusLot({ compared }: { compared: Ranked[] }) {
           {inColumn.map((cars, column) =>
             cars.map((one, row) => (
               <g key={nameOf(one)} className={colorOf(one.gap)}>
+                <title>{`${nameOf(one)}, ${signed(one.gap)}`}</title>
                 <MiniCar
                   body={one.body}
                   x={column * MINI.width + (MINI.width - MINI.car) / 2}

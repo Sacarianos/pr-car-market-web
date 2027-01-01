@@ -33,11 +33,8 @@ test("the made-up numbers agree with each other and follow the rules", () => {
 test("the full list has every car once, and counts the ones that cost more here", () => {
   const { compared, pricier, uncompared, others } = sampleVersus;
   expect(compared.filter(({ gap }) => gap > 0)).toHaveLength(pricier);
-  const names = [...compared, ...uncompared].map(nameOf);
-  const all = sampleCars.cars.map(nameOf);
-  expect(new Set(names).size).toBe(names.length);
-  expect(all).toEqual(expect.arrayContaining(names));
-  expect(all.length - names.length).toBe(others);
+  const names = [...compared, ...uncompared, ...others].map(nameOf);
+  expect(names.sort()).toEqual(sampleCars.cars.map(nameOf).sort());
   for (const { model, byDrive } of compared)
     if (byDrive) expect(Math.abs(byDrive.two - byDrive.four), model).toBeGreaterThanOrEqual(5);
 });

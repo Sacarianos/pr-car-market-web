@@ -115,6 +115,12 @@ test.describe("with the made-up cars", () => {
     await expect(rows(page)).toHaveCount(1);
     await expect(search(page)).toBeInViewport({ ratio: 1 });
     await expect(rows(page).locator(".versus-value")).toBeInViewport({ ratio: 1 });
+    // And the box stays where it was, with one result or with none.
+    const before = (await search(page).boundingBox())?.y ?? 0;
+    for (const text of ["c", "xyz", "yunque"]) {
+      await search(page).fill(text);
+      expect(Math.abs(((await search(page).boundingBox())?.y ?? 0) - before), text).toBeLessThan(2);
+    }
   });
 
   test("an unsure number says why", async ({ page }) => {
@@ -136,14 +142,15 @@ test.describe("with the made-up cars", () => {
   }) => {
     await page.goto("/aqui-vs-eeuu");
     for (const [text, expected, says] of [
-      ["coqui", ["Yunque Coquí"], "1 carro comparado."],
-      ["Coquí XSE 2021", ["Yunque Coquí"], "1 carro comparado. El porciento es de todo el modelo."],
+      ["coqui", ["Yunque Coquí"], "1 modelo."],
+      ["Coquí XSE 2021", ["Yunque Coquí"], "1 modelo. El porciento junta todos los años."],
       ["coquí azul", ["Yunque Coquí"], "Quizás buscas:"],
-      ["  COQUÍ yunque ", ["Yunque Coquí"], "1 carro comparado."],
-      ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 carro comparado."],
+      ["  COQUÍ yunque ", ["Yunque Coquí"], "1 modelo."],
+      ["flamboyancross", ["Cordillera Flamboyán Cross"], "1 modelo."],
+      ["caguana carey", [], "No lo comparamos todavía. Abajo está la razón."],
       ["tabonuco xl", [], "No lo comparamos todavía. Abajo está la razón."],
-      ["cordillera", ["Cordillera Flamboyán Cross", "Cordillera Ceiba"], "2 carros comparados."],
-      ["xyz", [], "No comparamos ningún carro con ese nombre."],
+      ["cordillera", ["Cordillera Flamboyán Cross", "Cordillera Ceiba"], "2 modelos."],
+      ["xyz", [], "No tenemos ningún carro con ese nombre."],
     ] as const) {
       await search(page).fill(text);
       await expect(shown(page).getByRole("status")).toContainText(says);
@@ -153,6 +160,12 @@ test.describe("with the made-up cars", () => {
     await expect(page.getByRole("heading", { name: "Sin comparar" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Busca cuánto vale cualquier carro" })).toHaveCount(
       1,
+    );
+    await search(page).fill("carey 2020");
+    await expect(shown(page)).toContainText("Muy pocos anuncios de dealers aquí.");
+    await expect(page.getByRole("link", { name: "Caguana Carey" })).toHaveAttribute(
+      "href",
+      "/carro/caguana-carey",
     );
     await search(page).fill("tabonuco");
     await expect(page.getByRole("link", { name: "Caguana Tabonuco-XL" })).toBeVisible();

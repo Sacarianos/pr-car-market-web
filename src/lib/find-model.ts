@@ -5,16 +5,24 @@ type Named = { slug: string; versions?: string[] };
 const YEAR = /^(19[89]|20[0-2])\d$/;
 const NICKNAMES: Record<string, string> = { chevy: "chevrolet" };
 
-/** How many letters have to change, come in, or go out to turn one word into the other. */
+/**
+ * How many letters have to change, come in, go out, or trade places with the one beside them to turn
+ * one word into the other.
+ */
 function apart(a: string, b: string) {
-  let row = Array.from({ length: b.length + 1 }, (_, at) => at);
-  for (const [i, letter] of [...a].entries()) {
-    const next = [i + 1];
-    for (const [j, other] of [...b].entries())
-      next.push(Math.min(row[j] + (letter === other ? 0 : 1), row[j + 1] + 1, next[j] + 1));
-    row = next;
+  const rows = [Array.from({ length: b.length + 1 }, (_, at) => at)];
+  for (let i = 1; i <= a.length; i++) {
+    const [above, now] = [rows[i - 1], [i]];
+    for (let j = 1; j <= b.length; j++) {
+      const change = above[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      const traded = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1];
+      now.push(
+        Math.min(change, above[j] + 1, now[j - 1] + 1, traded ? rows[i - 2][j - 2] + 1 : change),
+      );
+    }
+    rows.push(now);
   }
-  return row[b.length];
+  return rows[a.length][b.length];
 }
 
 /** "corola" and "hunday" are misspelled. In a short word, one letter makes it another word. */

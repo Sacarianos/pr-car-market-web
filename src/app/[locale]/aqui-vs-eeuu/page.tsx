@@ -102,7 +102,11 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             same: turn("same", compared.filter(({ gap }) => gap === 0).length),
             less: turn("less", compared.filter(({ gap }) => gap < 0).length),
           }}
-          others={others > 0 ? t("others", { count: others }) : ""}
+          others={{
+            reason: t("few_ads"),
+            count: t("others", { count: others.length }),
+            names: others.map(nameOf),
+          }}
           texts={{
             list: t("list"),
             search: t("search"),
@@ -114,7 +118,7 @@ function TheComparison({ compared, pricier, uncompared, others, updated }: Versu
             none: t("none"),
             close: t("close"),
             any: t("any"),
-            wholeModel: gapText("wholeModel"),
+            allYears: t("allYears"),
             without: t("without"),
             cheaperHere: gapText("cheaper"),
             pricierHere: gapText("pricier"),

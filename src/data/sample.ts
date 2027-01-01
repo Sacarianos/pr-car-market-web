@@ -901,5 +901,5 @@ export const sampleVersus: Versus = {
     { make: "Caguana", model: "Tabonuco-XL", body: "pickup", reason: "versions_unknown" },
     { make: "Cordillera", model: "Yautía", body: "car", reason: "few_matches" },
   ],
-  others: 1,
+  others: [{ make: "Caguana", model: "Carey" }],
 };

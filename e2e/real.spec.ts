@@ -200,6 +200,31 @@ for (const width of [320, 390, 768, 1280])
     expect(wrong.slice(0, 20), `${wrong.length} wrong`).toEqual([]);
   });
 
+test("the search of the full list finds every car with a page", async ({ page, baseURL }) => {
+  const cars = (await everyPage(baseURL ?? "")).filter((path) => path.startsWith("/carro/"));
+  expect(cars.length).toBeGreaterThan(100);
+  await page.goto("/aqui-vs-eeuu");
+  await page.waitForFunction(() => {
+    const box = document.querySelector("input[type=search]");
+    return box && Object.keys(box).some((key) => key.startsWith("__reactProps"));
+  });
+  // Faster than one by one: searches every car inside of the page, with a year as many people do.
+  const lost = await page.evaluate(async (cars) => {
+    const box = document.querySelector("input[type=search]") as HTMLInputElement;
+    // React only notices a value written past its own.
+    const write = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    const lost: string[] = [];
+    for (const path of cars) {
+      write?.call(box, `${path.replace("/carro/", "").replaceAll("-", " ")} 2021`);
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      await new Promise((done) => setTimeout(done));
+      if (!document.querySelector(`main a[href="${path}"]`)) lost.push(path);
+    }
+    return lost;
+  }, cars);
+  expect(lost).toEqual([]);
+});
+
 test("every car has its page, which says where its numbers come from and when", async ({
   request,
   baseURL,

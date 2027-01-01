@@ -6,6 +6,8 @@ const models = [
   { slug: "toyota-corolla-cross", versions: ["LE"] },
   { slug: "ford-f-150", versions: ["XLT", "KING RANCH"] },
   { slug: "ram-2500" },
+  { slug: "hyundai-tucson" },
+  { slug: "hyundai-kona" },
   { slug: "chevrolet-silverado" },
   { slug: "genesis-gv70", versions: ["2.5T"] },
   { slug: "honda-civic", versions: ["SPORT"] },
@@ -40,6 +42,8 @@ test("a model is found however it is written, with its year or its version too",
 
 test("without a model with every word, the closest ones, or none", () => {
   expect(find("civic si")).toEqual(["close", "honda-civic"]);
+  expect(find("tuscon")).toEqual(["close", "hyundai-tucson"]);
+  expect(find("Hyundai Tuscon")).toEqual(["close", "hyundai-tucson"]);
   expect(find("corola")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);
   expect(find("corrola 2021")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);
   expect(find("toyota corolla azul")).toEqual(["close", "toyota-corolla", "toyota-corolla-cross"]);

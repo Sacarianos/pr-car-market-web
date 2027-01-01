@@ -184,7 +184,14 @@ select json_strip_nulls(json_build_object(
     join models using (slug)
     where gap is null
   ),
-  'others', (select count(*) from models where slug not in (select slug from versus_us))
+  'others', (
+    select coalesce(
+      json_agg(json_build_object('make', make, 'model', model) order by ads desc, slug),
+      '[]'
+    )
+    from models
+    where slug not in (select slug from versus_us)
+  )
 )) as versus
 from market`;
 

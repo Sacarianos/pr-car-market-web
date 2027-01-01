@@ -83,8 +83,8 @@ export type Versus = {
   /** How many of those cost more here. */
   pricier: number;
   uncompared: Uncompared[];
-  /** How many more models have too few dealers' ads. */
-  others: number;
+  /** The rest have too few dealers' ads. From the most listed to the least. */
+  others: Pick<Model, "make" | "model">[];
 };
 
 /** Everything Home shows. Every number arrives finished: the site works out none of them. */
