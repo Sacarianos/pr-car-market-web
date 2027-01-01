@@ -330,10 +330,12 @@ test("US prices without a date aren't shown, and neither is a map without a town
 /** What the pages of the cars get, after a change that is undone right away. */
 const carsAfter = (change = "") =>
   db.transaction(async (one) => {
-    for (const { make, model, body, ads, years } of moreCars) {
+    for (const { make, model, body, ads, similar, years } of moreCars) {
       const slug = slugOf(nameOf({ make, model }));
       await add("models", { slug, make, model, body, ads }, one);
-      for (const each of years) {
+      // A year with enough similar ads, and still no price.
+      const all = similar ? [{ year: 2020, similar }] : years;
+      for (const each of all) {
         const row = { slug, year: each.year, ads: 0, dealer_ads: 0, owner_ads: 0 };
         await add("model_years", { ...row, ...similarOf(each) }, one);
         await addPrices(slug, each, one);

@@ -117,3 +117,7 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   blank: no old car has that few. Look at a new picture with the car that has the most data. (#41)
 - "Solo 0 anuncios parecidos" showed on a third of the real cars: the better text went to another message
   with the same name, and no made-up year had 0. Give the made-up cars every odd case of the real. (#41)
+- The long road by year gave prices without their number of ads, which the short one has. A second way
+  to draw something needs everything the first one says. (#41)
+- A model with 9 similar ads and no price said that no year had 8. Say only the reason that the numbers
+  prove, and test each one. (#41)

@@ -596,18 +596,30 @@ test("a year says why it has no price, and never $0 less", async ({ page }) => {
 });
 
 test("a car with too few ads says why, and search engines skip it", async ({ page, request }) => {
-  for (const [path, words, see] of [
-    [FEW[0], "Hay 11 anuncios, pero ningún año junta 8 parecidos", "Ver"],
-    [FEW[1], "There are 11 ads, but no year has 8 similar ones", "See it"],
+  for (const [path, name, words, see] of [
+    [FEW[0], "Caguana Carey", "Hay 11 anuncios, pero ningún año junta 8 parecidos", "Ver"],
+    [FEW[1], "Caguana Carey", "There are 11 ads, but no year has 8 similar ones", "See it"],
+    [
+      "/carro/cordillera-yautia",
+      "Cordillera Yautía",
+      "Hay 9 anuncios, pero los que dicen sus millas no bastan para darle precio a ningún año.",
+      "Ver",
+    ],
+    [
+      "/en/car/cordillera-yautia",
+      "Cordillera Yautía",
+      "There are 9 ads, but the ones that say their miles aren't enough to price any year.",
+      "See it",
+    ],
   ]) {
     expect((await page.goto(path))?.status()).toBe(200);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Caguana Carey");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
     await expect(page.locator("main")).toContainText(words);
     await expect(page.locator("main")).not.toContainText("$");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expect(page.locator("main").getByRole("link", { name: see })).toBeVisible();
   }
-  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("carey");
+  expect(await (await request.get("/sitemap.xml")).text()).not.toMatch(/carey|yautia/);
 });
 
 test("the list leads to any model, also the ones without a price", async ({ page }) => {

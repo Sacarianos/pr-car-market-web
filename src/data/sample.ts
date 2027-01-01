@@ -811,10 +811,12 @@ export const placeByTown: Record<string, number> = {
   Yauco: 37,
 };
 
-/** Only for the pages of the cars: one with more years than fit side by side, and one without prices. */
+/** Only for the pages of the cars: one with more years than fit side by side, and two without prices. */
 export const moreCars: Car[] = [
   { make: "Caguana", model: "Tabonuco-XL", body: "pickup", ads: 260, years: manyYears },
   { make: "Caguana", model: "Carey", body: "suv", ads: 11, years: [] },
+  // Enough similar ads, and still no price.
+  { make: "Cordillera", model: "Yautía", body: "car", ads: 9, years: [], similar: 9 },
 ];
 
 /** For the small pictures of the pages to come. */

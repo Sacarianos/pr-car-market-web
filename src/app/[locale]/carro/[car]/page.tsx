@@ -157,12 +157,12 @@ function TheValue({ car, cars, updated }: { car: Car } & Cars) {
   }));
 
   /** Why there is no price, in the glass and in a few words. */
-  const whyNot = ({ year, similar, prices }: YearPrices, at: number, whose = gender) => {
+  const whyNot = ({ year, similar, prices }: YearPrices, at: number) => {
     if (!prices && similar >= FEWEST_ADS)
       return {
         why: t("enough", {
           ads: t("ads", { ads: similar }),
-          gender: whose,
+          gender,
           year: String(year),
           date,
         }),
