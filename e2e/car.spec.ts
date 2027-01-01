@@ -440,7 +440,8 @@ test("coming back to Home by a link also shows what a reload shows", async ({ pa
   await town.selectOption("Ponce");
   await expect(page).toHaveURL(/pueblo=ponce/);
   await page.getByRole("link", { name: "Por millas" }).filter({ visible: true }).click();
-  await expect(page).toHaveURL(/yunque-coqui/);
+  // Home's own address also has the car, as "?carro=". Without the slash, this wouldn't wait.
+  await expect(page).toHaveURL(/\/carro\/yunque-coqui/);
   await page.getByRole("link", { name: "Busca otro carro" }).filter({ visible: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(year(page).locator("option:checked")).toHaveText("2021");

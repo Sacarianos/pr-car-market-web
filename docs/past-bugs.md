@@ -99,3 +99,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   miles its ads usually have, and ask of any made-up default if a real car is like that. (#36)
 - A year picked before the code arrived dropped the miles of a shared link, but not from the address,
   so a reload changed the price. Test a page with a full address too, and reload it. (#36)
+- A test waited for an address that the page before already had, so on a slow computer it went on too
+  soon and failed on `main`. Wait for something only the next page has. (#37)
