@@ -435,7 +435,7 @@ test("a car that isn't compared says so, and one without an example shows no dol
   await expect(page.getByTestId("finding")).toContainText("Coquí");
 
   await lookUp(page, "Yagrumo");
-  await expect(page.getByText(/^Todavía no comparamos/)).toHaveCount(0);
+  await expect(page.getByText(/^Todavía no comparamos/)).toBeHidden();
   await expect(page.getByTestId("finding")).toHaveText(
     "Una Yunque Yagrumo usada pide 4% más aquí.",
   );

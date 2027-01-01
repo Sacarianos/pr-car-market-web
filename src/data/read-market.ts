@@ -1,3 +1,4 @@
+import { towns } from "./towns";
 import type { Market } from "./types";
 
 /**
@@ -76,5 +77,9 @@ export async function readMarket(
   const market = row?.market as Partial<Market> | undefined;
   if (!market?.models?.length || !market.adsByTown || !market.placeByTown)
     throw new Error("The database has no numbers yet");
-  return { ...(market as Market), comparisons: market.comparisons ?? [] };
+  for (const { name } of towns)
+    if (market.adsByTown[name] === undefined) throw new Error(`The database has no ${name}`);
+  // Every number says its date. US prices without one aren't shown.
+  const comparisons = (market.updated?.us && market.comparisons) || [];
+  return { ...(market as Market), comparisons };
 }

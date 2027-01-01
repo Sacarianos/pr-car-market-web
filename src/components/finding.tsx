@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { type CSSProperties, type ReactNode, useEffect, useId, useRef } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import type { Model } from "@/data/types";
 import { findCar } from "@/lib/find-car";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
@@ -81,7 +82,13 @@ export function Finding({
   const match = all.find(({ slug }) => searched && slugOf(nameOf(searched)) === slug);
   // A searched car without a comparison leaves the first one.
   const car = match ?? all[first];
-  const cars = all.filter((one) => one.listed || one === car);
+  // The last searched car that isn't in the chart, and the last one without a comparison. Both keep
+  // their place after a visitor picks another car, so the chart doesn't move under their finger.
+  const [extra, setExtra] = useState<Car>();
+  if (!car.listed && car !== extra) setExtra(car);
+  const [missing, setMissing] = useState<Model>();
+  if (searched && !match && searched !== missing) setMissing(searched);
+  const cars = all.filter((one) => one.listed || one.slug === extra?.slug || one === car);
   const picked = cars.indexOf(car);
   // Without an example the texts are shorter, and nothing may move when a visitor picks that car.
   const other = car.usPrice ? undefined : all.find(({ usPrice }) => usPrice);
@@ -120,16 +127,20 @@ export function Finding({
             </h2>
           </div>
           <p className="mt-5 leading-snug text-pretty sm:max-lg:text-lg lg:mt-4">{compared}</p>
+          {missing && (
+            <p
+              className={`mt-3 font-semibold text-pretty ${match || !searched ? "invisible" : ""}`}
+            >
+              {t("notYet", { body: missing.body, model: nameOf(missing) })}
+            </p>
+          )}
         </div>
 
         {/* On a phone this car stays in sight while you go down the chart. */}
         <div className="full-bleed stays top-10 z-10 border-ink border-b-4 bg-paper pt-3 max-lg:tall:sticky">
-          {/* Its space is always there, so nothing moves when the second text comes and goes. */}
-          <p className="mb-2 flex flex-wrap gap-x-4 font-semibold max-sm:min-h-[2lh] lg:max-xl:min-h-[2lh]">
+          {/* Room for the longest one, so nothing moves with another car. */}
+          <p className="mb-2 font-semibold max-sm:min-h-[2lh] lg:max-xl:min-h-[2lh]">
             {car.example}
-            <span className="text-muted">
-              {searched && !match && t("notYet", { body: searched.body, model: nameOf(searched) })}
-            </span>
           </p>
           <div data-testid="here-price" aria-live={live} aria-atomic="true">
             <Price amount={car.here} who={car.hereWho} from={car.hereFrom} roomFor={room?.here} />

@@ -24,7 +24,7 @@ async function readNow(): Promise<Market | undefined> {
     // Once the site is online, an error leaves the last good numbers there, with their date.
     if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw error;
     console.error("The database didn't answer:", error instanceof Error ? error.message : error);
-    cacheLife({ revalidate: 60, expire: 3600 });
+    cacheLife({ revalidate: 60 });
   }
 }
 

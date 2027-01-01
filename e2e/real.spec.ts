@@ -157,3 +157,45 @@ for (const width of [320, 390, 768, 1280])
         expect(Math.abs(top - start), `the chart moved: ${which}`).toBeLessThan(1);
       }
     });
+
+for (const width of [320, 390, 768, 1280])
+  test(`a tap in the comparison moves nothing, whichever car was searched, ${width} pixels wide`, async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await page.waitForFunction(() => document.querySelector("h1 select"));
+    const { wrong, seen } = await page.evaluate(async () => {
+      const list = (at: number) => document.querySelectorAll<HTMLSelectElement>("h1 select")[at];
+      const settle = () => new Promise((done) => setTimeout(done));
+      const pick = async (at: number, index: number) => {
+        list(at).selectedIndex = index;
+        list(at).dispatchEvent(new Event("change", { bubbles: true }));
+        await settle();
+      };
+      const wrong: string[] = [];
+      let seen = 0;
+      for (let make = 0; make < list(0).options.length; make++) {
+        for (let model = 0; ; model++) {
+          // Every tap picks another make, so this one is picked again for each of its models.
+          await pick(0, make);
+          if (model >= list(1).options.length) break;
+          await pick(1, model);
+          const which = `${list(0).selectedOptions[0].text} ${list(1).selectedOptions[0].text}`;
+          const rows = [...document.querySelectorAll<HTMLInputElement>("fieldset input")];
+          const row = rows.findLast(({ checked }) => !checked) as HTMLInputElement;
+          const before = row.getBoundingClientRect().top;
+          row.click();
+          await settle();
+          const moved = row.getBoundingClientRect().top - before;
+          if (!row.checked || Math.abs(moved) > 1) wrong.push(`${which}: moved ${moved} pixels`);
+          seen++;
+        }
+      }
+      return { wrong, seen };
+    });
+    expect(seen).toBeGreaterThan(100);
+    expect(wrong.slice(0, 20), `${wrong.length} wrong`).toEqual([]);
+  });

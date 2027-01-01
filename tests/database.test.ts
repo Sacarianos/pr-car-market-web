@@ -292,6 +292,13 @@ test("without US prices there is no comparison, and without cars there is no pag
   await expect(homeAfter("delete from market")).rejects.toThrow("no numbers yet");
 });
 
+test("US prices without a date aren't shown, and neither is a map without a town", async () => {
+  expect((await homeAfter("update market set us_on = null")).comparisons).toEqual([]);
+  await expect(
+    homeAfter("delete from deals; delete from towns where town = 'Ponce'"),
+  ).rejects.toThrow("no Ponce");
+});
+
 test("the laptop replaces every number, and can't change the tables", async () => {
   const tables = Object.keys(LINES);
   // What others point to goes last.

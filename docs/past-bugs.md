@@ -107,3 +107,5 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   the address. Read the address before the page is drawn (`useLayoutEffect`), not after. (#40)
 - Every made-up price fit, but a real price of six digits was
   too wide for a phone. Go through every real car at the narrowest width, not a few. (#40)
+- The chart of comparisons moved under the finger after searching a car that isn't in it. The check
+  only tried the cars that are always there. Try every car someone can search, too. (#40)

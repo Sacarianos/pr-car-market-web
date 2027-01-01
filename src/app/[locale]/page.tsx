@@ -24,13 +24,13 @@ const LETTERS = { narrow: 12.5, wide: 17.5 };
 /** How many models the chart always has. The others get in when a visitor picks them. */
 const LISTED = 10;
 
-function TheFinding({ models, comparisons, updated }: Market) {
+function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate: string }) {
   const t = useTranslations("Gap");
   const { number, dollars, day } = useFormats();
   const names = models.map(nameOf);
   const placeOf = (one: Comparison) => names.indexOf(nameOf(one));
   const mostListed = [...comparisons].sort((a, b) => placeOf(a) - placeOf(b)).slice(0, LISTED);
-  const on = { here: day(updated.here, "medium"), us: day(updated.us ?? updated.here, "medium") };
+  const on = { here: day(updated.here, "medium"), us: day(usDate, "medium") };
 
   const write = (one: Comparison) => {
     const { make, model, body, gap, example, ads } = one;
@@ -127,7 +127,7 @@ function TheFinding({ models, comparisons, updated }: Market) {
         more: t("more"),
         chartFrom: t("chartFrom", {
           here: day(updated.here, "long"),
-          us: day(updated.us ?? updated.here, "long"),
+          us: day(usDate, "long"),
         }),
       }}
     />
@@ -184,7 +184,7 @@ function TheMarket(market: Market) {
           isSample={isSample}
         />
         <Road compared={comparisons.length > 0} />
-        {comparisons.length > 0 && <TheFinding {...market} />}
+        {updated.us && comparisons.length > 0 && <TheFinding {...market} usDate={updated.us} />}
         <TopModels {...market} />
         <TownMap {...market} />
         <Coming
