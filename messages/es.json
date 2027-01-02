@@ -97,8 +97,8 @@
     "regionPrices": "Precios en la región {name}"
   },
   "Regions": {
-    "priciest": "En {region} hay carros <more>más caros</more>, pero el mismo carro pide casi igual {where, select, all {en toda la isla} other {en {places}}}.",
-    "same": "El mismo carro pide casi igual {where, select, all {en toda la isla} other {en {places}}}.",
+    "priciest": "En {region} hay carros <more>más caros</more>, pero para el mismo carro no hay una diferencia clara{where, select, all {} other { en {places}}}.",
+    "same": "Para el mismo carro no hay una diferencia clara en {where, select, all {ninguna región} other {{places}}}.",
     "different": "El mismo carro pide {direction, select, more {<more>más</more> en {pricier}} less {<less>menos</less> en {cheaper}} other {<more>más</more> en {pricier}, y <less>menos</less> en {cheaper}}}.",
     "allCars": "Todos los carros",
     "allCarsAbout": "Precio del medio: la mitad pide más y la mitad pide menos. Contamos también los anuncios sin precio.",
@@ -106,10 +106,10 @@
     "sameCarAbout": "El mismo modelo, de casi el mismo año y ajustado por millas. La línea es su precio en toda la isla.",
     "cheaper": "Más barato",
     "pricier": "Más caro",
-    "difference": "{direction, select, more {{percent}% más} less {{percent}% menos} other {Casi igual}}",
+    "difference": "{direction, select, more {{percent}% más} less {{percent}% menos} other {Sin diferencia clara}}",
     "ads": "{ads} anuncios",
     "adsCompared": "{ads} comparados",
-    "missing": "Faltan parecidos",
+    "missing": "Pocos vendedores",
     "rule": "Anuncios al {date}. Decimos que una región pide más o menos solo cuando la diferencia es de 2% o más y es difícil que sea casualidad. No distinguimos versiones.",
     "find": "Busca la región de tu pueblo",
     "name": "{region, select, other {{region}}}",

@@ -18,7 +18,6 @@ import type { Comparison, Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
-import { findingOf } from "@/lib/region-finding";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
 import { versionOf } from "@/lib/version";
@@ -195,10 +194,7 @@ function TheMarket(market: Market) {
           date={date}
           isSample={isSample}
         />
-        <Road
-          compared={comparisons.length > 0}
-          regions={findingOf(market.regions?.all ?? []) !== undefined}
-        />
+        <Road compared={comparisons.length > 0} regions={market.regions !== undefined} />
         {updated.us && comparisons.length > 0 && <TheFinding {...market} usDate={updated.us} />}
         <TopModels {...market} />
         <TownMap {...market} />

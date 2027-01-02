@@ -327,8 +327,11 @@ test("the regions are the ones of the newest update, and without any there are n
     values ('Sur', '2026-12-01', 400, 9000, 9, 5, 12, 'more')
   `);
   expect(older.regions).toEqual(sampleMarket.regions);
-  const none = await homeAfter("delete from region_results");
-  expect(none).not.toHaveProperty("regions");
+  for (const change of [
+    "delete from region_results",
+    "update region_results set middle = null, difference = null, margin_low = null, margin_high = null, counts_as = null",
+  ])
+    expect(await homeAfter(change)).not.toHaveProperty("regions");
 });
 
 test("a model without years is nowhere on Home", async () => {

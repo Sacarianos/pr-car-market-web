@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { HOMES } from "./pages";
 
@@ -545,7 +546,9 @@ test("the region of a town leads to its prices, marked in both pictures, and bac
 
 test("each region has its price, and the same car against the whole island", async ({ page }) => {
   await page.goto("/");
-  const regions = page.locator("section", { hasText: "El mismo carro pide menos en el oeste." });
+  const regions = page.locator("section", {
+    hasText: "El mismo carro pide más en el sur, y menos en el oeste.",
+  });
   const rows = (id: string) => regions.getByTestId(id).getByRole("listitem");
   await expect(rows("region-prices")).toHaveText([
     "Metro$26,9008,860 anuncios",
@@ -553,15 +556,15 @@ test("each region has its price, and the same car against the whole island", asy
     "Sur$20,4001,290 anuncios",
     "Oeste$18,9001,440 anuncios",
     "Este$16,5001,710 anuncios",
-    "CentroFaltan parecidos1,040 anuncios",
+    "CentroPocos vendedores1,040 anuncios",
   ]);
   await expect(rows("region-differences")).toHaveText([
-    /^Metro.*Casi igual4,480 comparados$/,
-    "NorteCasi igual1,120 comparados",
-    "SurCasi igual510 comparados",
+    /^Metro.*Sin diferencia clara4,480 comparados$/,
+    "NorteSin diferencia clara1,120 comparados",
+    "Sur4.8% más510 comparados",
     "Oeste3.4% menos905 comparados",
-    "EsteCasi igual420 comparados",
-    "CentroFaltan parecidos41 comparados",
+    "EsteSin diferencia clara420 comparados",
+    "CentroPocos vendedores41 comparados",
   ]);
   await expect(regions).toContainText("28 de diciembre de 2026");
   await expect(regions, "not every ad has a price").toContainText(
@@ -590,9 +593,21 @@ test("each region has its price, and the same car against the whole island", asy
         : [];
     }),
   );
-  const differences = [0.2, -1.1, 2.8, -3.4, 1.8];
+  const differences = [0.2, -1.1, 4.8, -3.4, 1.8];
   expect(middles).toHaveLength(differences.length);
   for (const [row, percent] of differences.entries()) expect(middles[row]).toBeCloseTo(percent, 0);
+});
+
+test("the marked region is easy to read, also when it costs more or less", async ({ page }) => {
+  for (const place of ["/#region-sur-es", "/en#region-oeste-en", "/#region-metro-es"]) {
+    await page.goto("about:blank");
+    await page.goto(place);
+    const { violations } = await new AxeBuilder({ page }).include(".region-pictures").analyze();
+    expect(
+      violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`),
+      place,
+    ).toEqual([]);
+  }
 });
 
 test("on a computer, each region has one line for both pictures", async ({ page }) => {
@@ -870,7 +885,7 @@ test("the road leads to every part of the page", async ({ page }) => {
     ["Here vs. US", /^A used Yunque Coquí costs/],
     ["Most listed", /^The Yunque Coquí is the most listed car/],
     ["By town", /^San Juan has more ads/],
-    ["By region", /^The same car costs less in the west/],
+    ["By region", /^The same car costs more in the south, and less in the west/],
     ["Coming up", "More on the way"],
   ] as const) {
     await road.getByRole("link", { name: link }).click();

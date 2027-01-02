@@ -938,7 +938,7 @@ export const regionByTown = Object.fromEntries(
   Object.entries(townsOf).flatMap(([region, all]) => all.map((town) => [town, region])),
 );
 
-/** One region where the same car costs less, one with too few ads, and the rest about the same. */
+/** The same car costs more in one region and less in another. One has too few sellers. */
 export const regions: Region[] = [
   { name: "Centro", ads: { all: 1040, compared: 41 } },
   {
@@ -964,7 +964,7 @@ export const regions: Region[] = [
   {
     name: "Sur",
     ads: { all: 1290, compared: 510 },
-    result: { middle: 20_400, difference: 2.8, countsAs: "same" },
+    result: { middle: 20_400, difference: 4.8, countsAs: "more" },
   },
 ];
 

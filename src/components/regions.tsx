@@ -7,6 +7,9 @@ import { slugOf } from "@/lib/slug";
 import { MINI, MiniCar } from "./mini-car";
 
 const COLORS = { more: "text-more", less: "text-less", same: "" };
+// Red and blue are only easy to read in large letters.
+const LARGE = "text-[1.1875rem] leading-none";
+const SIZES = { more: `text-more ${LARGE}`, less: `text-less ${LARGE}`, same: "text-sm" };
 
 function Car({ left }: { left: string }) {
   return (
@@ -152,7 +155,7 @@ export function Regions({ regions }: Market) {
                 </div>
                 <p className="leading-tight">
                   {result ? (
-                    <b className={`font-bold ${COLORS[result.countsAs]}`}>
+                    <b className={`font-bold ${SIZES[result.countsAs]}`}>
                       {t("difference", {
                         direction: result.countsAs,
                         percent: Math.abs(result.difference),

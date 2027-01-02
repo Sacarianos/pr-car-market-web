@@ -14,8 +14,11 @@ export function findingOf(regions: Region[]) {
   return {
     more,
     less,
-    /** The region with the priciest cars, if it is only one. */
-    priciest: first > second ? known.find(({ middle }) => middle === first)?.name : undefined,
+    /** The region with the priciest cars, if it is only one and every price is known. */
+    priciest:
+      known.length === regions.length && first > second
+        ? known.find(({ middle }) => middle === first)?.name
+        : undefined,
     /** The regions with an answer, when one has none. */
     only: known.length < regions.length ? known.map(({ name }) => name) : undefined,
   };

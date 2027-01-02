@@ -32,11 +32,13 @@ test("the six regions are on Home, each with its ads and an answer, or the reaso
   await page.goto("/");
   const rows = (id: string) => page.getByTestId(id).getByRole("listitem");
   for (const text of await rows("region-prices").allInnerTexts())
-    expect(text).toMatch(/(\$\d+,\d{3}|Faltan parecidos)\s+[\d,]+ anuncios$/);
+    expect(text).toMatch(/(\$\d+,\d{3}|Pocos vendedores)\s+[\d,]+ anuncios$/);
   const answers = await rows("region-differences").allInnerTexts();
   expect(answers).toHaveLength(6);
   for (const text of answers)
-    expect(text).toMatch(/(Casi igual|\d% (más|menos)|Faltan parecidos)\s+[\d,]+ comparados$/);
+    expect(text).toMatch(
+      /(Sin diferencia clara|\d% (más|menos)|Pocos vendedores)\s+[\d,]+ comparados$/,
+    );
 });
 
 test("the made-up examples say so while they are on the screen", async ({ page }) => {

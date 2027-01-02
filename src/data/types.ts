@@ -87,7 +87,6 @@ export type Versus = {
   others: Pick<Model, "make" | "model">[];
 };
 
-/** Everything Home shows. Every number arrives finished: the site works out none of them. */
 /** What cars cost in one region. */
 export type Region = {
   name: string;
@@ -104,6 +103,7 @@ export type Region = {
   };
 };
 
+/** Everything Home shows. Every number arrives finished: the site works out none of them. */
 export type Market = {
   /** Every used car, of any model. */
   ads: number;
@@ -116,7 +116,7 @@ export type Market = {
   /** From the town with the most ads to the least. Towns with the same ads share a place. */
   placeByTown: Record<string, number>;
   regionByTown: Record<string, string>;
-  /** From the newest update that has them. */
+  /** From the newest update that has them, if at least one region has a result. */
   regions?: { on: string; all: Region[] };
 };
 

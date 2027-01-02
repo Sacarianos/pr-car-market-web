@@ -97,8 +97,8 @@
     "regionPrices": "Prices in the {name} region"
   },
   "Regions": {
-    "priciest": "Cars are <more>pricier</more> in {region}, but the same car costs about the same {where, select, all {all over the island} other {in {places}}}.",
-    "same": "The same car costs about the same {where, select, all {all over the island} other {in {places}}}.",
+    "priciest": "Cars are <more>pricier</more> in {region}, but for the same car there's no clear difference{where, select, all {} other { in {places}}}.",
+    "same": "For the same car there's no clear difference in {where, select, all {any region} other {{places}}}.",
     "different": "The same car costs {direction, select, more {<more>more</more> in {pricier}} less {<less>less</less> in {cheaper}} other {<more>more</more> in {pricier}, and <less>less</less> in {cheaper}}}.",
     "allCars": "All cars",
     "allCarsAbout": "Middle price: half ask more and half ask less. The count includes ads without a price.",
@@ -106,10 +106,10 @@
     "sameCarAbout": "The same model, of almost the same year, adjusted for miles. The line is its price on the whole island.",
     "cheaper": "Cheaper",
     "pricier": "Pricier",
-    "difference": "{direction, select, more {{percent}% more} less {{percent}% less} other {About the same}}",
+    "difference": "{direction, select, more {{percent}% more} less {{percent}% less} other {No clear difference}}",
     "ads": "{ads} ads",
     "adsCompared": "{ads} compared",
-    "missing": "Too few alike",
+    "missing": "Too few sellers",
     "rule": "Ads as of {date}. We say that a region asks more or less only when the difference is 2% or more and is unlikely to be chance. We don't tell trims apart.",
     "find": "Find your town's region",
     "name": "{region, select, Norte {North} Sur {South} Este {East} Oeste {West} Centro {Center} other {{region}}}",

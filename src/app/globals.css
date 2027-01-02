@@ -681,7 +681,7 @@
   /* One region: its name, its car, and its number. The rows of both pictures are as tall. */
   .region-row {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) 8.25rem;
+    grid-template-columns: 4rem minmax(0, 1fr) 9rem;
     column-gap: 0.75rem;
     align-items: center;
     min-height: 3.75rem;
@@ -689,7 +689,7 @@
     border-top: 1px solid #c9d0da;
     scroll-margin-top: 45vh;
     @media (width >= 80rem) {
-      grid-template-columns: 5rem minmax(0, 1fr) 8.25rem;
+      grid-template-columns: 5rem minmax(0, 1fr) 9rem;
     }
   }
   /* The region of the town a visitor comes from, in both pictures. */

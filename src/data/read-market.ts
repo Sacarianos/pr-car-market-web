@@ -93,6 +93,7 @@ select json_strip_nulls(json_build_object(
     join (select region, sum(ads) as all_ads from towns group by region) as of_towns using (region)
     where ads_on = (select max(ads_on) from region_results)
     group by ads_on
+    having count(counts_as) > 0
   )
 )) as market
 from market`;

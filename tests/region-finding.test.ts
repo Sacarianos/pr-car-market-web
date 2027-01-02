@@ -27,10 +27,10 @@ test("two regions with the same price are not the priciest", () => {
 });
 
 test("a region without an answer is not in the whole island", () => {
-  expect(findingOf([few, region("Sur", 9000), region("Metro", 9500)])?.only).toEqual([
-    "Sur",
-    "Metro",
-  ]);
+  expect(findingOf([few, region("Sur", 9000), region("Metro", 9500)])).toMatchObject({
+    only: ["Sur", "Metro"],
+    priciest: undefined, // Centro could be pricier.
+  });
   expect(findingOf([few])).toBeUndefined();
   expect(findingOf([])).toBeUndefined();
 });
