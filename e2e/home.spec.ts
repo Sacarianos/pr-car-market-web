@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { HOMES } from "./pages";
+import { unreadable } from "./unreadable";
 
 const CARS = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
 
@@ -556,7 +557,7 @@ test("each region has its price, and the same car against the whole island", asy
     "Sur$20,4001,290 anuncios",
     "Oeste$18,9001,440 anuncios",
     "Este$16,5001,710 anuncios",
-    "CentroPocos vendedores1,040 anuncios",
+    "CentroPocos vendedores para comparar1,040 anuncios",
   ]);
   await expect(rows("region-differences")).toHaveText([
     /^Metro.*Sin diferencia clara4,480 comparados$/,
@@ -564,7 +565,7 @@ test("each region has its price, and the same car against the whole island", asy
     "Sur4.8% más510 comparados",
     "Oeste3.4% menos905 comparados",
     "EsteSin diferencia clara420 comparados",
-    "CentroPocos vendedores41 comparados",
+    "CentroPocos vendedores para comparar41 comparados",
   ]);
   await expect(regions).toContainText("28 de diciembre de 2026");
   await expect(regions, "not every ad has a price").toContainText(
@@ -602,11 +603,13 @@ test("the marked region is easy to read, also when it costs more or less", async
   for (const place of ["/#region-sur-es", "/en#region-oeste-en", "/#region-metro-es"]) {
     await page.goto("about:blank");
     await page.goto(place);
-    const { violations } = await new AxeBuilder({ page }).include(".region-pictures").analyze();
-    expect(
-      violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`),
-      place,
-    ).toEqual([]);
+    await expect(page.locator(".region-pictures li:target"), place).not.toHaveCSS(
+      "box-shadow",
+      "none",
+    );
+    expect(await unreadable(new AxeBuilder({ page }).include(".region-pictures")), place).toEqual(
+      [],
+    );
   }
 });
 

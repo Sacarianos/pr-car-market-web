@@ -32,12 +32,12 @@ test("the six regions are on Home, each with its ads and an answer, or the reaso
   await page.goto("/");
   const rows = (id: string) => page.getByTestId(id).getByRole("listitem");
   for (const text of await rows("region-prices").allInnerTexts())
-    expect(text).toMatch(/(\$\d+,\d{3}|Pocos vendedores)\s+[\d,]+ anuncios$/);
+    expect(text).toMatch(/(\$\d+,\d{3}|Pocos vendedores para comparar)\s+[\d,]+ anuncios$/);
   const answers = await rows("region-differences").allInnerTexts();
   expect(answers).toHaveLength(6);
   for (const text of answers)
     expect(text).toMatch(
-      /(Sin diferencia clara|\d% (más|menos)|Pocos vendedores)\s+[\d,]+ comparados$/,
+      /(Sin diferencia clara|\d% (más|menos)|Pocos vendedores para comparar)\s+[\d,]+ comparados$/,
     );
 });
 

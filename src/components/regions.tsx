@@ -57,8 +57,6 @@ export function Regions({ regions }: Market) {
 
   const { more, less, priciest, only } = found;
   const places = (names: string[]) => list(names.map((region) => t("place", { region })));
-  const where = only ? "some" : "all";
-  const values = { where, places: places(only ?? []) };
   const differ = more.length + less.length > 0;
   const title = differ
     ? t.rich("different", {
@@ -70,11 +68,10 @@ export function Regions({ regions }: Market) {
       })
     : priciest
       ? t.rich("priciest", {
-          ...values,
           region: t("place", { region: priciest }),
           more: (words) => <span className="text-more">{words}</span>,
         })
-      : t("same", values);
+      : t("same", { where: only ? "some" : "all", places: places(only ?? []) });
 
   const all = [...regions.all].sort((a, b) => (b.result?.middle ?? 0) - (a.result?.middle ?? 0));
   const highest = all[0].result?.middle ?? 1;
