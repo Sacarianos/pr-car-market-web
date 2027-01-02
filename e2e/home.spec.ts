@@ -488,7 +488,7 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await list.selectOption("Mayagüez");
   await expect(page.getByTestId("town-ads")).toHaveText("300 anuncios");
   await expect(towns).toContainText("Número 11 de 78 pueblos");
-  await expect(towns).toContainText("Región Oeste");
+  await expect(towns).toContainText("Precios en la región Oeste");
   const ponce = towns
     .locator("[data-town]")
     .nth(
@@ -513,8 +513,8 @@ test("the region of a town leads to its prices, marked in both pictures, and bac
   page,
 }) => {
   for (const [path, label, region, name, back] of [
-    ["/", "Busca tu pueblo", "Región Este", "Este", "Busca la región de tu pueblo en el mapa"],
-    ["/en", "Find your town", "East region", "East", "Find the region of your town on the map"],
+    ["/", "Busca tu pueblo", "Precios en la región Este", "Este", "Busca la región de tu pueblo"],
+    ["/en", "Find your town", "Prices in the East region", "East", "Find your town's region"],
   ]) {
     await page.goto(path);
     await page.getByLabel(label).selectOption("Ceiba");
@@ -538,7 +538,8 @@ test("the region of a town leads to its prices, marked in both pictures, and bac
       expect(marked, id).toEqual([name]);
     }
     await page.getByRole("link", { name: back }).click();
-    await expect(page.locator("h2[id^=towns-]")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByLabel(label)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: region })).toBeInViewport({ ratio: 1 });
   }
 });
 
@@ -547,12 +548,12 @@ test("each region has its price, and the same car against the whole island", asy
   const regions = page.locator("section", { hasText: "El mismo carro pide menos en el oeste." });
   const rows = (id: string) => regions.getByTestId(id).getByRole("listitem");
   await expect(rows("region-prices")).toHaveText([
-    "Metro$26,9008,860 en total",
-    "Norte$21,5002,310 en total",
-    "Sur$20,4001,290 en total",
-    "Oeste$18,9001,440 en total",
-    "Este$16,5001,710 en total",
-    "CentroFaltan parecidos1,040 en total",
+    "Metro$26,9008,860 anuncios",
+    "Norte$21,5002,310 anuncios",
+    "Sur$20,4001,290 anuncios",
+    "Oeste$18,9001,440 anuncios",
+    "Este$16,5001,710 anuncios",
+    "CentroFaltan parecidos1,040 anuncios",
   ]);
   await expect(rows("region-differences")).toHaveText([
     /^Metro.*Casi igual4,480 comparados$/,
@@ -564,7 +565,7 @@ test("each region has its price, and the same car against the whole island", asy
   ]);
   await expect(regions).toContainText("28 de diciembre de 2026");
   await expect(regions, "not every ad has a price").toContainText(
-    "El total incluye anuncios sin precio",
+    "Contamos también los anuncios sin precio",
   );
   // The nose of each car is at its price, so half the price is half as far.
   const reached = await rows("region-prices").evaluateAll((all) =>
@@ -581,7 +582,7 @@ test("each region has its price, and the same car against the whole island", asy
   // The dot of the same car is right at its difference.
   const middles = await rows("region-differences").evaluateAll((all) =>
     all.flatMap((row) => {
-      const [dot, line, plot] = [".region-dot", ".chart-us", ".region-plot"].map((part) =>
+      const [dot, line, plot] = [".chart-dot", ".chart-us", ".region-plot"].map((part) =>
         row.querySelector(part)?.getBoundingClientRect(),
       );
       return dot && line && plot
@@ -592,6 +593,25 @@ test("each region has its price, and the same car against the whole island", asy
   const differences = [0.2, -1.1, 2.8, -3.4, 1.8];
   expect(middles).toHaveLength(differences.length);
   for (const [row, percent] of differences.entries()) expect(middles[row]).toBeCloseTo(percent, 0);
+});
+
+test("on a computer, each region has one line for both pictures", async ({ page }) => {
+  for (const width of [1024, 1180, 1440])
+    for (const path of ["/", "/en"]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const [prices, differences] = await Promise.all(
+        ["region-prices", "region-differences"].map((id) =>
+          page
+            .getByTestId(id)
+            .getByRole("listitem")
+            .evaluateAll((all) =>
+              all.map((row) => Math.round(row.getBoundingClientRect().top + scrollY)),
+            ),
+        ),
+      );
+      expect(prices, `${path} at ${width}`).toEqual(differences);
+    }
 });
 
 for (const width of [320, 390, 768, 1024, 1280])
@@ -612,7 +632,7 @@ for (const width of [320, 390, 768, 1024, 1280])
             };
             const edge = row.getBoundingClientRect();
             const words = [name, value, ...row.querySelectorAll(".region-sides")].map(box);
-            const drawn = [...row.querySelectorAll(".region-car, .region-stem, .region-dot")].map(
+            const drawn = [...row.querySelectorAll(".region-car, .region-stem, .chart-dot")].map(
               (part) => part.getBoundingClientRect(),
             );
             const apart = (a: DOMRect, b: DOMRect) =>

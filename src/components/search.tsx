@@ -11,6 +11,7 @@ import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
+import { DownArrow } from "./down-arrow";
 import { Field } from "./field";
 import { MINI, MiniCar } from "./mini-car";
 import { SendCar } from "./send-car";
@@ -358,9 +359,7 @@ export function Search({
             className="mt-1 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-2 underline-offset-4"
           >
             {t("next", { compared: String(compared.includes(slug)), gender: genderOf(model) })}
-            <svg viewBox="0 0 20 24" aria-hidden="true" className="h-4">
-              <path d="M10 2v18M2 13l8 8 8-8" fill="none" stroke="currentColor" strokeWidth="4" />
-            </svg>
+            <DownArrow className="h-4" />
           </a>
         )}
       </div>

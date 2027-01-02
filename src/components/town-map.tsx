@@ -49,7 +49,9 @@ export function TownMap({
           name,
           ads: ads(name),
           place: adsByTown[name] > 0 && t("place", { place: placeByTown[name], all: towns.length }),
-          region: t("region", { name: regionName("name", { region: regionByTown[name] }) }),
+          region: t(regions ? "regionPrices" : "region", {
+            name: regionName("name", { region: regionByTown[name] }),
+          }),
           prices: regions && `#region-${slugOf(regionByTown[name])}-${locale}`,
           x,
           y,

@@ -32,7 +32,7 @@ function Picture({
   children: ReactNode;
 }) {
   return (
-    <div>
+    <div className="lg:row-span-3 lg:grid lg:grid-rows-subgrid">
       <h3 className="figure text-3xl leading-none">{title}</h3>
       <p className="mt-2 leading-snug">{about}</p>
       {children}
@@ -80,8 +80,7 @@ export function Regions({ regions }: Market) {
       <h2 id={`regions-${locale}`} className="title max-w-[18em]">
         {title}
       </h2>
-      <p className="mt-4 max-w-[46rem] text-lg leading-snug">{t("note")}</p>
-      <div className="region-pictures mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+      <div className="region-pictures mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:gap-y-0 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <Picture title={t("allCars")} about={t("allCarsAbout")}>
           <ol className="region-rows mt-10" data-testid="region-prices">
             {all.map(({ name, ads, result }) => {
@@ -137,10 +136,16 @@ export function Regions({ regions }: Market) {
                   {/* One percent is as long here as one percent of the highest price beside it. */}
                   {result && (
                     <>
-                      <Car left={`calc(50% + ${result.difference}% - 1.25rem)`} />
                       <span
-                        className="region-dot"
-                        style={{ left: `calc(50% + ${result.difference}%)` }}
+                        className="chart-stem bg-current"
+                        style={{
+                          left: `${50 + Math.min(result.difference, 0)}%`,
+                          width: `${Math.abs(result.difference)}%`,
+                        }}
+                      />
+                      <span
+                        className="chart-dot bg-current"
+                        style={{ left: `${50 + result.difference}%` }}
                       />
                     </>
                   )}
@@ -170,7 +175,7 @@ export function Regions({ regions }: Market) {
       </p>
       <p className="mt-2">
         <a
-          href={`#towns-${locale}`}
+          href={`#find-town-${locale}`}
           className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
         >
           {t("find")}

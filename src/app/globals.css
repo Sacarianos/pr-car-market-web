@@ -727,9 +727,6 @@
     .region-plot:has(.region-sides) {
       margin-top: 1.5rem;
     }
-    .region-plot:has(.region-dot) .chart-us {
-      top: 50%;
-    }
   }
   .region-stem {
     position: absolute;
@@ -742,20 +739,6 @@
     position: absolute;
     bottom: calc(50% - 9px);
     width: 2.5rem;
-  }
-  /* The dot is at the difference, and the line stops around its car. */
-  .region-plot:has(.region-dot) .region-car {
-    bottom: 50%;
-    background: var(--color-paper);
-  }
-  .region-dot {
-    position: absolute;
-    top: calc(50% + 3px);
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: currentColor;
-    translate: -50%;
   }
   /* One on each side of the line. */
   .region-sides {
