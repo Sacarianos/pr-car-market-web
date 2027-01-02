@@ -1,9 +1,9 @@
 import { neon } from "@neondatabase/serverless";
 import { cacheLife } from "next/cache";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { readCars, readMarket } from "./read-market";
-import { sampleCars, sampleMarket } from "./sample";
-import type { Cars, Market } from "./types";
+import { readCars, readMarket, readVersus } from "./read-market";
+import { sampleCars, sampleMarket, sampleVersus } from "./sample";
+import type { Cars, Market, Versus } from "./types";
 
 /** Without the address of the database, the page shows made-up cars and says so. */
 const address = process.env.DATABASE_URL;
@@ -43,8 +43,16 @@ async function carsNow(): Promise<Cars | undefined> {
   return keep(() => readCars(ask));
 }
 
+async function versusNow(): Promise<Versus | undefined> {
+  "use cache";
+  return keep(() => readVersus(ask));
+}
+
 /** The numbers of Home. */
 export const getMarket = async () => (isSample ? sampleMarket : marketNow());
 
 /** The numbers of the pages of the cars. */
 export const getCars = async () => (isSample ? sampleCars : carsNow());
+
+/** The numbers of the page of here and the US. */
+export const getVersus = async () => (isSample ? sampleVersus : versusNow());

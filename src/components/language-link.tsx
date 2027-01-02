@@ -10,12 +10,14 @@ export function LanguageLink({ label }: { label: string }) {
   const router = useRouter();
   const page = usePathname();
   const { car } = useParams();
-  // The same page in the other language. A page without a car leads to Home.
+  // The same page in the other language. A wrong address leads to Home.
   const href = getPathname({
     href:
       page === "/carro/[car]" && typeof car === "string"
         ? { pathname: page, params: { car } }
-        : "/",
+        : page === "/aqui-vs-eeuu"
+          ? page
+          : "/",
     locale: other,
   });
   return (

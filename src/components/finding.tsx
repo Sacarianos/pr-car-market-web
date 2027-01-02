@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { Model } from "@/data/types";
+import { Link } from "@/i18n/navigation";
 import { findCar } from "@/lib/find-car";
 import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
@@ -54,7 +55,7 @@ type Car = {
 };
 
 type Texts = Record<
-  "usShort" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "more",
+  "usShort" | "length" | "chart" | "chartHelp" | "cheaper" | "pricier" | "chartFrom" | "all",
   string
 >;
 
@@ -223,7 +224,12 @@ export function Finding({
             </label>
           ))}
           <p className="mt-4 text-sm leading-snug text-muted">{texts.chartFrom}</p>
-          <p className="mt-2 text-sm leading-snug text-muted">{texts.more}</p>
+          <Link
+            href="/aqui-vs-eeuu"
+            className="mt-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+          >
+            {texts.all}
+          </Link>
         </fieldset>
       </div>
     </section>

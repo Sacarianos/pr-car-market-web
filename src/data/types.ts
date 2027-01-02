@@ -60,6 +60,33 @@ export type Comparison = Pick<Model, "make" | "model" | "body"> & {
   };
 };
 
+/** One model in the full list. */
+export type Ranked = Omit<Comparison, "example"> & {
+  /** From the one with the most ads here to the one with the fewest. */
+  versions: string[];
+  /** The ads here that don't say 2WD or 4WD. Only for a model where that matters. */
+  noDriveAds?: number;
+};
+
+export type Uncompared = Pick<Model, "make" | "model" | "body"> & {
+  reason: "few_matches" | "versions_unknown";
+};
+
+/** Everything the page of here and the US shows. */
+export type Versus = {
+  updated: { here: string; us: string };
+  /** From the most expensive here to the cheapest. */
+  compared: Ranked[];
+  /** How many of those cost more here. */
+  pricier: number;
+  uncompared: Uncompared[];
+  /**
+   * The rest, from the most listed to the least. `pr-car-market` doesn't say which reason each one has:
+   * few dealers' ads, or versions that it can't tell apart.
+   */
+  others: Pick<Model, "make" | "model">[];
+};
+
 /** Everything Home shows. Every number arrives finished: the site works out none of them. */
 export type Market = {
   /** Every used car, of any model. */
@@ -102,6 +129,12 @@ export type YearPrices = {
 
 /** A price needs this many similar ads. */
 export const FEWEST_ADS = 8;
+
+/** `pr-car-market` leaves older cars out of the comparison with the US. */
+export const OLDEST_COMPARED = 2015;
+
+/** With fewer ads here, a few more can change the gap with the US a lot. The page says so. */
+export const FEW_HERE = 20;
 
 /** The miles a visitor can pick. */
 export const MILES = { fewest: 10_000, most: 150_000, step: 10_000 };

@@ -19,6 +19,7 @@ import { genderOf } from "@/lib/gender";
 import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
+import { versionOf } from "@/lib/version";
 
 /** How many letters surely fit in one line of the headline: on a phone, and on a computer. */
 const LETTERS = { narrow: 12.5, wide: 17.5 };
@@ -28,6 +29,7 @@ const LISTED = 10;
 
 function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate: string }) {
   const t = useTranslations("Gap");
+  const versus = useTranslations("Versus");
   const { number, dollars, day } = useFormats();
   const names = models.map(nameOf);
   const placeOf = (one: Comparison) => names.indexOf(nameOf(one));
@@ -86,7 +88,7 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
             example: t("example", {
               model: name,
               year: String(example.year),
-              version: example.version,
+              version: versionOf(example.version),
             }),
             hereWho: t("here", { miles: number(example.miles) }),
             here: dollars(example.here),
@@ -126,7 +128,7 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
         chartHelp: t("chartHelp"),
         cheaper: t("cheaper"),
         pricier: t("pricier"),
-        more: t("more"),
+        all: versus("all"),
         chartFrom: t("chartFrom", {
           here: day(updated.here, "long"),
           us: day(usDate, "long"),

@@ -12,6 +12,7 @@ type Href = Parameters<typeof getPathname>[0]["href"];
 /** Every address of each page: the page of a car has one for each model with a price. */
 const addressesOf = (cars: Car[]): Record<keyof typeof routing.pathnames, Href[]> => ({
   "/": ["/"],
+  "/aqui-vs-eeuu": ["/aqui-vs-eeuu"],
   "/carro/[car]": cars
     .filter(({ years }) => years.length > 0)
     .map((one) => ({ pathname: "/carro/[car]", params: { car: slugOf(nameOf(one)) } })),

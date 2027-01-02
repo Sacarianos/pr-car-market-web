@@ -5,6 +5,7 @@ const url = process.env.SITE_URL ?? "http://localhost:3100";
 /** The real numbers have checks of their own. The others know the made-up cars by name. */
 const PAGES = [
   "site.spec.ts",
+  "versus.spec.ts",
   ...(process.env.REAL_NUMBERS ? ["real.spec.ts"] : ["home.spec.ts", "car.spec.ts"]),
 ];
 

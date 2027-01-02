@@ -1,5 +1,14 @@
 import { expect, test } from "vitest";
-import { adsByTown, allAds, comparisons, models, placeByTown, previews } from "@/data/sample";
+import {
+  adsByTown,
+  allAds,
+  comparisons,
+  models,
+  placeByTown,
+  previews,
+  sampleCars,
+  sampleVersus,
+} from "@/data/sample";
 import { pricesByModel } from "@/data/sample-prices";
 import { towns } from "@/data/towns";
 import { MILES } from "@/data/types";
@@ -19,6 +28,17 @@ test("the made-up numbers agree with each other and follow the rules", () => {
   }
   const gaps = comparisons.map(({ gap }) => gap);
   expect(gaps, "most expensive here first").toEqual([...gaps].sort((a, b) => b - a));
+});
+
+test("the full list has every car once, and counts the ones that cost more here", () => {
+  const { compared, pricier, uncompared, others } = sampleVersus;
+  expect(compared.filter(({ gap }) => gap > 0)).toHaveLength(pricier);
+  const names = [...compared, ...uncompared, ...others].map(nameOf);
+  expect(names.sort()).toEqual(sampleCars.cars.map(nameOf).sort());
+  for (const { model, ads, noDriveAds = ads.here } of compared) {
+    expect(noDriveAds, model).toBeGreaterThanOrEqual(ads.here / 2);
+    expect(noDriveAds, model).toBeLessThanOrEqual(ads.here);
+  }
 });
 
 const sum = (counts: number[]) => counts.reduce((total, count) => total + count, 0);
