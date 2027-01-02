@@ -889,7 +889,7 @@ const inList: Record<string, Pick<Ranked, "versions" | "noDriveAds">> = {
   Yagrumo: { versions: ["LX", "EX"], noDriveAds: 30 },
   Ceiba: { versions: ["XLT", "SE"], noDriveAds: 12 },
   Múcaro: { versions: ["LX"] },
-  Reinita: { versions: ["LE", "SE"] },
+  Reinita: { versions: ["LE", "SE"], noDriveAds: 20 },
 };
 
 export const sampleVersus: Versus = {

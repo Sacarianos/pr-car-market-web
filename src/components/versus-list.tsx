@@ -286,7 +286,7 @@ export function VersusList({
                       <p className={one.comparedShort && "max-lg:hidden"}>{one.compared}</p>
                       {one.comparedShort && <p className="lg:hidden">{one.comparedShort}</p>}
                       {unsure.map((why) => (
-                        <p key={why} className="versus-unsure">
+                        <p key={why} className="versus-unsure text-pretty">
                           {why}
                         </p>
                       ))}

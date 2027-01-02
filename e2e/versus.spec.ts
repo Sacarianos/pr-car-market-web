@@ -133,9 +133,8 @@ test.describe("with the made-up cars", () => {
     await expect(row("Yunque Yagrumo")).toContainText(
       "30 anuncios aquí no dicen si son 4x2, 4x4 o AWD: puede cambiar.",
     );
-    // The cheapest car is also in the picture, with the same reasons.
-    await expect(page.locator("figure")).toContainText("Pocos anuncios aquí: puede cambiar.");
-    await expect(page.locator("figure")).toContainText("12 anuncios aquí no dicen si son 4x2");
+    // The cheapest car is also in the picture, with the same reason.
+    await expect(page.locator("figure")).toContainText("20 anuncios aquí no dicen si son 4x2");
     await expect(row("Yunque Coquí")).not.toContainText(/Pocos|4x2/);
     const without = shown(page).locator("section").last();
     await expect(without).toContainText("Todavía no distinguimos sus versiones.");
