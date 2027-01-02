@@ -14,6 +14,8 @@ type Town = {
   place: string | false;
   /** "Región Norte" */
   region: string;
+  /** The place on the page with the prices of its region. */
+  prices?: string;
   x: number;
   y: number;
 };
@@ -23,7 +25,6 @@ export function TownPicker({
   towns,
   start,
   label,
-  regions,
   map,
   scale,
   frame,
@@ -33,8 +34,6 @@ export function TownPicker({
   towns: Town[];
   start: number;
   label: string;
-  /** The place on the page with the prices of each region. */
-  regions?: string;
   map: ReactNode;
   /** What each shade means. It goes under the map. */
   scale: ReactNode;
@@ -166,9 +165,12 @@ export function TownPicker({
           <p className="figure text-3xl" data-testid="town-ads">
             {towns[picked].ads}
           </p>
-          <p className="mt-1.5">
-            {regions ? (
-              <a href={regions} className="font-bold underline underline-offset-4">
+          <p>
+            {towns[picked].prices ? (
+              <a
+                href={towns[picked].prices}
+                className="-mb-2 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+              >
                 {towns[picked].region}
               </a>
             ) : (

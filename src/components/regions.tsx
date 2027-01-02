@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
 import { findingOf } from "@/lib/region-finding";
+import { slugOf } from "@/lib/slug";
 import { MINI, MiniCar } from "./mini-car";
 
 const COLORS = { more: "text-more", less: "text-less", same: "" };
@@ -55,22 +56,22 @@ export function Regions({ regions }: Market) {
   const places = (names: string[]) => list(names.map((region) => t("place", { region })));
   const where = only ? "some" : "all";
   const values = { where, places: places(only ?? []) };
-  const title =
-    more.length + less.length > 0
-      ? t.rich("different", {
-          direction: more.length === 0 ? "less" : less.length === 0 ? "more" : "both",
-          pricier: places(more),
-          cheaper: places(less),
+  const differ = more.length + less.length > 0;
+  const title = differ
+    ? t.rich("different", {
+        direction: more.length === 0 ? "less" : less.length === 0 ? "more" : "both",
+        pricier: places(more),
+        cheaper: places(less),
+        more: (words) => <span className="text-more">{words}</span>,
+        less: (words) => <span className="text-less">{words}</span>,
+      })
+    : priciest
+      ? t.rich("priciest", {
+          ...values,
+          region: t("place", { region: priciest }),
           more: (words) => <span className="text-more">{words}</span>,
-          less: (words) => <span className="text-less">{words}</span>,
         })
-      : priciest
-        ? t.rich("priciest", {
-            ...values,
-            region: t("place", { region: priciest }),
-            more: (words) => <span className="text-more">{words}</span>,
-          })
-        : t("same", values);
+      : t("same", values);
 
   const all = [...regions.all].sort((a, b) => (b.result?.middle ?? 0) - (a.result?.middle ?? 0));
   const highest = all[0].result?.middle ?? 1;
@@ -80,16 +81,18 @@ export function Regions({ regions }: Market) {
         {title}
       </h2>
       <p className="mt-4 max-w-[46rem] text-lg leading-snug">{t("note")}</p>
-      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
+      <div className="region-pictures mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <Picture title={t("allCars")} about={t("allCarsAbout")}>
           <ol className="region-rows mt-10" data-testid="region-prices">
             {all.map(({ name, ads, result }) => {
               // The nose of the car is at the price.
+              // The one in the headline has its color.
+              const color = !differ && name === priciest ? "text-more" : "";
               const end = `calc(${((result?.middle ?? 0) / highest) * 100}% - 2.5rem)`;
               return (
-                <li key={name} className="region-row">
+                <li key={name} id={`region-${slugOf(name)}-${locale}`} className="region-row">
                   <b className="font-bold">{t("name", { region: name })}</b>
-                  <div className="region-plot" aria-hidden="true">
+                  <div className={`region-plot ${color}`} aria-hidden="true">
                     {result && (
                       <>
                         <span className="region-stem" style={{ width: end }} />
@@ -99,7 +102,9 @@ export function Regions({ regions }: Market) {
                   </div>
                   <p className="leading-tight">
                     {result ? (
-                      <span className="figure text-2xl leading-none">{dollars(result.middle)}</span>
+                      <span className={`figure text-2xl leading-none ${color}`}>
+                        {dollars(result.middle)}
+                      </span>
                     ) : (
                       <span className="text-sm">{t("missing")}</span>
                     )}
@@ -130,7 +135,15 @@ export function Regions({ regions }: Market) {
                     </span>
                   )}
                   {/* One percent is as long here as one percent of the highest price beside it. */}
-                  {result && <Car left={`calc(50% + ${result.difference}% - 1.25rem)`} />}
+                  {result && (
+                    <>
+                      <Car left={`calc(50% + ${result.difference}% - 1.25rem)`} />
+                      <span
+                        className="region-dot"
+                        style={{ left: `calc(50% + ${result.difference}%)` }}
+                      />
+                    </>
+                  )}
                 </div>
                 <p className="leading-tight">
                   {result ? (
@@ -155,8 +168,11 @@ export function Regions({ regions }: Market) {
       <p className="mt-8 max-w-[46rem] text-muted text-sm leading-snug">
         {t("rule", { date: day(regions.on, "long") })}
       </p>
-      <p className="mt-4">
-        <a href={`#towns-${locale}`} className="font-bold underline underline-offset-4">
+      <p className="mt-2">
+        <a
+          href={`#towns-${locale}`}
+          className="inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+        >
           {t("find")}
         </a>
       </p>

@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { towns } from "@/data/towns";
 import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
+import { slugOf } from "@/lib/slug";
 import { TownPicker } from "./town-picker";
 
 /** From this many ads on, a town gets this color. */
@@ -49,12 +50,12 @@ export function TownMap({
           ads: ads(name),
           place: adsByTown[name] > 0 && t("place", { place: placeByTown[name], all: towns.length }),
           region: t("region", { name: regionName("name", { region: regionByTown[name] }) }),
+          prices: regions && `#region-${slugOf(regionByTown[name])}-${locale}`,
           x,
           y,
         }))}
         start={byName.findIndex(({ name }) => name === first.name)}
         label={t("pick")}
-        regions={regions && `#regions-${locale}`}
         most={{
           title: t("top"),
           towns: top.map(({ name }) => byName.findIndex((town) => town.name === name)),

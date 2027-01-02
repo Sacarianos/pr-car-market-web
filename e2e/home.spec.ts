@@ -509,14 +509,34 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
 });
 
-test("the region of a town leads to the prices of the regions, and back", async ({ page }) => {
-  for (const [path, region, back] of [
-    ["/", "Región Metro", "Busca la región de tu pueblo en el mapa"],
-    ["/en", "Metro region", "Find the region of your town on the map"],
+test("the region of a town leads to its prices, marked in both pictures, and back", async ({
+  page,
+}) => {
+  for (const [path, label, region, name, back] of [
+    ["/", "Busca tu pueblo", "Región Este", "Este", "Busca la región de tu pueblo en el mapa"],
+    ["/en", "Find your town", "East region", "East", "Find the region of your town on the map"],
   ]) {
     await page.goto(path);
+    await page.getByLabel(label).selectOption("Ceiba");
     await page.getByRole("link", { name: region }).click();
-    await expect(page.locator("h2[id^=regions-]")).toBeInViewport({ ratio: 1 });
+    const rows = page.getByTestId("region-prices").getByRole("listitem");
+    await expect(rows.filter({ hasText: new RegExp(`^${name}`) })).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByTestId("region-prices").locator("..").getByRole("heading"),
+    ).toBeInViewport({
+      ratio: 1,
+    });
+    for (const id of ["region-prices", "region-differences"]) {
+      const marked = await page
+        .getByTestId(id)
+        .getByRole("listitem")
+        .evaluateAll((all) =>
+          all.flatMap((row) =>
+            getComputedStyle(row).boxShadow === "none" ? [] : [row.firstElementChild?.textContent],
+          ),
+        );
+      expect(marked, id).toEqual([name]);
+    }
     await page.getByRole("link", { name: back }).click();
     await expect(page.locator("h2[id^=towns-]")).toBeInViewport({ ratio: 1 });
   }
@@ -527,12 +547,12 @@ test("each region has its price, and the same car against the whole island", asy
   const regions = page.locator("section", { hasText: "El mismo carro pide menos en el oeste." });
   const rows = (id: string) => regions.getByTestId(id).getByRole("listitem");
   await expect(rows("region-prices")).toHaveText([
-    "Metro$26,9008,860 anuncios",
-    "Norte$21,5002,310 anuncios",
-    "Sur$20,4001,290 anuncios",
-    "Oeste$18,9001,440 anuncios",
-    "Este$16,5001,710 anuncios",
-    "CentroFaltan anuncios1,040 anuncios",
+    "Metro$26,9008,860 en total",
+    "Norte$21,5002,310 en total",
+    "Sur$20,4001,290 en total",
+    "Oeste$18,9001,440 en total",
+    "Este$16,5001,710 en total",
+    "CentroFaltan parecidos1,040 en total",
   ]);
   await expect(rows("region-differences")).toHaveText([
     /^Metro.*Casi igual4,480 comparados$/,
@@ -540,11 +560,11 @@ test("each region has its price, and the same car against the whole island", asy
     "SurCasi igual510 comparados",
     "Oeste3.4% menos905 comparados",
     "EsteCasi igual420 comparados",
-    "CentroFaltan anuncios41 comparados",
+    "CentroFaltan parecidos41 comparados",
   ]);
   await expect(regions).toContainText("28 de diciembre de 2026");
-  await expect(regions, "the prices leave some ads out").toContainText(
-    "No cuenta los anuncios sin precio",
+  await expect(regions, "not every ad has a price").toContainText(
+    "El total incluye anuncios sin precio",
   );
   // The nose of each car is at its price, so half the price is half as far.
   const reached = await rows("region-prices").evaluateAll((all) =>
@@ -558,19 +578,20 @@ test("each region has its price, and the same car against the whole island", asy
   const prices = [26_900, 21_500, 20_400, 18_900, 16_500];
   expect(reached).toHaveLength(prices.length);
   for (const [row, price] of prices.entries()) expect(reached[row]).toBeCloseTo(price / 26_900, 2);
-  // The same car is lined up with the island, and on its side when it costs less.
+  // The dot of the same car is right at its difference.
   const middles = await rows("region-differences").evaluateAll((all) =>
     all.flatMap((row) => {
-      const [car, line] = [".region-car", ".chart-us"].map((part) =>
+      const [dot, line, plot] = [".region-dot", ".chart-us", ".region-plot"].map((part) =>
         row.querySelector(part)?.getBoundingClientRect(),
       );
-      return car && line ? [car.x + car.width / 2 - (line.x + line.width / 2)] : [];
+      return dot && line && plot
+        ? [(100 * (dot.x + dot.width / 2 - (line.x + line.width / 2))) / plot.width]
+        : [];
     }),
   );
-  expect(middles).toHaveLength(5);
-  expect(Math.min(...middles)).toBe(middles[3]);
-  expect(middles[3]).toBeLessThan(0);
-  expect(Math.max(...middles.map(Math.abs))).toBeLessThan(20);
+  const differences = [0.2, -1.1, 2.8, -3.4, 1.8];
+  expect(middles).toHaveLength(differences.length);
+  for (const [row, percent] of differences.entries()) expect(middles[row]).toBeCloseTo(percent, 0);
 });
 
 for (const width of [320, 390, 768, 1024, 1280])
@@ -591,8 +612,8 @@ for (const width of [320, 390, 768, 1024, 1280])
             };
             const edge = row.getBoundingClientRect();
             const words = [name, value, ...row.querySelectorAll(".region-sides")].map(box);
-            const drawn = [...row.querySelectorAll(".region-car, .region-stem")].map((part) =>
-              part.getBoundingClientRect(),
+            const drawn = [...row.querySelectorAll(".region-car, .region-stem, .region-dot")].map(
+              (part) => part.getBoundingClientRect(),
             );
             const apart = (a: DOMRect, b: DOMRect) =>
               a.right < b.left || b.right < a.left || a.bottom <= b.top || b.bottom <= a.top;
