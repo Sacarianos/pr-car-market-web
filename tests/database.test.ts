@@ -8,6 +8,8 @@ import {
   comparisons,
   models,
   moreCars,
+  regionByTown,
+  regions,
   sampleCars,
   sampleMarket,
   sampleVersus,
@@ -180,9 +182,20 @@ beforeAll(async () => {
 
   await db.exec("begin");
   await add("market", { ads: allAds, ads_on: updated.here, us_on: updated.us });
-  await add("regions", { region: "Sur" });
+  for (const { name } of regions) await add("regions", { region: name });
   for (const [town, ads] of Object.entries(adsByTown))
-    await add("towns", { town, region: "Sur", ads });
+    await add("towns", { town, region: regionByTown[town], ads });
+  for (const { name, ads, result } of regions)
+    await add("region_results", {
+      region: name,
+      ads_on: updated.here,
+      ads,
+      middle: result?.middle,
+      difference: result?.difference,
+      margin_low: result && result.difference - 1,
+      margin_high: result && result.difference + 1,
+      counts_as: result?.countsAs,
+    });
   for (const one of models) {
     const slug = slugOf(nameOf(one));
     await add("models", { slug, make: one.make, model: one.model, body: one.body, ads: one.ads });
@@ -306,6 +319,16 @@ test("Home leaves out an example that goes the other way, and a price of $0 or l
   const price = models[0].years.find(({ year }) => year === 2021)?.price;
   expect(price).toMatchObject({ low: 19_000, over: 24_250 });
   expect(price).not.toHaveProperty("under");
+});
+
+test("the regions are the ones of the newest update, and without any there are none", async () => {
+  const older = await homeAfter(`
+    insert into region_results (region, ads_on, ads, middle, difference, margin_low, margin_high, counts_as)
+    values ('Sur', '2026-12-01', 400, 9000, 9, 5, 12, 'more')
+  `);
+  expect(older.regions).toEqual(sampleMarket.regions);
+  const none = await homeAfter("delete from region_results");
+  expect(none).not.toHaveProperty("regions");
 });
 
 test("a model without years is nowhere on Home", async () => {

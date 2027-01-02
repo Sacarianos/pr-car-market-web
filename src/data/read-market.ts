@@ -71,6 +71,27 @@ select json_strip_nulls(json_build_object(
   'placeByTown', (
     select json_object_agg(town, place)
     from (select town, rank() over (order by ads desc) as place from towns) as places
+  ),
+  'regionByTown', (select json_object_agg(town, region) from towns),
+  'regions', (
+    select json_build_object(
+      'on', ads_on,
+      'all', json_agg(
+        json_build_object(
+          'name', region,
+          'ads', ads,
+          'result', case when counts_as is not null then json_build_object(
+            'middle', middle,
+            'difference', difference,
+            'countsAs', counts_as
+          ) end
+        )
+        order by region
+      )
+    )
+    from region_results
+    where ads_on = (select max(ads_on) from region_results)
+    group by ads_on
   )
 )) as market
 from market`;

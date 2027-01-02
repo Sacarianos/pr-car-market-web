@@ -12,6 +12,8 @@ type Town = {
   ads: string;
   /** "Número 10 de 78 pueblos", for a town with ads. */
   place: string | false;
+  /** "Región Norte" */
+  region: string;
   x: number;
   y: number;
 };
@@ -161,7 +163,8 @@ export function TownPicker({
           <p className="figure text-3xl" data-testid="town-ads">
             {towns[picked].ads}
           </p>
-          <p className="mt-1.5 min-h-[1lh]">{towns[picked].place}</p>
+          <p className="mt-1.5">{towns[picked].region}</p>
+          <p className="min-h-[1lh]">{towns[picked].place}</p>
         </div>
         <h3 className="mt-8 font-bold">{most.title}</h3>
         <ol className="mt-1">

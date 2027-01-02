@@ -88,6 +88,22 @@ export type Versus = {
 };
 
 /** Everything Home shows. Every number arrives finished: the site works out none of them. */
+/** What cars cost in one region. */
+export type Region = {
+  name: string;
+  /** The ones that could be compared with similar ads. */
+  ads: number;
+  /** Nothing with too few sellers. */
+  result?: {
+    /** The middle price of every used car there: of different cars. */
+    middle: number;
+    /** How much more the same car asks than on the whole island, in percent. */
+    difference: number;
+    /** If that difference counts. `pr-car-market` decides. */
+    countsAs: "more" | "less" | "same";
+  };
+};
+
 export type Market = {
   /** Every used car, of any model. */
   ads: number;
@@ -99,6 +115,9 @@ export type Market = {
   adsByTown: Record<string, number>;
   /** From the town with the most ads to the least. Towns with the same ads share a place. */
   placeByTown: Record<string, number>;
+  regionByTown: Record<string, string>;
+  /** From the newest update that has them. */
+  regions?: { on: string; all: Region[] };
 };
 
 /** One year of a car on its page. */

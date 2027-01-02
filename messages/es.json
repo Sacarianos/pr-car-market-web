@@ -50,6 +50,7 @@
     "finding": "Aquí y en EE. UU.",
     "top": "Más anunciados",
     "towns": "Por pueblo",
+    "regions": "Por región",
     "next": "En camino"
   },
   "Top": {
@@ -91,7 +92,25 @@
     "pick": "Busca tu pueblo",
     "scale": "Anuncios por pueblo",
     "top": "Los pueblos con más",
-    "place": "Número {place} de {all} pueblos"
+    "place": "Número {place} de {all} pueblos",
+    "region": "Región {name}"
+  },
+  "Regions": {
+    "priciest": "En {region} hay carros más caros, pero el mismo carro pide casi igual {where, select, all {en toda la isla} other {en {places}}}.",
+    "same": "El mismo carro pide casi igual {where, select, all {en toda la isla} other {en {places}}}.",
+    "different": "El mismo carro pide {direction, select, more {<more>más</more> en {pricier}} less {<less>menos</less> en {cheaper}} other {<more>más</more> en {pricier}, y <less>menos</less> en {cheaper}}}.",
+    "note": "En cada región se anuncian carros distintos. Por eso también comparamos cada anuncio con los de carros como ese en toda la isla: mismo modelo, casi el mismo año, y ajustados a sus millas.",
+    "allCars": "Todos los carros",
+    "allCarsAbout": "El precio del medio en cada región.",
+    "sameCar": "El mismo carro",
+    "sameCarAbout": "Su diferencia con toda la isla.",
+    "island": "Toda la isla",
+    "difference": "{direction, select, more {{percent}% más} less {{percent}% menos} other {Casi igual}}",
+    "ads": "{ads} comparados",
+    "missing": "Faltan anuncios",
+    "rule": "Anuncios al {date}. Decimos que una región pide más o menos solo cuando la diferencia es de 2% o más y es difícil que sea casualidad. No distinguimos versiones.",
+    "name": "{region, select, other {{region}}}",
+    "place": "{region, select, Metro {el área metro} Norte {el norte} Sur {el sur} Este {el este} Oeste {el oeste} Centro {el centro} other {{region}}}"
   },
   "Next": {
     "title": "Más en camino",

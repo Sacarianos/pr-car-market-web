@@ -50,6 +50,7 @@
     "finding": "Here vs. US",
     "top": "Most listed",
     "towns": "By town",
+    "regions": "By region",
     "next": "Coming up"
   },
   "Top": {
@@ -91,7 +92,25 @@
     "pick": "Find your town",
     "scale": "Ads per town",
     "top": "Towns with the most",
-    "place": "Number {place} of {all} towns"
+    "place": "Number {place} of {all} towns",
+    "region": "{name} region"
+  },
+  "Regions": {
+    "priciest": "Cars are pricier in {region}, but the same car costs about the same {where, select, all {all over the island} other {in {places}}}.",
+    "same": "The same car costs about the same {where, select, all {all over the island} other {in {places}}}.",
+    "different": "The same car costs {direction, select, more {<more>more</more> in {pricier}} less {<less>less</less> in {cheaper}} other {<more>more</more> in {pricier}, and <less>less</less> in {cheaper}}}.",
+    "note": "Each region has different cars for sale. So we also compare every ad with ads for cars like it all over the island: same model, almost the same year, and adjusted to its miles.",
+    "allCars": "All the cars",
+    "allCarsAbout": "The middle price in each region.",
+    "sameCar": "The same car",
+    "sameCarAbout": "Its difference with the whole island.",
+    "island": "Whole island",
+    "difference": "{direction, select, more {{percent}% more} less {{percent}% less} other {About the same}}",
+    "ads": "{ads} compared",
+    "missing": "Not enough ads",
+    "rule": "Ads as of {date}. We say that a region asks more or less only when the difference is 2% or more and is unlikely to be chance. We don't tell trims apart.",
+    "name": "{region, select, Norte {North} Sur {South} Este {East} Oeste {West} Centro {Center} other {{region}}}",
+    "place": "{region, select, Metro {the metro area} Norte {the north} Sur {the south} Este {the east} Oeste {the west} Centro {the center} other {{region}}}"
   },
   "Next": {
     "title": "More on the way",
