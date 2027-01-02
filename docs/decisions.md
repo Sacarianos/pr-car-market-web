@@ -81,6 +81,10 @@ The owner wants it to look amazing, so design gets the most effort.
   anything, such as a phone number.
 - **The Ford Bronco is in that list** and not on Home: the comparison only uses ads that say their
   version, and Home needs its prices by year.
+- **The regions on Home** show two numbers on purpose: the middle price of all the cars, which mixes different
+  cars, and the same car against the whole island. The laptop decides if a region counts as more or less.
+  Both pictures use the same scale, so a small difference looks small. When it counts as neither, the page
+  says "no clear difference", not "about the same": with few sellers, a real difference could hide.
 - **The database is down:** each page keeps its last good numbers, with their date. If it never had any,
   it says it can't read the prices now.
 - **A dollar example that contradicts the percent** of its model isn't shown, only the percent.

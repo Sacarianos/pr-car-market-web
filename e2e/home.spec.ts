@@ -1,5 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { HOMES } from "./pages";
+import { unreadable } from "./unreadable";
 
 const CARS = ["/carro/yunque-coqui", "/en/car/yunque-coqui"];
 
@@ -488,6 +490,7 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await list.selectOption("Mayagüez");
   await expect(page.getByTestId("town-ads")).toHaveText("300 anuncios");
   await expect(towns).toContainText("Número 11 de 78 pueblos");
+  await expect(towns).toContainText("Precios en la región Oeste");
   const ponce = towns
     .locator("[data-town]")
     .nth(
@@ -507,6 +510,163 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await page.reload();
   await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
 });
+
+test("the region of a town leads to its prices, marked in both pictures, and back", async ({
+  page,
+}) => {
+  for (const [path, label, region, name, back] of [
+    ["/", "Busca tu pueblo", "Precios en la región Este", "Este", "Busca la región de tu pueblo"],
+    ["/en", "Find your town", "Prices in the East region", "East", "Find your town's region"],
+  ]) {
+    await page.goto(path);
+    await page.getByLabel(label).selectOption("Ceiba");
+    await page.getByRole("link", { name: region }).click();
+    const rows = page.getByTestId("region-prices").getByRole("listitem");
+    await expect(rows.filter({ hasText: new RegExp(`^${name}`) })).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByTestId("region-prices").locator("..").getByRole("heading"),
+    ).toBeInViewport({
+      ratio: 1,
+    });
+    for (const id of ["region-prices", "region-differences"]) {
+      const marked = await page
+        .getByTestId(id)
+        .getByRole("listitem")
+        .evaluateAll((all) =>
+          all.flatMap((row) =>
+            getComputedStyle(row).boxShadow === "none" ? [] : [row.firstElementChild?.textContent],
+          ),
+        );
+      expect(marked, id).toEqual([name]);
+    }
+    await page.getByRole("link", { name: back }).click();
+    await expect(page.getByLabel(label)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: region })).toBeInViewport({ ratio: 1 });
+  }
+});
+
+test("each region has its price, and the same car against the whole island", async ({ page }) => {
+  await page.goto("/");
+  const regions = page.locator("section", {
+    hasText: "El mismo carro pide más en el sur, y menos en el oeste.",
+  });
+  const rows = (id: string) => regions.getByTestId(id).getByRole("listitem");
+  await expect(rows("region-prices")).toHaveText([
+    "Metro$26,9008,860 anuncios",
+    "Norte$21,5002,310 anuncios",
+    "Sur$20,4001,290 anuncios",
+    "Oeste$18,9001,440 anuncios",
+    "Este$16,5001,710 anuncios",
+    "CentroPocos vendedores para comparar1,040 anuncios",
+  ]);
+  await expect(rows("region-differences")).toHaveText([
+    /^Metro.*Sin diferencia clara4,480 comparados$/,
+    "NorteSin diferencia clara1,120 comparados",
+    "Sur4.8% más510 comparados",
+    "Oeste3.4% menos905 comparados",
+    "EsteSin diferencia clara420 comparados",
+    "CentroPocos vendedores para comparar41 comparados",
+  ]);
+  await expect(regions).toContainText("28 de diciembre de 2026");
+  await expect(regions, "not every ad has a price").toContainText(
+    "Contamos también los anuncios sin precio",
+  );
+  // The nose of each car is at its price, so half the price is half as far.
+  const reached = await rows("region-prices").evaluateAll((all) =>
+    all.flatMap((row) => {
+      const [car, plot] = [".region-car", ".region-plot"].map((part) =>
+        row.querySelector(part)?.getBoundingClientRect(),
+      );
+      return car && plot ? [(car.right - plot.left) / plot.width] : [];
+    }),
+  );
+  const prices = [26_900, 21_500, 20_400, 18_900, 16_500];
+  expect(reached).toHaveLength(prices.length);
+  for (const [row, price] of prices.entries()) expect(reached[row]).toBeCloseTo(price / 26_900, 2);
+  // The dot of the same car is right at its difference.
+  const middles = await rows("region-differences").evaluateAll((all) =>
+    all.flatMap((row) => {
+      const [dot, line, plot] = [".chart-dot", ".chart-us", ".region-plot"].map((part) =>
+        row.querySelector(part)?.getBoundingClientRect(),
+      );
+      return dot && line && plot
+        ? [(100 * (dot.x + dot.width / 2 - (line.x + line.width / 2))) / plot.width]
+        : [];
+    }),
+  );
+  const differences = [0.2, -1.1, 4.8, -3.4, 1.8];
+  expect(middles).toHaveLength(differences.length);
+  for (const [row, percent] of differences.entries()) expect(middles[row]).toBeCloseTo(percent, 0);
+});
+
+test("the marked region is easy to read, also when it costs more or less", async ({ page }) => {
+  for (const place of ["/#region-sur-es", "/en#region-oeste-en", "/#region-metro-es"]) {
+    await page.goto("about:blank");
+    await page.goto(place);
+    await expect(page.locator(".region-pictures li:target"), place).not.toHaveCSS(
+      "box-shadow",
+      "none",
+    );
+    expect(await unreadable(new AxeBuilder({ page }).include(".region-pictures")), place).toEqual(
+      [],
+    );
+  }
+});
+
+test("on a computer, each region has one line for both pictures", async ({ page }) => {
+  for (const width of [1024, 1180, 1440])
+    for (const path of ["/", "/en"]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      const [prices, differences] = await Promise.all(
+        ["region-prices", "region-differences"].map((id) =>
+          page
+            .getByTestId(id)
+            .getByRole("listitem")
+            .evaluateAll((all) =>
+              all.map((row) => Math.round(row.getBoundingClientRect().top + scrollY)),
+            ),
+        ),
+      );
+      expect(prices, `${path} at ${width}`).toEqual(differences);
+    }
+});
+
+for (const width of [320, 390, 768, 1024, 1280])
+  test(`no words touch in the pictures of the regions, ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/en"]) {
+      await page.goto(path);
+      const wrong = await page
+        .getByTestId(/^region-/)
+        .getByRole("listitem")
+        .evaluateAll((all) =>
+          all.flatMap((row) => {
+            const [name, , value] = [...row.children];
+            const box = (part: Element) => {
+              const words = document.createRange();
+              words.selectNodeContents(part);
+              return words.getBoundingClientRect();
+            };
+            const edge = row.getBoundingClientRect();
+            const words = [name, value, ...row.querySelectorAll(".region-sides")].map(box);
+            const drawn = [...row.querySelectorAll(".region-car, .region-stem, .chart-dot")].map(
+              (part) => part.getBoundingClientRect(),
+            );
+            const apart = (a: DOMRect, b: DOMRect) =>
+              a.right < b.left || b.right < a.left || a.bottom <= b.top || b.bottom <= a.top;
+            const fits =
+              words.every((one, place) =>
+                [...words.slice(place + 1), ...drawn].every((other) => apart(one, other)),
+              ) &&
+              words.every((one) => one.left >= edge.left && one.right <= edge.right + 1) &&
+              words.slice(0, 2).every((one) => one.top >= edge.top && one.bottom <= edge.bottom);
+            return fits ? [] : [row.textContent];
+          }),
+        );
+      expect(wrong, path).toEqual([]);
+    }
+  });
 
 test("the lists give each number of ads, and the date", async ({ page, isMobile }) => {
   await page.goto("/");
@@ -728,12 +888,57 @@ test("the road leads to every part of the page", async ({ page }) => {
     ["Here vs. US", /^A used Yunque Coquí costs/],
     ["Most listed", /^The Yunque Coquí is the most listed car/],
     ["By town", /^San Juan has more ads/],
+    ["By region", /^The same car costs more in the south, and less in the west/],
     ["Coming up", "More on the way"],
   ] as const) {
     await road.getByRole("link", { name: link }).click();
     await expect(page.getByRole("heading", { name: title })).toBeInViewport({ ratio: 1 });
   }
 });
+
+for (const width of [320, 390, 640, 768, 1024])
+  test(`the dashes of the road never cross its words, ${width} pixels wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/en"]) {
+      await page.goto(path);
+      const road = page.locator(".road");
+      const crossed = await road.evaluate((nav) => {
+        const places = [...nav.querySelectorAll("a")].map((link) => {
+          const words = document.createRange();
+          words.selectNodeContents(link);
+          return { text: link.textContent, box: words.getBoundingClientRect() };
+        });
+        const dashes = [...nav.querySelectorAll("li")].flatMap((link) =>
+          ["::before"].flatMap((part) => {
+            const style = getComputedStyle(link, part);
+            if (style.content === "none") return [];
+            const top = link.getBoundingClientRect().top + Number.parseFloat(style.marginTop);
+            return [{ top, bottom: top + Number.parseFloat(style.height) }];
+          }),
+        );
+        // Under 64rem, every lane after the first one has its dashes.
+        if (innerWidth < 1024 && dashes.length !== Math.ceil(places.length / 2) - 1)
+          return ["the dashes are missing"];
+        if (getComputedStyle(nav).backgroundImage !== "none") return ["dashes behind the words"];
+        return places
+          .filter(({ box }) =>
+            dashes.some(({ top, bottom }) => top < box.bottom && bottom > box.top),
+          )
+          .map(({ text }) => text);
+      });
+      expect(crossed, path).toEqual([]);
+      const lines = await road.getByRole("link").evaluateAll((all) =>
+        all.map((one) => {
+          const words = document.createRange();
+          words.selectNodeContents(one);
+          return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
+        }),
+      );
+      expect(Math.max(...lines), `${path}: every link in one line`).toBe(1);
+      const wide = await road.evaluate((nav) => nav.scrollWidth - nav.clientWidth);
+      expect(wide, `${path} fits`).toBe(0);
+    }
+  });
 
 test("a model without the picked year shows the closest one with a price", async ({ page }) => {
   await page.goto("/");

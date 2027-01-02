@@ -2,7 +2,7 @@ import { nameOf } from "@/lib/name";
 import { slugOf } from "@/lib/slug";
 import { mainYear } from "@/lib/start";
 import { manyYears, pricesByModel } from "./sample-prices";
-import type { Car, Cars, Comparison, Market, Model, Ranked, Versus } from "./types";
+import type { Car, Cars, Comparison, Market, Model, Ranked, Region, Versus } from "./types";
 
 /**
  * Made-up cars and made-up numbers, for a computer without the real ones, and for the checks. Only this file and sample-prices.ts have numbers. The cars have
@@ -840,6 +840,134 @@ export const previews = {
 
 export const updated = { here: "2026-12-28", us: "2026-12-01" };
 
+/** The towns are real. */
+const townsOf: Record<string, string[]> = {
+  Centro: [
+    "Adjuntas",
+    "Aguas Buenas",
+    "Aibonito",
+    "Barranquitas",
+    "Cayey",
+    "Ciales",
+    "Cidra",
+    "Comerío",
+    "Corozal",
+    "Jayuya",
+    "Lares",
+    "Morovis",
+    "Naranjito",
+    "Orocovis",
+    "Utuado",
+  ],
+  Este: [
+    "Canóvanas",
+    "Ceiba",
+    "Culebra",
+    "Fajardo",
+    "Gurabo",
+    "Humacao",
+    "Juncos",
+    "Las Piedras",
+    "Loíza",
+    "Luquillo",
+    "Maunabo",
+    "Naguabo",
+    "Río Grande",
+    "San Lorenzo",
+    "Vieques",
+    "Yabucoa",
+  ],
+  Metro: [
+    "Bayamón",
+    "Caguas",
+    "Carolina",
+    "Cataño",
+    "Guaynabo",
+    "San Juan",
+    "Toa Baja",
+    "Trujillo Alto",
+  ],
+  Norte: [
+    "Arecibo",
+    "Barceloneta",
+    "Camuy",
+    "Dorado",
+    "Florida",
+    "Hatillo",
+    "Manatí",
+    "Toa Alta",
+    "Vega Alta",
+    "Vega Baja",
+  ],
+  Oeste: [
+    "Aguada",
+    "Aguadilla",
+    "Añasco",
+    "Cabo Rojo",
+    "Hormigueros",
+    "Isabela",
+    "Lajas",
+    "Las Marías",
+    "Maricao",
+    "Mayagüez",
+    "Moca",
+    "Quebradillas",
+    "Rincón",
+    "Sabana Grande",
+    "San Germán",
+    "San Sebastián",
+  ],
+  Sur: [
+    "Arroyo",
+    "Coamo",
+    "Guayama",
+    "Guayanilla",
+    "Guánica",
+    "Juana Díaz",
+    "Patillas",
+    "Peñuelas",
+    "Ponce",
+    "Salinas",
+    "Santa Isabel",
+    "Villalba",
+    "Yauco",
+  ],
+};
+
+export const regionByTown = Object.fromEntries(
+  Object.entries(townsOf).flatMap(([region, all]) => all.map((town) => [town, region])),
+);
+
+/** The same car costs more in one region and less in another. One has too few sellers. */
+export const regions: Region[] = [
+  { name: "Centro", ads: { all: 1040, compared: 41 } },
+  {
+    name: "Este",
+    ads: { all: 1710, compared: 420 },
+    result: { middle: 16_500, difference: 1.8, countsAs: "same" },
+  },
+  {
+    name: "Metro",
+    ads: { all: 8860, compared: 4480 },
+    result: { middle: 26_900, difference: 0.2, countsAs: "same" },
+  },
+  {
+    name: "Norte",
+    ads: { all: 2310, compared: 1120 },
+    result: { middle: 21_500, difference: -1.1, countsAs: "same" },
+  },
+  {
+    name: "Oeste",
+    ads: { all: 1440, compared: 905 },
+    result: { middle: 18_900, difference: -3.4, countsAs: "less" },
+  },
+  {
+    name: "Sur",
+    ads: { all: 1290, compared: 510 },
+    result: { middle: 20_400, difference: 4.8, countsAs: "more" },
+  },
+];
+
 export const sampleMarket: Market = {
   ads: allAds,
   updated,
@@ -847,6 +975,8 @@ export const sampleMarket: Market = {
   comparisons,
   adsByTown,
   placeByTown,
+  regionByTown,
+  regions: { on: updated.here, all: regions },
 };
 
 export const sampleCars: Cars = {

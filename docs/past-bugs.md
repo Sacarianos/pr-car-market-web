@@ -132,3 +132,9 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
   the code of a page, wait for its styles first. (#44)
 - Anything typed in the search went to the page's address, and from there to the server. Only what the
   site recognizes goes in the address. (#44)
+- The dashes of Home's road ran through its words when a fifth link made a third lane. A drawing behind a
+  list must follow the number of things in it. (#46)
+- "About the same" covered every region without a proven difference, also one that could be 10% off. Without
+  proof, say that there is no clear difference. (#46)
+- Red and blue text passed the color check only where the made-up cars put it. Check each color in every
+  place it can land, also on a marked row. (#46)

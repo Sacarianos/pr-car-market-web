@@ -2,6 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { towns } from "@/data/towns";
 import type { Market } from "@/data/types";
 import { useFormats } from "@/lib/formats";
+import { slugOf } from "@/lib/slug";
 import { TownPicker } from "./town-picker";
 
 /** From this many ads on, a town gets this color. */
@@ -18,8 +19,16 @@ const shadeOf = (ads: number) => SHADES.findLast(([least]) => ads >= least)?.[1]
 const MAP = { left: 4, top: -12, width: 958, height: 322 };
 
 /** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
-export function TownMap({ ads: allAds, adsByTown, placeByTown, updated }: Market) {
+export function TownMap({
+  ads: allAds,
+  adsByTown,
+  placeByTown,
+  regionByTown,
+  regions,
+  updated,
+}: Market) {
   const t = useTranslations("Towns");
+  const regionName = useTranslations("Regions");
   // Next.js keeps the page in the other language alive, so each drawing carries the language.
   const locale = useLocale();
   const { number, day } = useFormats();
@@ -40,6 +49,10 @@ export function TownMap({ ads: allAds, adsByTown, placeByTown, updated }: Market
           name,
           ads: ads(name),
           place: adsByTown[name] > 0 && t("place", { place: placeByTown[name], all: towns.length }),
+          region: t(regions ? "regionPrices" : "region", {
+            name: regionName("name", { region: regionByTown[name] }),
+          }),
+          prices: regions && `#region-${slugOf(regionByTown[name])}-${locale}`,
           x,
           y,
         }))}

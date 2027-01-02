@@ -6,6 +6,7 @@ import { AutoDevBadge } from "@/components/auto-dev-badge";
 import { Coming } from "@/components/coming";
 import { Down } from "@/components/down";
 import { Finding } from "@/components/finding";
+import { Regions } from "@/components/regions";
 import { SampleNotice } from "@/components/sample-notice";
 import { Search } from "@/components/search";
 import { SendShown } from "@/components/send-shown";
@@ -139,19 +140,25 @@ function TheFinding({ models, comparisons, updated, usDate }: Market & { usDate:
 }
 
 /** The road under the search leads to every part of the page. */
-function Road({ compared }: { compared: boolean }) {
+function Road({ compared, regions }: { compared: boolean; regions: boolean }) {
   const t = useTranslations("Road");
   const locale = useLocale();
   return (
     <nav aria-label={t("label")} className="gutter road on-ink text-paper">
-      <ul className="grid grid-cols-[auto_auto] gap-x-4 sm:flex">
-        {([...(compared ? (["finding"] as const) : []), "top", "towns", "next"] as const).map(
-          (part) => (
-            <li key={part}>
-              <a href={`#${part}-${locale}`}>{t(part)}</a>
-            </li>
-          ),
-        )}
+      <ul className="grid grid-cols-[auto_auto] gap-x-4 lg:flex">
+        {(
+          [
+            ...(compared ? (["finding"] as const) : []),
+            "top",
+            "towns",
+            ...(regions ? (["regions"] as const) : []),
+            "next",
+          ] as const
+        ).map((part) => (
+          <li key={part}>
+            <a href={`#${part}-${locale}`}>{t(part)}</a>
+          </li>
+        ))}
       </ul>
     </nav>
   );
@@ -187,10 +194,11 @@ function TheMarket(market: Market) {
           date={date}
           isSample={isSample}
         />
-        <Road compared={comparisons.length > 0} />
+        <Road compared={comparisons.length > 0} regions={market.regions !== undefined} />
         {updated.us && comparisons.length > 0 && <TheFinding {...market} usDate={updated.us} />}
         <TopModels {...market} />
         <TownMap {...market} />
+        <Regions {...market} />
         <Coming
           isSample={isSample}
           sending={

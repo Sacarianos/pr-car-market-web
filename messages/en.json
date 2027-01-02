@@ -50,6 +50,7 @@
     "finding": "Here vs. US",
     "top": "Most listed",
     "towns": "By town",
+    "regions": "By region",
     "next": "Coming up"
   },
   "Top": {
@@ -91,7 +92,28 @@
     "pick": "Find your town",
     "scale": "Ads per town",
     "top": "Towns with the most",
-    "place": "Number {place} of {all} towns"
+    "place": "Number {place} of {all} towns",
+    "region": "{name} region",
+    "regionPrices": "Prices in the {name} region"
+  },
+  "Regions": {
+    "priciest": "Cars are <more>pricier</more> in {region}, but for the same car there's no clear difference.",
+    "same": "For the same car there's no clear difference in {where, select, all {any region} other {{places}}}.",
+    "different": "The same car costs {direction, select, more {<more>more</more> in {pricier}} less {<less>less</less> in {cheaper}} other {<more>more</more> in {pricier}, and <less>less</less> in {cheaper}}}.",
+    "allCars": "All cars",
+    "allCarsAbout": "The middle price of different cars: half ask more and half ask less. The count includes ads without a price.",
+    "sameCar": "The same car",
+    "sameCarAbout": "The same model, of almost the same year, adjusted for miles. The line is its price on the whole island.",
+    "cheaper": "Cheaper",
+    "pricier": "Pricier",
+    "difference": "{direction, select, more {{percent}% more} less {{percent}% less} other {No clear difference}}",
+    "ads": "{ads} ads",
+    "adsCompared": "{ads} compared",
+    "missing": "Too few sellers to compare",
+    "rule": "Ads as of {date}. We say that a region asks more or less only when the difference is 2% or more and is unlikely to be chance. We don't tell trims apart.",
+    "find": "Find your town's region",
+    "name": "{region, select, Norte {North} Sur {South} Este {East} Oeste {West} Centro {Center} other {{region}}}",
+    "place": "{region, select, Metro {the metro area} Norte {the north} Sur {the south} Este {the east} Oeste {the west} Centro {the center} other {{region}}}"
   },
   "Next": {
     "title": "More on the way",

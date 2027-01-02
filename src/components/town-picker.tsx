@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { remember, remembered, useInAddress } from "@/lib/address";
 import { slugOf } from "@/lib/slug";
+import { DownArrow } from "./down-arrow";
 import { Field } from "./field";
 
 /** A town by its place in the list, and its middle on the map. */
@@ -12,6 +13,10 @@ type Town = {
   ads: string;
   /** "Número 10 de 78 pueblos", for a town with ads. */
   place: string | false;
+  /** "Región Norte", or "Precios en la región Norte" when it leads to them. */
+  region: string;
+  /** The place on the page with the prices of its region. */
+  prices?: string;
   x: number;
   y: number;
 };
@@ -146,7 +151,9 @@ export function TownPicker({
         {scale}
       </div>
       <div>
-        <p className="font-bold">{label}</p>
+        <p id={`find-town-${locale}`} className="scroll-mt-8 font-bold">
+          {label}
+        </p>
         <div className="figure mt-2 text-[min(2.5rem,10vw)] leading-none">
           <Field
             list={list}
@@ -161,7 +168,20 @@ export function TownPicker({
           <p className="figure text-3xl" data-testid="town-ads">
             {towns[picked].ads}
           </p>
-          <p className="mt-1.5 min-h-[1lh]">{towns[picked].place}</p>
+          <p>
+            {towns[picked].prices ? (
+              <a
+                href={towns[picked].prices}
+                className="-mb-2 inline-flex min-h-11 items-center gap-2 font-bold underline underline-offset-4"
+              >
+                {towns[picked].region}
+                <DownArrow className="h-3.5" />
+              </a>
+            ) : (
+              towns[picked].region
+            )}
+          </p>
+          <p className="min-h-[1lh]">{towns[picked].place}</p>
         </div>
         <h3 className="mt-8 font-bold">{most.title}</h3>
         <ol className="mt-1">
