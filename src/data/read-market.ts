@@ -79,7 +79,7 @@ select json_strip_nulls(json_build_object(
       'all', json_agg(
         json_build_object(
           'name', region,
-          'ads', ads,
+          'ads', json_build_object('all', all_ads, 'compared', ads),
           'result', case when counts_as is not null then json_build_object(
             'middle', middle,
             'difference', difference,
@@ -90,6 +90,7 @@ select json_strip_nulls(json_build_object(
       )
     )
     from region_results
+    join (select region, sum(ads) as all_ads from towns group by region) as of_towns using (region)
     where ads_on = (select max(ads_on) from region_results)
     group by ads_on
   )

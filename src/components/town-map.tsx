@@ -18,7 +18,14 @@ const shadeOf = (ads: number) => SHADES.findLast(([least]) => ads >= least)?.[1]
 const MAP = { left: 4, top: -12, width: 958, height: 322 };
 
 /** Where the ads are. A darker town has more, and a visitor can ask for any of them. */
-export function TownMap({ ads: allAds, adsByTown, placeByTown, regionByTown, updated }: Market) {
+export function TownMap({
+  ads: allAds,
+  adsByTown,
+  placeByTown,
+  regionByTown,
+  regions,
+  updated,
+}: Market) {
   const t = useTranslations("Towns");
   const regionName = useTranslations("Regions");
   // Next.js keeps the page in the other language alive, so each drawing carries the language.
@@ -47,6 +54,7 @@ export function TownMap({ ads: allAds, adsByTown, placeByTown, regionByTown, upd
         }))}
         start={byName.findIndex(({ name }) => name === first.name)}
         label={t("pick")}
+        regions={regions && `#regions-${locale}`}
         most={{
           title: t("top"),
           towns: top.map(({ name }) => byName.findIndex((town) => town.name === name)),

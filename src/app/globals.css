@@ -681,14 +681,14 @@
   /* One region: its name, its car, and its number. The rows of both pictures are as tall. */
   .region-row {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) 7.75rem;
+    grid-template-columns: 4rem minmax(0, 1fr) 8.25rem;
     column-gap: 0.75rem;
     align-items: center;
     min-height: 3.75rem;
     padding-block: 0.375rem;
     border-top: 1px solid #c9d0da;
     @media (width >= 80rem) {
-      grid-template-columns: 5rem minmax(0, 1fr) 8rem;
+      grid-template-columns: 5rem minmax(0, 1fr) 8.25rem;
     }
   }
   .region-plot {
@@ -696,16 +696,13 @@
     align-self: stretch;
     margin-block: -0.375rem;
   }
-  .region-road {
-    margin-right: 2.5rem;
-  }
   .region-rows {
     container-type: inline-size;
   }
-  /* A narrow phone with large letters: the car goes under its name and its number. */
-  @container (width < 16rem) {
+  /* On a narrow phone or with large letters, the car goes under its name and its number. */
+  @container (width < 19rem) {
     .region-row {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: 4rem minmax(0, 1fr);
       row-gap: 0.5rem;
     }
     .region-plot {
@@ -713,8 +710,8 @@
       grid-column: 1 / -1;
       min-height: 2rem;
     }
-    .region-island {
-      display: none;
+    .region-plot:has(.region-sides) {
+      margin-top: 1.5rem;
     }
   }
   .region-stem {
@@ -729,16 +726,23 @@
     bottom: calc(50% - 9px);
     width: 2.5rem;
   }
-  .region-island {
+  /* One on each side of the line. */
+  .region-sides {
     position: absolute;
     bottom: 100%;
     left: 50%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
     translate: -50%;
     padding-bottom: 0.25rem;
     color: var(--color-ink);
     font-size: 0.875rem;
     font-weight: 700;
     white-space: nowrap;
+    & :first-child {
+      text-align: right;
+    }
   }
   /* A model in the full list. On a phone: its name and percent, its picture, and the details. */
   .versus-row {

@@ -509,17 +509,30 @@ test("the map tells how many ads any town has", async ({ page, isMobile }) => {
   await expect(list.locator("option:checked"), "the address has the town").toHaveText("Ponce");
 });
 
+test("the region of a town leads to the prices of the regions, and back", async ({ page }) => {
+  for (const [path, region, back] of [
+    ["/", "Región Metro", "Busca la región de tu pueblo en el mapa"],
+    ["/en", "Metro region", "Find the region of your town on the map"],
+  ]) {
+    await page.goto(path);
+    await page.getByRole("link", { name: region }).click();
+    await expect(page.locator("h2[id^=regions-]")).toBeInViewport({ ratio: 1 });
+    await page.getByRole("link", { name: back }).click();
+    await expect(page.locator("h2[id^=towns-]")).toBeInViewport({ ratio: 1 });
+  }
+});
+
 test("each region has its price, and the same car against the whole island", async ({ page }) => {
   await page.goto("/");
   const regions = page.locator("section", { hasText: "El mismo carro pide menos en el oeste." });
   const rows = (id: string) => regions.getByTestId(id).getByRole("listitem");
   await expect(rows("region-prices")).toHaveText([
-    "Metro$26,900",
-    "Norte$21,500",
-    "Sur$20,400",
-    "Oeste$18,900",
-    "Este$16,500",
-    "CentroFaltan anuncios",
+    "Metro$26,9008,860 anuncios",
+    "Norte$21,5002,310 anuncios",
+    "Sur$20,4001,290 anuncios",
+    "Oeste$18,9001,440 anuncios",
+    "Este$16,5001,710 anuncios",
+    "CentroFaltan anuncios1,040 anuncios",
   ]);
   await expect(rows("region-differences")).toHaveText([
     /^Metro.*Casi igual4,480 comparados$/,
@@ -530,6 +543,21 @@ test("each region has its price, and the same car against the whole island", asy
     "CentroFaltan anuncios41 comparados",
   ]);
   await expect(regions).toContainText("28 de diciembre de 2026");
+  await expect(regions, "the prices leave some ads out").toContainText(
+    "No cuenta los anuncios sin precio",
+  );
+  // The nose of each car is at its price, so half the price is half as far.
+  const reached = await rows("region-prices").evaluateAll((all) =>
+    all.flatMap((row) => {
+      const [car, plot] = [".region-car", ".region-plot"].map((part) =>
+        row.querySelector(part)?.getBoundingClientRect(),
+      );
+      return car && plot ? [(car.right - plot.left) / plot.width] : [];
+    }),
+  );
+  const prices = [26_900, 21_500, 20_400, 18_900, 16_500];
+  expect(reached).toHaveLength(prices.length);
+  for (const [row, price] of prices.entries()) expect(reached[row]).toBeCloseTo(price / 26_900, 2);
   // The same car is lined up with the island, and on its side when it costs less.
   const middles = await rows("region-differences").evaluateAll((all) =>
     all.flatMap((row) => {
@@ -555,18 +583,25 @@ for (const width of [320, 390, 768, 1024, 1280])
         .getByRole("listitem")
         .evaluateAll((all) =>
           all.flatMap((row) => {
-            const [name, plot, value] = [...row.children];
-            const words = document.createRange();
-            words.selectNodeContents(name);
-            const end = words.getBoundingClientRect().right;
-            words.selectNodeContents(value);
-            const box = words.getBoundingClientRect();
-            const car = plot.querySelector(".region-car")?.getBoundingClientRect();
+            const [name, , value] = [...row.children];
+            const box = (part: Element) => {
+              const words = document.createRange();
+              words.selectNodeContents(part);
+              return words.getBoundingClientRect();
+            };
+            const edge = row.getBoundingClientRect();
+            const words = [name, value, ...row.querySelectorAll(".region-sides")].map(box);
+            const drawn = [...row.querySelectorAll(".region-car, .region-stem")].map((part) =>
+              part.getBoundingClientRect(),
+            );
+            const apart = (a: DOMRect, b: DOMRect) =>
+              a.right < b.left || b.right < a.left || a.bottom <= b.top || b.bottom <= a.top;
             const fits =
-              end < plot.getBoundingClientRect().left &&
-              (!car || car.right < box.left) &&
-              box.right <= row.getBoundingClientRect().right + 1 &&
-              box.height <= row.getBoundingClientRect().height;
+              words.every((one, place) =>
+                [...words.slice(place + 1), ...drawn].every((other) => apart(one, other)),
+              ) &&
+              words.every((one) => one.left >= edge.left && one.right <= edge.right + 1) &&
+              words.slice(0, 2).every((one) => one.top >= edge.top && one.bottom <= edge.bottom);
             return fits ? [] : [row.textContent];
           }),
         );

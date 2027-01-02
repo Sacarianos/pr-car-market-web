@@ -189,7 +189,7 @@ beforeAll(async () => {
     await add("region_results", {
       region: name,
       ads_on: updated.here,
-      ads,
+      ads: ads.compared,
       middle: result?.middle,
       difference: result?.difference,
       margin_low: result && result.difference - 1,

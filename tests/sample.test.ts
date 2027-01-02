@@ -105,7 +105,10 @@ test("every town on the map has its ads, and they add up", () => {
 test("every town has its region, and a region counts as different only with 2% or more", () => {
   expect(Object.keys(regionByTown).sort()).toEqual(Object.keys(adsByTown).sort());
   expect([...new Set(Object.values(regionByTown))].sort()).toEqual(regions.map(({ name }) => name));
-  for (const { name, result } of regions) {
+  for (const { name, ads, result } of regions) {
+    const ofTowns = Object.keys(adsByTown).filter((town) => regionByTown[town] === name);
+    expect(ads.all, name).toBe(sum(ofTowns.map((town) => adsByTown[town])));
+    expect(ads.compared, name).toBeLessThanOrEqual(ads.all);
     if (result?.countsAs === "more") expect(result.difference, name).toBeGreaterThanOrEqual(2);
     if (result?.countsAs === "less") expect(result.difference, name).toBeLessThanOrEqual(-2);
   }

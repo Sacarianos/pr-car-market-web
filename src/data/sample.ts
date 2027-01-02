@@ -940,12 +940,32 @@ export const regionByTown = Object.fromEntries(
 
 /** One region where the same car costs less, one with too few ads, and the rest about the same. */
 export const regions: Region[] = [
-  { name: "Centro", ads: 41 },
-  { name: "Este", ads: 420, result: { middle: 16_500, difference: 1.8, countsAs: "same" } },
-  { name: "Metro", ads: 4480, result: { middle: 26_900, difference: 0.2, countsAs: "same" } },
-  { name: "Norte", ads: 1120, result: { middle: 21_500, difference: -1.1, countsAs: "same" } },
-  { name: "Oeste", ads: 905, result: { middle: 18_900, difference: -3.4, countsAs: "less" } },
-  { name: "Sur", ads: 510, result: { middle: 20_400, difference: 2.8, countsAs: "same" } },
+  { name: "Centro", ads: { all: 1040, compared: 41 } },
+  {
+    name: "Este",
+    ads: { all: 1710, compared: 420 },
+    result: { middle: 16_500, difference: 1.8, countsAs: "same" },
+  },
+  {
+    name: "Metro",
+    ads: { all: 8860, compared: 4480 },
+    result: { middle: 26_900, difference: 0.2, countsAs: "same" },
+  },
+  {
+    name: "Norte",
+    ads: { all: 2310, compared: 1120 },
+    result: { middle: 21_500, difference: -1.1, countsAs: "same" },
+  },
+  {
+    name: "Oeste",
+    ads: { all: 1440, compared: 905 },
+    result: { middle: 18_900, difference: -3.4, countsAs: "less" },
+  },
+  {
+    name: "Sur",
+    ads: { all: 1290, compared: 510 },
+    result: { middle: 20_400, difference: 2.8, countsAs: "same" },
+  },
 ];
 
 export const sampleMarket: Market = {

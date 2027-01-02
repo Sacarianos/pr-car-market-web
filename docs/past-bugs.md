@@ -133,4 +133,4 @@ One line for each real bug: what went wrong, the rule that prevents it, and the 
 - Anything typed in the search went to the page's address, and from there to the server. Only what the
   site recognizes goes in the address. (#44)
 - The dashes of Home's road ran through its words when a fifth link made a third lane. A drawing behind a
-  list must follow the number of things in it. (#45)
+  list must follow the number of things in it. (#46)

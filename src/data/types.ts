@@ -91,8 +91,8 @@ export type Versus = {
 /** What cars cost in one region. */
 export type Region = {
   name: string;
-  /** The ones that could be compared with similar ads. */
-  ads: number;
+  /** All the used ones of its towns, and the ones that could be compared with similar ads. */
+  ads: { all: number; compared: number };
   /** Nothing with too few sellers. */
   result?: {
     /** The middle price of every used car there: of different cars. */

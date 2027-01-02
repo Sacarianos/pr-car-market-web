@@ -65,7 +65,11 @@ export function Regions({ regions }: Market) {
           less: (words) => <span className="text-less">{words}</span>,
         })
       : priciest
-        ? t("priciest", { ...values, region: t("place", { region: priciest }) })
+        ? t.rich("priciest", {
+            ...values,
+            region: t("place", { region: priciest }),
+            more: (words) => <span className="text-more">{words}</span>,
+          })
         : t("same", values);
 
   const all = [...regions.all].sort((a, b) => (b.result?.middle ?? 0) - (a.result?.middle ?? 0));
@@ -79,25 +83,33 @@ export function Regions({ regions }: Market) {
       <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-12 lg:grid-cols-[repeat(2,minmax(0,1fr))]">
         <Picture title={t("allCars")} about={t("allCarsAbout")}>
           <ol className="region-rows mt-10" data-testid="region-prices">
-            {all.map(({ name, result }) => (
-              <li key={name} className="region-row">
-                <b className="font-bold">{t("name", { region: name })}</b>
-                <div className="region-plot region-road" aria-hidden="true">
-                  {result && (
-                    <>
-                      <span
-                        className="region-stem"
-                        style={{ width: `${(result.middle / highest) * 100}%` }}
-                      />
-                      <Car left={`${(result.middle / highest) * 100}%`} />
-                    </>
-                  )}
-                </div>
-                <p className={result ? "figure text-2xl leading-none" : "text-sm leading-tight"}>
-                  {result ? dollars(result.middle) : t("missing")}
-                </p>
-              </li>
-            ))}
+            {all.map(({ name, ads, result }) => {
+              // The nose of the car is at the price.
+              const end = `calc(${((result?.middle ?? 0) / highest) * 100}% - 2.5rem)`;
+              return (
+                <li key={name} className="region-row">
+                  <b className="font-bold">{t("name", { region: name })}</b>
+                  <div className="region-plot" aria-hidden="true">
+                    {result && (
+                      <>
+                        <span className="region-stem" style={{ width: end }} />
+                        <Car left={end} />
+                      </>
+                    )}
+                  </div>
+                  <p className="leading-tight">
+                    {result ? (
+                      <span className="figure text-2xl leading-none">{dollars(result.middle)}</span>
+                    ) : (
+                      <span className="text-sm">{t("missing")}</span>
+                    )}
+                    <span className="block text-muted text-sm">
+                      {t("ads", { ads: number(ads.all) })}
+                    </span>
+                  </p>
+                </li>
+              );
+            })}
           </ol>
         </Picture>
         <Picture title={t("sameCar")} about={t("sameCarAbout")}>
@@ -111,7 +123,12 @@ export function Regions({ regions }: Market) {
                   aria-hidden="true"
                 >
                   <span className="chart-us" />
-                  {row === 0 && <span className="region-island">{t("island")}</span>}
+                  {row === 0 && (
+                    <span className="region-sides">
+                      <span>← {t("cheaper")}</span>
+                      <span>{t("pricier")} →</span>
+                    </span>
+                  )}
                   {/* One percent is as long here as one percent of the highest price beside it. */}
                   {result && <Car left={`calc(50% + ${result.difference}% - 1.25rem)`} />}
                 </div>
@@ -126,7 +143,9 @@ export function Regions({ regions }: Market) {
                   ) : (
                     <span className="text-sm">{t("missing")}</span>
                   )}
-                  <span className="block text-muted text-sm">{t("ads", { ads: number(ads) })}</span>
+                  <span className="block text-muted text-sm">
+                    {t("adsCompared", { ads: number(ads.compared) })}
+                  </span>
                 </p>
               </li>
             ))}
@@ -135,6 +154,11 @@ export function Regions({ regions }: Market) {
       </div>
       <p className="mt-8 max-w-[46rem] text-muted text-sm leading-snug">
         {t("rule", { date: day(regions.on, "long") })}
+      </p>
+      <p className="mt-4">
+        <a href={`#towns-${locale}`} className="font-bold underline underline-offset-4">
+          {t("find")}
+        </a>
       </p>
     </section>
   );

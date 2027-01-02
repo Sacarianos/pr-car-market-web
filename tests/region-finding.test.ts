@@ -3,8 +3,12 @@ import type { Region } from "@/data/types";
 import { findingOf } from "@/lib/region-finding";
 
 const region = (name: string, middle: number, countsAs: "more" | "less" | "same" = "same") =>
-  ({ name, ads: 100, result: { middle, difference: 1, countsAs } }) satisfies Region;
-const few: Region = { name: "Centro", ads: 20 };
+  ({
+    name,
+    ads: { all: 200, compared: 100 },
+    result: { middle, difference: 1, countsAs },
+  }) satisfies Region;
+const few: Region = { name: "Centro", ads: { all: 30, compared: 20 } };
 
 test("only the answer of pr-car-market makes a region different", () => {
   expect(findingOf([region("Sur", 9000), region("Metro", 28_000)])).toEqual({
